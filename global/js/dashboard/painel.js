@@ -1,6 +1,6 @@
 'use strict';
 // Consulta real por demanda. Dados agregados e escopo definidos no servidor.
-function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarComposicoes}) {
+function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarComposicoes, consultarAcompanhamento}) {
   const root = document.getElementById('dashboardConteudo');
   let geracao=0;
   const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -132,7 +132,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const status=el('p',null,'nota');status.setAttribute('role','status');
     const tabs=el('div',null,'dash-abas');tabs.setAttribute('aria-label','Indicadores do Dashboard');
     const conteudo=el('div',null,'dash-conteudo');
-    const nomes=['Visão geral','Comercial','Produtos','Produtividade','Entregas','Conciliação','Composições'];
+    const nomes=['Visão geral','Comercial','Produtos','Produtividade','Entregas','Conciliação','Composições','Acompanhamento'];
     let ativa=0,v=null,sequencia=0,lojaConsultada=null;
     const botoes=nomes.map((nome,i)=>{const b=el('button',nome,'sec');b.type='button';b.addEventListener('click',()=>{if(podeAcessar()){ativa=i;render();}});tabs.append(b);return b;});
     function render(){
@@ -162,6 +162,8 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
         const k=el('div',null,'dash-kpis');
         k.append(cartao('Taxas de entrega',dinheiro(r.taxa_entrega),numero(r.sem_taxa)+' pedidos sem taxa informada no total'),cartao('Taxas de retirada',dinheiro(r.taxa_retirada),'Soma das taxas informadas'),cartao('Valor faturado · entregas',dinheiro(r.valor_entrega)),cartao('Valor faturado · retiradas',dinheiro(r.valor_retirada)));
         conteudo.append(k,grafico('Top rotas · valor informado',v.rotas.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top rotas',v.rotas),el('p','Concluídos = modalidade ENTREGA e status ENTREGUE. Lançamentos de motoristas, sem ajudantes; diferença = lançados − concluídos. Comparação aproximada por data prevista, não por pedido. Sem lançamento não significa que não houve entrega.','nota'),tabela('Último lançamento de motoristas por loja',['Loja','Última data'],(v.cobertura_entregas||[]).map(x=>[x.loja,x.ultima_data?data(x.ultima_data):'Sem lançamento'])),tabela('Conferência de entregas',['Loja','Data','Previstos','Entregues (pedidos)','Lançados (motoristas)','Diferença'],v.entregas.map(e=>[e.loja,data(e.data),numero(e.previstos),numero(e.concluidos),e.lancados==null?'Sem lançamento':numero(e.lancados),e.diferenca==null?'—':numero(e.diferenca)])));
+      }else if(ativa===7){
+        portalDashboardAcompanhamento({host:conteudo,consultar:consultarAcompanhamento,filtros:{p_inicio:v.inicio,p_fim:v.fim,p_loja:lojaConsultada},podeAcessar:()=>podeAcessar()&&ativa===7,el,tabela,cartao,numero,dinheiro,data,grafico});
       }else if(ativa===6){
         portalDashboardComposicoes({host:conteudo,consultar:consultarComposicoes,filtros:{p_inicio:v.inicio,p_fim:v.fim,p_loja:lojaConsultada},podeAcessar:()=>podeAcessar()&&ativa===6,el,tabela,cartao,numero,dinheiro,data});
         const auxiliar=el('details');auxiliar.append(el('summary','Conferência auxiliar de equivalências'));
