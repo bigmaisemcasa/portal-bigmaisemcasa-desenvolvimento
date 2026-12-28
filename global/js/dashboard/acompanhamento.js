@@ -12,7 +12,7 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
   const editar=bot('Gerenciar grupos',()=>abrirEditor());editar.hidden=true;
   form.append(campo('Grupo de acompanhamento',grupo),campo('Departamento',dept),campo('Pesquisar produto',busca),btn,editar);
   const resultados=el('div'),editor=el('div');area.append(aviso,form,editor,resultados);
-  let config=null,seq=0,consultaAtual=null,ocupado=false,editorSeq=0;
+  let config=null,seq=0,ocupado=false,editorSeq=0;
   async function carregarConfig(){
     const d=await consultar('config',filtros);if(!ok())return;
     if(!Array.isArray(d?.grupos)||!Array.isArray(d.departamentos))throw Error('Configuração indisponível');
@@ -21,7 +21,7 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
     dept.replaceChildren(new Option('Todos os departamentos',''),...d.departamentos.map(x=>new Option(x,x)));
     if([...grupo.options].some(x=>x.value===g))grupo.value=g;
     if([...dept.options].some(x=>x.value===dp))dept.value=dp;
-    editar.hidden=!d.gerencia;btn.disabled=false;aviso.textContent='Selecione os filtros e consulte. Grupos usam os SKUs cadastrados atualmente, inclusive para períodos anteriores.';
+    editar.hidden=!d.gerencia;btn.disabled=ocupado;aviso.textContent='Selecione os filtros e consulte. Grupos usam os SKUs cadastrados atualmente, inclusive para períodos anteriores.';
   }
   function render(d,p){
     const r=d.resumo,k=el('div',null,'dash-kpis');
@@ -31,11 +31,11 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
     const detalhes=tabela('Detalhamento das vendas',['Loja','Pedido','Data NF','SKU','Produto','Departamento','Unidade','Qtd. original','Qtd. final','Valor original','Valor final','Desconto do item','Status'],d.vendas.map(x=>[x.loja,x.pedido,data(x.data),x.sku,x.descricao,x.departamento,x.unidade,numero(x.qtd_original),numero(x.qtd_origem),dinheiro(x.valor_original),dinheiro(x.valor_origem),dinheiro(x.desconto),String(x.status||'').replace(/_/g,' ')]));
     const anterior=bot('Anterior',()=>executarConsulta({...p,offset:Math.max(0,p.offset-50)})),proxima=bot('Próxima',()=>executarConsulta({...p,offset:p.offset+50}));anterior.disabled=p.offset===0;proxima.disabled=p.offset+50>=r.linhas;
     const pag=el('div',null,'dash-filtros');pag.append(anterior,proxima,el('span',r.linhas?numero(p.offset+1)+'–'+numero(Math.min(p.offset+50,r.linhas))+' de '+numero(r.linhas):'0 linhas','nota'));
-    resultados.replaceChildren(k,el('p','Valores das linhas efetivamente faturadas, sem rateio de frete, cupom de pedido ou estorno. Um pedido pode conter vários departamentos; não some as contagens. Quantidades por unidade não são somadas.','nota'),grafico('Vendas por departamento',d.departamentos.map(x=>[x.departamento,x.valor]),dinheiro),dep,prod,el('p',numero(d.total_produtos)+' combinações de SKU, departamento e unidade. Refine a pesquisa para localizar um produto.','nota'),detalhes,pag);
+    resultados.replaceChildren(k,el('p','Valores das linhas efetivamente faturadas, sem rateio de frete, cupom de pedido ou estorno. Um pedido pode conter vários departamentos; não some as contagens. Quantidades por unidade não são somadas.','nota'),grafico('Vendas por departamento',d.departamentos.map(x=>[x.departamento,x.valor]),dinheiro),grafico('Valor dos itens por dia',d.diario.map(x=>[data(x.data),x.valor]),dinheiro),dep,prod,el('p',numero(d.total_produtos)+' combinações de SKU, departamento e unidade. Refine a pesquisa para localizar um produto.','nota'),detalhes,pag);
   }
   async function executarConsulta(p){
     if(!ok()||ocupado)return;ocupado=true;btn.disabled=true;const n=++seq;resultados.replaceChildren();aviso.textContent='Consultando vendas…';
-    try{const d=await consultar('consultar',p);if(!ok()||n!==seq)return;if(!d?.resumo||!Array.isArray(d.vendas))throw Error('Resposta incompleta');consultaAtual=p;render(d,p);aviso.textContent='Resultado de '+data(filtros.p_inicio)+' a '+data(filtros.p_fim)+' · '+(p.grupo?config.grupos.find(x=>x.id===p.grupo)?.nome||'Grupo':'Todos os produtos')+' · '+(p.departamento||'Todos os departamentos')+(p.busca?' · Pesquisa: '+p.busca:'');}
+    try{const d=await consultar('consultar',p);if(!ok()||n!==seq)return;if(!d?.resumo||!Array.isArray(d.vendas))throw Error('Resposta incompleta');render(d,p);aviso.textContent='Resultado de '+data(filtros.p_inicio)+' a '+data(filtros.p_fim)+' · '+(p.grupo?config.grupos.find(x=>x.id===p.grupo)?.nome||'Grupo':'Todos os produtos')+' · '+(p.departamento||'Todos os departamentos')+(p.busca?' · Pesquisa: '+p.busca:'');}
     catch{if(ok()&&n===seq)aviso.textContent='Consulta indisponível. Confira os filtros e tente novamente.';}
     finally{if(ok()&&n===seq){ocupado=false;btn.disabled=false;}}
   }
@@ -55,7 +55,7 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
     const fechar=bot('Fechar grupos',()=>{editorSeq++;editor.replaceChildren();});
     sec.append(el('h3','Grupos de acompanhamento'),el('p','Compartilhados entre administradores. Um SKU pode pertencer a vários grupos. Inativar preserva o cadastro; nenhum grupo modifica Produção.','nota'),fechar,formG,buscar,cat,msg);editor.replaceChildren(sec);
     buscar.onsubmit=async e=>{e.preventDefault();if(!vivo()||gravando)return;b.disabled=true;cat.replaceChildren();try{const d=await consultar('catalogo',{busca:term.value.trim()});if(!vivo())return;for(const x of d.produtos){const linha=el('div',null,'dash-filtros');linha.append(el('span',x.sku+' · '+x.descricao+' · '+(x.departamento||'')),bot('Adicionar',()=>{const s=new Set(codigos.value.split(/[\s,;]+/).filter(Boolean));s.add(x.sku);codigos.value=[...s].join('\n');}));cat.append(linha);}if(!d.produtos.length)cat.append(el('p','Nenhum produto encontrado.','nota'));}catch{if(vivo())msg.textContent='Busca de catálogo indisponível.';}finally{if(vivo())b.disabled=false;}};
-    formG.onsubmit=async e=>{e.preventDefault();if(!vivo()||gravando)return;gravando=true;salvar.disabled=true;try{const skus=[...new Set(codigos.value.split(/[\s,;]+/).filter(Boolean))];const d=await consultar('salvar',{id:original?.id||null,revisao:original?.revisao||0,nome:nome.value.trim(),skus,ativo:ativo.value==='true'});if(!vivo())return;if(!d?.sucesso)throw Error('Não confirmado');await carregarConfig();if(vivo()){resultados.replaceChildren();consultaAtual=null;abrirEditor();aviso.textContent='Grupo salvo. Selecione o grupo e consulte novamente.';}}catch{if(vivo())msg.textContent='Não foi possível salvar. Verifique nome único, SKUs cadastrados e se o grupo foi alterado por outro usuário.';}finally{if(vivo()){gravando=false;salvar.disabled=false;}}};
+    formG.onsubmit=async e=>{e.preventDefault();if(!vivo()||gravando||ocupado)return;gravando=true;ocupado=true;btn.disabled=true;salvar.disabled=true;try{const skus=[...new Set(codigos.value.split(/[\s,;]+/).filter(Boolean))];const d=await consultar('salvar',{id:original?.id||null,revisao:original?.revisao||0,nome:nome.value.trim(),skus,ativo:ativo.value==='true'});if(!vivo())return;if(!d?.sucesso)throw Error('Não confirmado');await carregarConfig();if(vivo()){resultados.replaceChildren();abrirEditor();aviso.textContent='Grupo salvo. Selecione o grupo e consulte novamente.';}}catch{if(vivo())msg.textContent='Não foi possível salvar. Verifique nome único, SKUs cadastrados e se o grupo foi alterado por outro usuário.';}finally{if(ok()){ocupado=false;btn.disabled=false;}if(vivo()){gravando=false;salvar.disabled=false;}}};
   }
   carregarConfig().catch(()=>{if(ok())aviso.textContent='Não foi possível carregar os filtros. Reabra a aba.';});
 }
