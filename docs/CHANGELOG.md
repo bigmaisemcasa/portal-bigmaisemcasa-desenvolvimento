@@ -215,3 +215,7 @@ A história completa de alterações e reversões permanece no registro de commi
 - Filtros, cinco áreas, motor de cálculos, ajuda contextual e manual Markdown. Sem chamadas ao Supabase; prévia incorporada à branch de publicação DEV. PDF será atualizado na homologação.
 
 - Preservada a correção de login do catálogo de Produtos. Sem publicação em produção.
+
+
+## Dashboard com dados reais — 28/12/2026
+- Consulta agregada autenticada no Supabase experimental; limites de período e loja, gráficos e seis abas, sem demonstração fictícia na interface. Sem alterações em produção. Indicadores não persistidos continuam indisponíveis. Manual PDF pendente.

@@ -31,3 +31,9 @@ Esta fase contém apenas o núcleo de cálculo; ainda não é uma janela do port
 ## Fase 2: prévia visual
 
 A janela utiliza os componentes e classes do portal, carrega módulos sob demanda e limpa resultados ao sair ou encerrar sessão. A amostra fictícia permite consultar 27–28/12/2026 por loja de exemplo e navegar entre cinco áreas. Não usa dados reais ou credenciais. Acesso visual provisório restrito ao administrador; não é autorização de servidor nem substitui a permissão específica futura. O banco experimental retornou timeout. Antes de conectar dados reais, validar descontos, escopo de loja, período, completude, autorização e paridade de versão. PDF pendente de atualização junto à homologação.
+
+
+## Fase 3 — consulta real (28/12/2026)
+- RPC privada com autorização por sessão ativa, perfil admin, permissões de consulta e escopo de lojas; wrapper público SECURITY INVOKER, sem acesso anônimo. Agregação no banco, resposta sem CPF, sem endereço e sem lista de itens individuais. Limite de 93 dias. Ranking por valores conhecidos, clientes com CPF de 11 dígitos (sem exibir documento; identificação depende da origem). Último mês disponível por padrão. Não substituir ausência por zero em indicadores financeiros.
+- Teste transacional no DEV para 26/11–15/12: 1.046 pedidos não cancelados, 956 conciliados, 90 pendentes, 0 divergentes. Sem importação nova e sem alterações no portal ativo.
+- Separador comercial, primeira compra, canais, volumes, sacolas e bandeiras aguardam persistência e validação de importação. Permissão própria editável e manual PDF pendentes. Não tratar designações como separação comercial. Comparação de entrega agregada usa data prevista. Totais de valor comparável usam a mesma população; pagamento e NF independentes.

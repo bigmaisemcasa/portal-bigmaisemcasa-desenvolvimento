@@ -34,13 +34,15 @@ const gestaoProdutos = portalCriarGestaoProdutos({
   podeAcessar: () => !!token && temAcao('consultar'),
   ocupado: () => busy,
 });
-// Prévia de desenvolvimento: dados exclusivamente fictícios, sem acesso ao servidor.
+// Dashboard de desenvolvimento: autorização novamente validada no servidor.
 function podeAbrirDashboard() {
-  return !!token && !minMode && permissions?.perfil === 'admin';
+  return !!token && !minMode && permissions?.perfil === 'admin' && ['consultar_pedidos_producao','consultar_entregas','consultar'].every(temAcao);
 }
 const gestaoDashboard = portalCriarDashboard({
   podeAcessar: podeAbrirDashboard,
   ocupado: () => busy,
+  contexto: () => permissions,
+  consultar: filtros => post('/rest/v1/rpc/bigmais_exp_dashboard_resumo_v1', filtros, true),
 });
 let moduloNovidadesAtual = 'home';
 const novidadesPortal = portalCriarNovidades({
@@ -8226,7 +8228,7 @@ function renderHome54() {
   previaAgendaHome.sync();
   const root = $('homeCards54');
   const cards = [
-    ['tabDashboard', 'Dashboard', 'Indicadores e conciliação · prévia', podeAbrirDashboard()],
+    ['tabDashboard', 'Dashboard', 'Indicadores comerciais e conciliação', podeAbrirDashboard()],
     ['tabSolicitacoes', 'DEV / TRC / EST', 'Devoluções, trocas e estornos', temAcao('consultar')],
     [
       'tabEntregas',
