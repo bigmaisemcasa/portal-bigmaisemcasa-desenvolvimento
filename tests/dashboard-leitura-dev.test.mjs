@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const ler=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const ui=ler('global/js/dashboard/painel.js'),sql=ler('supabase/desenvolvimento/dashboard-resumo-v1.sql');
+const helpers=ui.slice(ui.indexOf('  const colador='),ui.indexOf('  function tabela('));
+const cmp=new Function(helpers+';return comparar')();
+test('ordena dinheiro, datas e percentuais; ausentes no fim',()=>{assert.ok(cmp('R$ 1.000,00','R$ 90,00',1)>0);assert.ok(cmp('23/12/2026','01/01/2027',1)<0);assert.ok(cmp('-14,3%','2,5%',1)<0);assert.ok(cmp('Sem lançamento','2',-1)>0);});
+test('sem lançamento não vira zero e peso usa final menos inicial',()=>{assert.match(sql,/e\.lancados lancados,e\.lancados-coalesce/);assert.match(sql,/sum\(qtd_origem-qtd_original\)/);assert.match(sql,/sum\(valor_origem-valor_original\)/);});
+test('descontos e gráfico de um dia',()=>{for(const c of ['promocao','cupom','produtos','frete','cashback'])assert.ok(sql.includes('cobertura_'+c));assert.match(ui,/inicio===fim/);assert.match(ui,/aria-sort/);});

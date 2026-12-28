@@ -38,6 +38,11 @@ BEGIN
   ), base AS (
     SELECT count(*) pedidos,count(*) FILTER(WHERE modalidade='ENTREGA') entregas,count(*) FILTER(WHERE modalidade='RETIRADA') retiradas,
       sum(valor_origem) valor_faturado,
+      sum(desconto_promocao) desconto_promocao, count(desconto_promocao) cobertura_promocao, count(*) FILTER(WHERE desconto_promocao>0) pedidos_promocao,
+      sum(desconto_cupom) desconto_cupom, count(desconto_cupom) cobertura_cupom, count(*) FILTER(WHERE desconto_cupom>0) pedidos_cupom,
+      sum(desconto_total_produtos) desconto_produtos, count(desconto_total_produtos) cobertura_produtos, count(*) FILTER(WHERE desconto_total_produtos>0) pedidos_produtos,
+      sum(desconto_frete) desconto_frete, count(desconto_frete) cobertura_frete, count(*) FILTER(WHERE desconto_frete>0) pedidos_frete,
+      sum(cashback) desconto_cashback, count(cashback) cobertura_cashback, count(*) FILTER(WHERE cashback>0) pedidos_cashback,
       count(*) FILTER(WHERE valor_original IS NOT NULL AND valor_origem IS NOT NULL) comparaveis,
       sum(valor_original) FILTER(WHERE valor_original IS NOT NULL AND valor_origem IS NOT NULL) inicial,
       sum(valor_origem) FILTER(WHERE valor_original IS NOT NULL AND valor_origem IS NOT NULL) final,
@@ -52,7 +57,7 @@ BEGIN
       count(*) FILTER(WHERE item_incluido) incluidos,count(*) FILTER(WHERE item_cortado) cortados,
       count(*) FILTER(WHERE item_cortado AND lower(btrim(motivo_corte))='nao encontrado') rupturas,
       sum(valor_origem) FILTER(WHERE item_incluido) valor_incluido,sum(valor_original) FILTER(WHERE item_cortado) valor_cortado,
-      sum(valor_original-valor_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_kg,
+      sum(valor_origem-valor_original) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_kg,
       sum(qtd_origem) FILTER(WHERE upper(unidade) IN ('UN','UNIDADE')) un,
       sum(qtd_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO')) kg
     FROM itens
@@ -64,8 +69,8 @@ BEGIN
       sum(qtd_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND qtd_original IS NOT NULL AND qtd_origem IS NOT NULL) peso_final,
       sum(valor_original) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_inicial,
       sum(valor_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_final,
-      sum(qtd_original-qtd_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_qtd,
-      sum(valor_original-valor_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_valor,
+      sum(qtd_origem-qtd_original) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_qtd,
+      sum(valor_origem-valor_original) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_valor,
       count(*) FILTER(WHERE item_cortado AND lower(btrim(motivo_corte))='nao encontrado') rupturas
     FROM itens GROUP BY sku,upper(unidade)
   ), cli AS (
@@ -81,7 +86,7 @@ BEGIN
     SELECT l.rotulo loja,e.data,sum(e.quantidade) lancados FROM bigmais_exp.lancamentos_entregas e JOIN lojas l ON l.rotulo=e.loja
     WHERE e.data BETWEEN ini AND fim AND upper(btrim(e.funcao))='MOTORISTA' GROUP BY 1,2
   ), entregas AS (
-    SELECT coalesce(a.loja,e.loja) loja,coalesce(a.data,e.data) data,coalesce(a.previstos,0) previstos,coalesce(a.concluidos,0) concluidos,coalesce(e.lancados,0) lancados,coalesce(e.lancados,0)-coalesce(a.concluidos,0) diferenca
+    SELECT coalesce(a.loja,e.loja) loja,coalesce(a.data,e.data) data,coalesce(a.previstos,0) previstos,coalesce(a.concluidos,0) concluidos,e.lancados lancados,e.lancados-coalesce(a.concluidos,0) diferenca
     FROM agenda a FULL JOIN lanc e USING(loja,data)
   ), sol_origem AS MATERIALIZED (
     SELECT s.*,l.id loja_id,
@@ -130,6 +135,7 @@ BEGIN
     'inclusoes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.valor_incluido DESC NULLS LAST) FROM (SELECT * FROM prod WHERE inclusoes>0 ORDER BY valor_incluido DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'peso',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY abs(s.variacao_valor) DESC NULLS LAST) FROM (SELECT * FROM prod WHERE variacao_valor<>0 ORDER BY abs(variacao_valor) DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'entregas',coalesce((SELECT jsonb_agg(to_jsonb(e) ORDER BY e.data,e.loja) FROM entregas e),'[]'::jsonb),
+    'cobertura_entregas',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.loja) FROM (SELECT l.rotulo loja,max(e.data) ultima_data FROM lojas l LEFT JOIN bigmais_exp.lancamentos_entregas e ON l.rotulo=e.loja AND upper(btrim(e.funcao))='MOTORISTA' GROUP BY 1) x),'[]'::jsonb),
     'solicitacoes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.tipo,s.status) FROM sol s),'[]'::jsonb),
     'posvenda',(SELECT jsonb_build_object(
       'devolucoes_concluidas',coalesce(sum(quantidade) FILTER(WHERE tipo='DEV' AND status='Concluída'),0),

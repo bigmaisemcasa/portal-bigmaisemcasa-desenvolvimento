@@ -13,13 +13,46 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
   const razao=(a,b)=>a==null||!b?'—':pct.format(a/b);
   const data=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'—';
   const el=(tag,txt,classe)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);if(classe)e.className=classe;return e;};
+  // Ordenação local dos valores apresentados, sem nova consulta.
+  const colador=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+  function chaveOrdenacao(v){
+    if(v==null)return null;
+    if(typeof v==='number')return Number.isFinite(v)?v:null;
+    const s=String(v).trim().replace(/\u2212/g,'-');
+    if(!s||['—','Indisponível','Sem lançamento','Não informado','Não importado','Não importada'].includes(s))return null;
+    if(/^\d{2}\/\d{2}\/\d{4}$/.test(s))return Number(s.split('/').reverse().join(''));
+    const n=s.replace(/R\$\s*/g,'').replace(/\s/g,'').replace(/%$/,'');
+    if(/^[+-]?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(n))return Number(n.replace(/\./g,'').replace(',','.'));
+    return s;
+  }
+  function comparar(a,b,direcao){
+    const x=chaveOrdenacao(a),y=chaveOrdenacao(b);
+    if(x==null||y==null)return x==null?(y==null?0:1):-1;
+    return direcao*(typeof x==='number'&&typeof y==='number'?x-y:colador.compare(String(x),String(y)));
+  }
   function tabela(titulo,cabs,linhas){
     const sec=el('section',null,'dash-bloco');sec.append(el('h3',titulo));
     if(!linhas.length){sec.append(el('p','Nenhum registro no período.','nota'));return sec;}
     const wrap=el('div',null,'dash-tabela'),t=el('table'),head=el('thead'),tr=el('tr'),body=el('tbody');
-    for(const c of cabs){const th=el('th',c);th.scope='col';tr.append(th);}
-    head.append(tr);t.append(head,body);
-    for(const linha of linhas){const r=el('tr');for(const v of linha)r.append(el('td',v??'—'));body.append(r);}
+    let coluna=-1,direcao=1;
+    const cabecalhos=cabs.map((c,idx)=>{
+      const th=el('th');th.scope='col';th.setAttribute('aria-sort','none');
+      const botao=el('button',null,'dash-ordenar');botao.type='button';
+      const seta=el('span','↕');seta.setAttribute('aria-hidden','true');
+      botao.append(el('span',c),seta);th.append(botao);tr.append(th);
+      botao.addEventListener('click',()=>{
+        direcao=coluna===idx?-direcao:1;coluna=idx;
+        cabecalhos.forEach(({th,seta},i)=>{th.setAttribute('aria-sort',i!==coluna?'none':direcao===1?'ascending':'descending');seta.textContent=i!==coluna?'↕':direcao===1?'↑':'↓';});
+        preencher([...linhas].sort((a,b)=>comparar(a[coluna],b[coluna],direcao)));
+      });
+      return {th,seta};
+    });
+    function preencher(rows){
+      const fragmento=document.createDocumentFragment();
+      for(const linha of rows){const r=el('tr');for(const v of linha)r.append(el('td',v??'—'));fragmento.append(r);}
+      body.replaceChildren(fragmento);
+    }
+    head.append(tr);t.append(head,body);preencher(linhas);
     wrap.append(t);sec.append(wrap);return sec;
   }
   function cartao(rotulo,valor,nota=''){
@@ -34,22 +67,47 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
       linha.append(el('span',nome),p,el('strong',formatar(valor)));sec.append(linha);
     }return sec;
   }
-  function graficoLinha(titulo,linhas){
+  function graficoLinha(titulo,linhas,inicio,fim){
     const sec=el('section',null,'dash-bloco');
     sec.append(el('h3',titulo));
     const pontos=linhas.filter(x=>x.valor!=null);
-    if(!pontos.length){sec.append(el('p','Sem valores conhecidos no período.','nota'));return sec;}
+    if(!pontos.length){sec.append(el('p','Sem faturamento informado no período.','nota'));return sec;}
+    const detalhe=el('details');
+    detalhe.append(el('summary','Ver valores por dia'),tabela('Faturamento diário',['Data','Pedidos','Valor','Sem valor final'],linhas.map(p=>[data(p.data),numero(p.pedidos),dinheiro(p.valor),numero(p.pendentes)])));
+    if(inicio===fim){
+      const k=el('div',null,'dash-kpis'),p=pontos[0];
+      k.append(cartao('Faturamento de '+data(p.data),dinheiro(p.valor)),cartao('Pedidos faturados',numero(p.pedidos)),cartao('Tíquete médio',dinheiro(p.pedidos>p.pendentes?p.valor/(p.pedidos-p.pendentes):null)));
+      sec.append(k,detalhe);return sec;
+    }
     const ns='http://www.w3.org/2000/svg';
-    const criar=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
-    const svg=criar('svg',{viewBox:'0 0 720 230',role:'img','aria-label':titulo,class:'dash-linha'});
-    const max=Math.max(1,...pontos.map(x=>Number(x.valor))),min=Math.min(0,...pontos.map(x=>Number(x.valor)));
-    const x=k=>20+(pontos.length===1?340:k*680/(pontos.length-1)),y=valor=>195-(Number(valor)-min)*170/(max-min);
-    for(let a=0;a<5;a++){const yy=25+a*42.5;svg.append(criar('line',{x1:20,x2:700,y1:yy,y2:yy,stroke:'#dbe1e8','stroke-dasharray':'3 4'}));}
-    svg.append(criar('polyline',{points:pontos.map((p,k)=>x(k)+','+y(p.valor)).join(' '),fill:'none',stroke:'#d32f2f','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
-    pontos.forEach((p,k)=>{const dot=criar('circle',{cx:x(k),cy:y(p.valor),r:4,fill:'#d32f2f'});const t=criar('title',{});t.textContent=data(p.data)+': '+dinheiro(p.valor);dot.append(t);svg.append(dot);});
-    const legends=el('div',null,'dash-legenda');legends.append(el('span',data(pontos[0].data)),el('span','Máximo '+dinheiro(max)),el('span',data(pontos[pontos.length-1].data)));
-    sec.append(svg,legends);
-    const detalhe=el('details');detalhe.append(el('summary','Ver valores por dia'),tabela('Valores diários conhecidos',['Data','Pedidos','Valor','Pendentes'],linhas.map(p=>[data(p.data),numero(p.pedidos),dinheiro(p.valor),numero(p.pendentes)])));sec.append(detalhe);return sec;
+    const criar=(tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!=null)n.textContent=txt;return n;};
+    const dias=Math.max(1,Math.round((Date.parse(fim)-Date.parse(inicio))/86400000));
+    const largura=Math.max(720,100+(dias+1)*27),esq=104,dir=largura-24,top=25,base=220;
+    const maior=Math.max(0,...pontos.map(p=>Number(p.valor))),menor=Math.min(0,...pontos.map(p=>Number(p.valor)));
+    const passo=10**Math.floor(Math.log10(Math.max(1,(maior-menor)/4)));
+    const max=Math.max(passo,Math.ceil(maior/passo)*passo),min=Math.floor(menor/passo)*passo;
+    const x=d=>esq+(Date.parse(d)-Date.parse(inicio))/86400000/dias*(dir-esq);
+    const y=valor=>base-(Number(valor)-min)/(max-min)*(base-top);
+    const svg=criar('svg',{viewBox:'0 0 '+largura+' 268',role:'img','aria-label':titulo,class:'dash-linha'});
+    for(let a=0;a<=4;a++){
+      const valor=min+(max-min)*a/4,yy=y(valor);
+      svg.append(criar('line',{x1:esq,x2:dir,y1:yy,y2:yy,stroke:'#cbd5e1','stroke-dasharray':'3 4'}),criar('text',{x:esq-10,y:yy+4,'text-anchor':'end',class:'dash-eixo'},dinheiro(valor)));
+    }
+    const larguraBarra=Math.min(22,(dir-esq)/(dias+1)*0.7);
+    for(const p of pontos){
+      const xx=x(p.data),yy=y(p.valor),zero=y(0);
+      const barra=criar('rect',{x:xx-larguraBarra/2,y:Math.min(yy,zero),width:larguraBarra,height:Math.max(2,Math.abs(zero-yy)),rx:2,fill:'#c62828',tabindex:0,'aria-label':data(p.data)+' '+dinheiro(p.valor)});
+      barra.append(criar('title',{},data(p.data)+': '+dinheiro(p.valor)+' · '+numero(p.pedidos)+' pedidos'));svg.append(barra);
+    }
+    const salto=Math.max(1,Math.ceil(dias/12));
+    for(let d=0;d<=dias;d++){
+      if(d%salto!==0&&d!==dias)continue;
+      if(d!==dias&&dias-d<salto/2)continue;
+      const iso=new Date(Date.parse(inicio)+d*86400000).toISOString().slice(0,10);
+      svg.append(criar('text',{x:x(iso),y:244,'text-anchor':'middle',class:'dash-eixo'},data(iso).slice(0,5)));
+    }
+    const wrap=el('div',null,'dash-grafico-scroll');wrap.append(svg);sec.append(wrap);
+    sec.append(el('p','Passe o mouse ou focalize uma barra para consultar o valor. Dias sem registros ficam em branco; não equivalem a vendas zeradas.','nota'),detalhe);return sec;
   }
   function graficoModalidade(r){
     const sec=el('section',null,'dash-bloco');sec.append(el('h3','Modalidade dos pedidos'));
@@ -63,7 +121,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
   const campo=(rotulo,input)=>{const label=el('label',rotulo);label.append(input);return label;};
   function desenhar(){
     const h=el('h2','Dashboard');
-    const aviso=el('p','Vendas: data da nota fiscal. Operação: data do pedido ou previsão de entrega. Pós-venda: data da solicitação. Confira a cobertura.','dash-aviso');
+    const aviso=el('p','Vendas: data da nota fiscal. Operação: data do pedido ou previsão de entrega. Pós-venda: data da solicitação. Valores informados excluem campos ausentes; consulte as pendências de informação.','dash-aviso');
     const form=el('form',null,'dash-filtros');
     const loja=el('select');loja.append(new Option('Minhas lojas autorizadas',''));
     for(const l of contexto()?.lojas||[])loja.append(new Option(l.rotulo,l.id));
@@ -82,24 +140,27 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
       botoes.forEach((b,i)=>{b.classList.toggle('sec',i!==ativa);b.setAttribute('aria-pressed',String(i===ativa));});
       conteudo.replaceChildren();if(!v)return;
       const r=v.resumo,i=v.itens,c=v.conciliacao,o=v.operacional,pv=v.posvenda;
-      const ranking=(titulo,rows)=>tabela(titulo,['Nome','Pedidos','Valor conhecido','% pedidos'],rows.map(x=>[x.nome,numero(x.pedidos),dinheiro(x.valor),razao(x.pedidos,r.pedidos)]));
+      const ranking=(titulo,rows)=>tabela(titulo,['Nome','Pedidos','Valor informado','% pedidos'],rows.map(x=>[x.nome,numero(x.pedidos),dinheiro(x.valor),razao(x.pedidos,r.pedidos)]));
       if(ativa===0){
         const k=el('div',null,'dash-kpis');
-        k.append(cartao('Pedidos faturados',numero(r.pedidos),'NF e data informadas; situação elegível'),cartao('Valor faturado conhecido',dinheiro(r.valor_faturado),numero(r.sem_final)+' faturados sem valor final'),cartao('Valor inicial comparável',dinheiro(r.inicial),numero(r.comparaveis)+' pedidos com ambos os valores'),cartao('Valor final comparável',dinheiro(r.final),'Mesmo conjunto do valor inicial'),cartao('Desvio do valor',dinheiro(r.inicial==null||r.final==null?null:r.inicial-r.final),razao(r.inicial==null||r.final==null?null:r.inicial-r.final,r.inicial)),cartao('Tíquete médio comparável',dinheiro(r.comparaveis?r.final/r.comparaveis:null)),cartao('Pedidos sem valor final',numero(r.sem_final)),cartao('Entregas',numero(r.entregas),razao(r.entregas,r.pedidos)),cartao('Retiradas',numero(r.retiradas),razao(r.retiradas,r.pedidos)),cartao('Linhas atendidas',numero(i.linhas_atendidas)));
+        k.append(cartao('Pedidos faturados',numero(r.pedidos),'NF e data informadas; situação elegível'),cartao('Faturamento',dinheiro(r.valor_faturado),numero(r.sem_final)+' faturados sem valor final'),cartao('Valor inicial comparável',dinheiro(r.inicial),numero(r.comparaveis)+' pedidos com ambos os valores'),cartao('Valor final comparável',dinheiro(r.final),'Mesmo conjunto do valor inicial'),cartao('Desvio do valor',dinheiro(r.inicial==null||r.final==null?null:r.inicial-r.final),razao(r.inicial==null||r.final==null?null:r.inicial-r.final,r.inicial)),cartao('Tíquete médio comparável',dinheiro(r.comparaveis?r.final/r.comparaveis:null)),cartao('Pedidos sem valor final',numero(r.sem_final)),cartao('Entregas',numero(r.entregas),razao(r.entregas,r.pedidos)),cartao('Retiradas',numero(r.retiradas),razao(r.retiradas,r.pedidos)),cartao('Linhas atendidas',numero(i.linhas_atendidas)));
+        const descontos=[['Promoções','promocao'],['Cupons','cupom'],['Total de descontos de produtos','produtos'],['Desconto de frete','frete'],['Cashback','cashback']];
+        const tabelaDescontos=tabela('Descontos e cashback',['Tipo','Valor informado','Pedidos com desconto','Pedidos sem informação'],descontos.map(([nome,chave])=>[nome,dinheiro(r['desconto_'+chave]),numero(r['pedidos_'+chave]),numero(r.pedidos-r['cobertura_'+chave])]));
+        tabelaDescontos.append(el('p','Promoções e cupons podem compor o total de descontos de produtos. Frete e cashback são exibidos separadamente. Não some as categorias nem desconte novamente do faturamento.','nota'));
         const op=el('div',null,'dash-kpis');op.append(cartao('Pedidos recebidos',numero(o.recebidos),'Data do pedido'),cartao('Cancelados',numero(o.cancelados),'Data do pedido'),cartao('Sem critério de faturamento',numero(o.sem_criterio_fiscal),'Não cancelados; data do pedido'));
-        const pos=el('div',null,'dash-kpis');pos.append(cartao('Devoluções concluídas',numero(pv.devolucoes_concluidas)),cartao('Trocas concluídas',numero(pv.trocas_concluidas)),cartao('Estornos concluídos · valor conhecido',dinheiro(pv.valor_estornos_concluidos),numero(pv.estornos_concluidos)+' protocolos; '+numero(pv.estornos_sem_valor)+' sem valor válido'));
-        conteudo.append(k,graficoLinha('Evolução diária do faturamento conhecido',v.diario),el('h3','Pós-venda · data da solicitação'),pos,el('p','Valores de estorno não abatidos do faturamento. Consulte Conciliação.','nota'),el('h3','Operação · data do pedido'),op,grafico('Pedidos por status',v.status.map(x=>[situacao(x.nome),x.quantidade])),graficoModalidade(r),tabela('Resumo de produtos faturados',['Indicador','Resultado'],[['Linhas originalmente pedidas',numero(i.linhas_originais)],['Linhas incluídas',numero(i.incluidos)],['Linhas cortadas',numero(i.cortados)],['Cortes / linhas originais',razao(i.cortados,i.linhas_originais)],['Rupturas (não encontrado)',numero(i.rupturas)],['Valor dos itens incluídos',dinheiro(i.valor_incluido)],['Valor original dos itens cortados',dinheiro(i.valor_cortado)],['Variação líquida KG (inicial − final)',dinheiro(i.variacao_kg)],['Pedidos com previsão no mesmo dia',numero(r.mesmo_dia)+' · '+razao(r.mesmo_dia,r.com_previsao)],['Primeira compra','Não importada'],['Sacolas e volumes','Não importados']]));
+        const pos=el('div',null,'dash-kpis');pos.append(cartao('Devoluções concluídas',numero(pv.devolucoes_concluidas)),cartao('Trocas concluídas',numero(pv.trocas_concluidas)),cartao('Estornos concluídos · valor informado',dinheiro(pv.valor_estornos_concluidos),numero(pv.estornos_concluidos)+' protocolos; '+numero(pv.estornos_sem_valor)+' sem valor válido'));
+        conteudo.append(k,graficoLinha('Faturamento por dia',v.diario,v.inicio,v.fim),tabelaDescontos,el('h3','Pós-venda · data da solicitação'),pos,el('p','Valores de estorno não abatidos do faturamento. Consulte Conciliação.','nota'),el('h3','Operação · data do pedido'),op,grafico('Pedidos por status',v.status.map(x=>[situacao(x.nome),x.quantidade])),graficoModalidade(r),tabela('Resumo de produtos faturados',['Indicador','Resultado'],[['Linhas originalmente pedidas',numero(i.linhas_originais)],['Linhas incluídas',numero(i.incluidos)],['Linhas cortadas',numero(i.cortados)],['Cortes / linhas originais',razao(i.cortados,i.linhas_originais)],['Rupturas (não encontrado)',numero(i.rupturas)],['Valor dos itens incluídos',dinheiro(i.valor_incluido)],['Valor original dos itens cortados',dinheiro(i.valor_cortado)],['Variação de valor dos itens em KG (final − inicial)',dinheiro(i.variacao_kg)],['Pedidos com previsão no mesmo dia',numero(r.mesmo_dia)+' · '+razao(r.mesmo_dia,r.com_previsao)],['Primeira compra','Não importada'],['Sacolas e volumes','Não importados']]));
       }else if(ativa===1){
-        conteudo.append(el('p','Cobertura: bairro '+numero(v.cobertura.bairro)+' de '+numero(r.pedidos)+' pedidos; cliente identificado '+numero(v.cobertura.cliente)+'. Rankings de pedidos faturados por valor conhecido; CPF não é enviado.','nota'),grafico('Top bairros · valor',v.bairros.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top 20 bairros',v.bairros),ranking('Top 20 clientes identificados',v.clientes),grafico('Formas de pagamento',v.pagamentos.map(x=>[situacao(x.nome),x.quantidade])),grafico('Status do pagamento',v.status_pagamento.map(x=>[situacao(x.nome),x.quantidade])),el('p','Primeiras compras, canais e bandeiras: aguardando importação validada.','nota'));
+        conteudo.append(el('p','Cobertura: bairro '+numero(v.cobertura.bairro)+' de '+numero(r.pedidos)+' pedidos; cliente identificado '+numero(v.cobertura.cliente)+'. Rankings de pedidos faturados por valor informado; CPF não é enviado.','nota'),grafico('Top bairros · valor',v.bairros.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top 20 bairros',v.bairros),ranking('Top 20 clientes identificados',v.clientes),grafico('Formas de pagamento',v.pagamentos.map(x=>[situacao(x.nome),x.quantidade])),grafico('Status do pagamento',v.status_pagamento.map(x=>[situacao(x.nome),x.quantidade])),el('p','Primeiras compras, canais e bandeiras: aguardando importação validada.','nota'));
       }else if(ativa===2){
         const prod=(titulo,rows,q,val,extra)=>tabela(titulo,['SKU','Produto','Unidade','Quantidade','Valor',extra?'Rupturas':'Linhas'],rows.map(x=>[x.sku,x.descricao,x.unidade,numero(x[q]),dinheiro(x[val]),numero(extra?x.rupturas:x.cortes)]));
-        conteudo.append(grafico('Top produtos por valor conhecido',v.vendidos.slice(0,10).map(x=>[x.descricao,x.valor]),dinheiro),tabela('Top 20 vendidos',['SKU','Produto','Unidade','Quantidade','Valor'],v.vendidos.map(x=>[x.sku,x.descricao,x.unidade,numero(x.quantidade),dinheiro(x.valor)])),prod('Top 20 cortes por valor original',v.cortes,'qtd_cortada','valor_cortado',true),tabela('Top 20 inclusões',['SKU','Produto','Unidade','Quantidade','Valor','Linhas'],v.inclusoes.map(x=>[x.sku,x.descricao,x.unidade,numero(x.qtd_incluida),dinheiro(x.valor_incluido),numero(x.inclusoes)])),tabela('Top 20 variações KG por diferença absoluta em R$',['SKU','Produto','Peso inicial (KG)','Peso final (KG)','Diferença (KG)','Valor inicial','Valor final','Diferença (R$)','Variação %'],v.peso.map(x=>[x.sku,x.descricao,numero(x.peso_inicial),numero(x.peso_final),numero(x.variacao_qtd),dinheiro(x.peso_valor_inicial),dinheiro(x.peso_valor_final),dinheiro(x.variacao_valor),razao(x.variacao_valor,x.peso_valor_inicial)])),el('p','Cortes incluem todos os motivos; ruptura = não encontrado. Variações excluem cortes e inclusões; peso e valor usam pares completos, diferença = inicial menos final.','nota'));
+        conteudo.append(grafico('Top produtos por valor informado',v.vendidos.slice(0,10).map(x=>[x.descricao,x.valor]),dinheiro),tabela('Top 20 vendidos',['SKU','Produto','Unidade','Quantidade','Valor'],v.vendidos.map(x=>[x.sku,x.descricao,x.unidade,numero(x.quantidade),dinheiro(x.valor)])),prod('Top 20 cortes por valor original',v.cortes,'qtd_cortada','valor_cortado',true),tabela('Top 20 inclusões',['SKU','Produto','Unidade','Quantidade','Valor','Linhas'],v.inclusoes.map(x=>[x.sku,x.descricao,x.unidade,numero(x.qtd_incluida),dinheiro(x.valor_incluido),numero(x.inclusoes)])),tabela('Top 20 variações KG por diferença absoluta em R$',['SKU','Produto','Peso inicial (KG)','Peso final (KG)','Diferença (KG)','Valor inicial','Valor final','Diferença (R$)','Variação %'],v.peso.map(x=>[x.sku,x.descricao,numero(x.peso_inicial),numero(x.peso_final),numero(x.variacao_qtd),dinheiro(x.peso_valor_inicial),dinheiro(x.peso_valor_final),dinheiro(x.variacao_valor),razao(x.variacao_valor,x.peso_valor_inicial)])),el('p','Cortes incluem todos os motivos; ruptura = não encontrado. Variações excluem cortes e inclusões; peso e valor usam pares completos, diferença = final menos inicial; positivo indica acréscimo, negativo indica redução.','nota'));
       }else if(ativa===3){
         conteudo.append(el('h3','Produtividade por separador comercial'),el('p','Indisponível: o identificador comercial do separador ainda não é persistido na importação. As designações do coletor não substituem a separação comercial final.','dash-aviso'));
       }else if(ativa===4){
         const k=el('div',null,'dash-kpis');
-        k.append(cartao('Taxas de entrega conhecidas',dinheiro(r.taxa_entrega),numero(r.sem_taxa)+' pedidos sem taxa informada no total'),cartao('Taxas de retirada conhecidas',dinheiro(r.taxa_retirada)),cartao('Valor de entregas conhecido',dinheiro(r.valor_entrega)),cartao('Valor de retiradas conhecido',dinheiro(r.valor_retirada)));
-        conteudo.append(k,grafico('Top rotas · valor conhecido',v.rotas.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top rotas',v.rotas),el('p','Concluídos = modalidade ENTREGA e status ENTREGUE. Lançamentos de motoristas, sem ajudantes; diferença = lançados − concluídos. Comparação aproximada por data prevista, não por pedido.','nota'),tabela('Conferência de entregas',['Loja','Data','Previstos','Concluídos','Lançados','Diferença'],v.entregas.map(e=>[e.loja,data(e.data),numero(e.previstos),numero(e.concluidos),numero(e.lancados),numero(e.diferenca)])));
+        k.append(cartao('Taxas de entrega',dinheiro(r.taxa_entrega),numero(r.sem_taxa)+' pedidos sem taxa informada no total'),cartao('Taxas de retirada',dinheiro(r.taxa_retirada),'Soma das taxas informadas'),cartao('Valor faturado · entregas',dinheiro(r.valor_entrega)),cartao('Valor faturado · retiradas',dinheiro(r.valor_retirada)));
+        conteudo.append(k,grafico('Top rotas · valor informado',v.rotas.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top rotas',v.rotas),el('p','Concluídos = modalidade ENTREGA e status ENTREGUE. Lançamentos de motoristas, sem ajudantes; diferença = lançados − concluídos. Comparação aproximada por data prevista, não por pedido. Sem lançamento não significa que não houve entrega.','nota'),tabela('Último lançamento de motoristas por loja',['Loja','Última data'],(v.cobertura_entregas||[]).map(x=>[x.loja,x.ultima_data?data(x.ultima_data):'Sem lançamento'])),tabela('Conferência de entregas',['Loja','Data','Previstos','Entregues (pedidos)','Lançados (motoristas)','Diferença'],v.entregas.map(e=>[e.loja,data(e.data),numero(e.previstos),numero(e.concluidos),e.lancados==null?'Sem lançamento':numero(e.lancados),e.diferenca==null?'—':numero(e.diferenca)])));
       }else{
         const k=el('div',null,'dash-kpis');k.append(cartao('Conciliados',numero(c.corretos)),cartao('Divergentes',numero(c.divergentes)),cartao('Pendentes de informação',numero(c.pendentes)));
         const pos=el('div',null,'dash-kpis');pos.append(cartao('Devoluções concluídas',numero(pv.devolucoes_concluidas),'Protocolos DEV'),cartao('Trocas concluídas',numero(pv.trocas_concluidas),'Protocolos TRC'),cartao('Estornos concluídos',dinheiro(pv.valor_estornos_concluidos),numero(pv.estornos_concluidos)+' protocolos · '+numero(pv.estornos_sem_valor)+' sem valor válido'),cartao('Aguardando financeiro',dinheiro(pv.valor_estornos_pendentes),numero(pv.estornos_pendentes_sem_valor)+' sem valor válido'),cartao('Estornos vinculados a DEV',numero(pv.estornos_vinculados),'Não somar DEV e EST como perda dupla'));
