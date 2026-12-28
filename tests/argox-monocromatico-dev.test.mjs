@@ -58,7 +58,9 @@ test('Ajuda, manual e PDF registram regra de monocromia térmica',()=>{
   assert.ok(manual.includes('sem cinza'));
   assert.ok(help.includes('preta sobre fundo branco'));
   assert.ok(pdf.includes('Argox: fundo branco, texto e linhas pretos. Sem cinza'));
-  assert.equal((pdf.match(/\/Type \/Page \/Parent/g)||[]).length,18);
+  const paginas=(pdf.match(/\/Type \/Page \/Parent/g)||[]).length;
+ assert.ok(paginas>=18,'Preservar os capítulos existentes');
+ assert.equal(Number(pdf.match(/\/Type \/Pages \/Kids \[[^\]]+\] \/Count (\d+)/)[1]),paginas);
   const m=pdf.match(/startxref\n(\d+)\n%%EOF/);
   assert.ok(m);
   assert.equal(pdf.slice(Number(m[1]),Number(m[1])+5),'xref\n');

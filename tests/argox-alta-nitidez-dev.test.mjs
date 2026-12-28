@@ -38,7 +38,9 @@ test('Ajuda, manual e PDF explicam novo teste da Argox com 1 etiqueta',()=>{
  assert.ok(manual.includes('Se o rolo físico tiver outras medidas'));
  assert.ok(ajuda.includes('Imprima 1 página por folha'));
  assert.ok(pdf.includes('Evite 2 paginas por folha'));
- assert.equal((pdf.match(/\/Type \/Page \/Parent/g)||[]).length,18);
+ const paginas=(pdf.match(/\/Type \/Page \/Parent/g)||[]).length;
+ assert.ok(paginas>=18,'Preservar os capítulos existentes');
+ assert.equal(Number(pdf.match(/\/Type \/Pages \/Kids \[[^\]]+\] \/Count (\d+)/)[1]),paginas);
  const xref=pdf.match(/startxref\n(\d+)\n%%EOF/);assert.ok(xref);
  assert.equal(pdf.slice(Number(xref[1]),Number(xref[1])+5),'xref\n');
 });

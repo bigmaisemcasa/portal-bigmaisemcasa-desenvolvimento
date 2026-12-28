@@ -78,8 +78,9 @@ test('manual Markdown e PDF permanecem sincronizados para gestão',()=>{
  assert.ok(manual.includes('SKU exato'));
  assert.ok(manual.includes('exclusão é **bloqueada**'));
  assert.ok(pdf.includes('Complemento: editar e excluir produtos'));
- assert.match(pdf,/\/Count 18/);
- assert.ok((pdf.match(/\/Type \/Page \/Parent/g)||[]).length===18);
+ const paginas=(pdf.match(/\/Type \/Page \/Parent/g)||[]).length;
+ assert.ok(paginas>=18,'Preservar os capítulos existentes');
+ assert.equal(Number(pdf.match(/\/Type \/Pages \/Kids \[[^\]]+\] \/Count (\d+)/)[1]),paginas);
  const marker=pdf.match(/startxref\n(\d+)\n%%EOF/);
  assert.ok(marker);assert.equal(pdf.slice(Number(marker[1]),Number(marker[1])+5),'xref\n');
 });
