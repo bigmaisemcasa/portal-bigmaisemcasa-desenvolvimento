@@ -63,11 +63,12 @@ function portalDashboardGrupos({host,consultar,config,podeAcessar,el,tabela,nume
       salvar.disabled=gravando||carregando||selecionados.size===0;
     }
     function adicionar(items){
-      if(!vivo()||gravando)return;
-      let excedeu=false;
-      for(const x of items){if(!selecionados.has(x.sku)&&selecionados.size>=3000){excedeu=true;continue;}selecionados.set(x.sku,x);}
-      sujo=true;atualizar();renderBusca();
-      if(excedeu)msg.textContent='Limite de 3.000 SKUs por grupo.';
+      if(!vivo()||gravando)return false;
+      const novos=new Set(items.filter(x=>!selecionados.has(x.sku)).map(x=>x.sku));
+      if(selecionados.size+novos.size>3000){msg.textContent='Limite de 3.000 SKUs por grupo. Nenhum item desta seleção foi adicionado.';return false;}
+      for(const x of items)selecionados.set(x.sku,x);
+      if(novos.size)sujo=true;
+      atualizar();renderBusca();return true;
     }
     function renderBusca(){
       const linhas=encontrados.map(x=>[x.sku,x.descricao,x.departamento||'—']);
@@ -91,7 +92,7 @@ function portalDashboardGrupos({host,consultar,config,podeAcessar,el,tabela,nume
       const skus=[...new Set(codigos.value.split(/[\s,;]+/).filter(Boolean))];
       if(!skus.length)return;if(skus.length>3000){msg.textContent='Informe até 3.000 SKUs.';return;}
       carregando=true;importar.disabled=true;atualizar();
-      try{const d=await consultar('membros',{skus});if(!vivo())return;if(!Array.isArray(d?.produtos))throw Error('Resposta inválida');adicionar(d.produtos);const encontrados=new Set(d.produtos.map(x=>x.sku)),faltam=skus.filter(s=>!encontrados.has(s));codigos.value=faltam.join('\n');msg.textContent=faltam.length?numero(faltam.length)+' SKU(s) não encontrados; confira os códigos.':'Produtos adicionados à seleção.';}
+      try{const d=await consultar('membros',{skus});if(!vivo())return;if(!Array.isArray(d?.produtos))throw Error('Resposta inválida');if(!adicionar(d.produtos))return;const encontrados=new Set(d.produtos.map(x=>x.sku)),faltam=skus.filter(s=>!encontrados.has(s));codigos.value=faltam.join('\n');msg.textContent=faltam.length?numero(faltam.length)+' SKU(s) não encontrados; confira os códigos.':'Produtos adicionados à seleção.';}
       catch{if(vivo())msg.textContent='Não foi possível validar a lista.';}
       finally{if(vivo()){carregando=false;importar.disabled=false;atualizar();}}
     }
