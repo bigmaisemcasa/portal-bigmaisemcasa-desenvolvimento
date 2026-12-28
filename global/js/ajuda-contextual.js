@@ -47,7 +47,7 @@
     ]},
     dashboard:{titulo:'Dashboard',passos:[
       ['Acompanhamento','Selecione departamento, grupo ou pesquise SKU, EAN ou descrição. Consulte as vendas por data da NF e confira as linhas por pedido. Administradores com escopo global e consulta de produtos gerenciam grupos comerciais independentes de Produção.'],
-      ['Composições','Abra Composições e selecione o pedido para conferir linhas originais, removidas, adicionadas e receita atual. Inclusões são candidatas, valores compatíveis não confirmam atendimento. Equivalências são auxiliares.'],
+      ['Composições','Abra Composições e clique em Conferir na linha do pedido (ou selecione-o no filtro) para consultar linhas originais, removidas, adicionadas e receita atual. Inclusões são candidatas, valores compatíveis não confirmam atendimento. Equivalências são auxiliares.'],
       ['Filtros','Escolha uma loja autorizada e um período de até 93 dias. Ao abrir, o portal usa o mês do último pedido disponível. Os filtros são aplicados no servidor.'],
       ['Visão geral','Vendas usam pedidos faturados por data da NF. Valor inicial e final comparáveis usam pedidos com ambos os valores informados. Observe a cobertura; pedidos sem valor não entram no tíquete. Nota fiscal e pagamento são indicadores distintos.'],
       ['Comercial','Rankings por valor conhecido, bairros e clientes identificados. CPF não é exibido. Primeiras compras, canais e bandeiras aguardam integração.'],

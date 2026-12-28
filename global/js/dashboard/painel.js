@@ -30,7 +30,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     if(x==null||y==null)return x==null?(y==null?0:1):-1;
     return direcao*(typeof x==='number'&&typeof y==='number'?x-y:colador.compare(String(x),String(y)));
   }
-  function tabela(titulo,cabs,linhas){
+  function tabela(titulo,cabs,linhas,acaoLinha=null){
     const sec=el('section',null,'dash-bloco');sec.append(el('h3',titulo));
     if(!linhas.length){sec.append(el('p','Nenhum registro no período.','nota'));return sec;}
     const wrap=el('div',null,'dash-tabela'),t=el('table'),head=el('thead'),tr=el('tr'),body=el('tbody');
@@ -47,9 +47,15 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       });
       return {th,seta};
     });
+    if(acaoLinha){const th=el('th','Ação');th.scope='col';tr.append(th);}
     function preencher(rows){
       const fragmento=document.createDocumentFragment();
-      for(const linha of rows){const r=el('tr');for(const v of linha)r.append(el('td',v??'—'));fragmento.append(r);}
+      for(const linha of rows){
+        const r=el('tr');
+        for(const v of linha)r.append(el('td',v??'—'));
+        if(acaoLinha){const td=el('td');td.append(acaoLinha(linha));r.append(td);}
+        fragmento.append(r);
+      }
       body.replaceChildren(fragmento);
     }
     head.append(tr);t.append(head,body);preencher(linhas);
