@@ -11,11 +11,15 @@ function portalDashboardGrupos({host,consultar,config,podeAcessar,el,tabela,nume
   estado.setAttribute('aria-label','Filtrar situação dos grupos');
   let sujo=false,gravando=false,versaoEditor=0;
   const descartar=()=>!sujo||window.confirm('Descartar alterações não salvas?');
-  const fechar=bot('Fechar grupos',()=>{if(!gravando&&descartar())aoFechar();});
+  const solicitarFechamento=()=>{if(!gravando&&descartar())aoFechar();};
+  const fechar=bot('Fechar grupos',solicitarFechamento);
   const novo=bot('Novo grupo',()=>abrir(null),'');
   topo.append(el('h3','Grupos de acompanhamento'),novo,fechar);
   const filtros=el('div',null,'dash-filtros');filtros.append(filtro,estado);
-  sec.append(topo,el('p','Grupos comerciais independentes de Produção. Um SKU pode participar de vários grupos.','nota'),filtros,listagem,edicao);
+  const telaLista=el('div'),retorno=el('p',null,'nota');retorno.setAttribute('role','status');
+  telaLista.append(el('p','Grupos comerciais independentes de Produção. Um SKU pode participar de vários grupos.','nota'),filtros,listagem,retorno);
+  sec.append(topo,telaLista,edicao);
+  function voltarLista(){sujo=false;versaoEditor++;edicao.replaceChildren();telaLista.hidden=false;novo.hidden=false;novo.focus();}
   function listar(){
     const grupos=config.grupos.filter(g=>g.nome.toLocaleLowerCase('pt-BR').includes(filtro.value.trim().toLocaleLowerCase('pt-BR'))&&(!estado.value||String(g.ativo)===estado.value));
     const linhas=grupos.map(g=>[g.nome,numero(g.skus.length),g.ativo?'Ativo':'Inativo']);
@@ -31,7 +35,7 @@ function portalDashboardGrupos({host,consultar,config,podeAcessar,el,tabela,nume
   filtro.oninput=listar;estado.onchange=listar;listar();
   function abrir(original){
     if(!ok()||gravando||!descartar())return;
-    sujo=false;const geracao=++versaoEditor;
+    sujo=false;telaLista.hidden=true;novo.hidden=true;retorno.textContent='';const geracao=++versaoEditor;
     const vivo=()=>ok()&&geracao===versaoEditor;
     const selecionados=new Map((original?.skus||[]).map(s=>[s,{sku:s}]));
     const painel=el('section',null,'dash-bloco dash-editor-grupo'),cab=el('div',null,'dash-grupo-topo'),msg=el('p',null,'nota');msg.setAttribute('role','status');
@@ -40,7 +44,7 @@ function portalDashboardGrupos({host,consultar,config,podeAcessar,el,tabela,nume
     ativo.append(new Option('Ativo','true'),new Option('Inativo','false'));ativo.value=String(original?.ativo??true);
     nome.oninput=ativo.onchange=()=>{sujo=true;};
     const salvar=el('button','Salvar grupo','dash-btn-principal');salvar.type='submit';
-    cab.append(el('h3',original?'Editar '+original.nome:'Novo grupo'),bot('Cancelar edição',()=>{if(!gravando&&descartar()){sujo=false;versaoEditor++;edicao.replaceChildren();}}));
+    cab.append(el('h3',original?'Editar '+original.nome:'Novo grupo'),bot('Voltar para grupos',()=>{if(!gravando&&descartar())voltarLista();}));
     form.append(campo('Nome do grupo',nome),campo('Situação',ativo),salvar);
     const colunas=el('div',null,'dash-grupo-colunas'),esq=el('section'),dir=el('section'),resultados=el('div'),membros=el('div'),contagem=el('h4');
     const buscar=el('form',null,'dash-filtros'),termo=el('input'),btnBusca=el('button','Buscar no catálogo','dash-btn-principal');
@@ -109,4 +113,5 @@ function portalDashboardGrupos({host,consultar,config,podeAcessar,el,tabela,nume
     }
     nome.focus();
   }
+  return {solicitarFechamento,informar:mensagem=>{retorno.textContent=mensagem;novo.focus();}};
 }

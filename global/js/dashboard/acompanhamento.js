@@ -9,9 +9,9 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
   const campo=(t,c)=>{const l=el('label',t);l.append(c);return l;};
   const bot=(t,fn,classe='sec')=>{const b=el('button',t,classe);b.type='button';b.onclick=fn;return b;};
   const btn=el('button','Consultar vendas');btn.type='submit';btn.disabled=true;
-  const editar=bot('Gerenciar grupos',()=>abrirEditor());editar.hidden=true;
+  const editar=bot('Gerenciar grupos',()=>abrirEditor());editar.hidden=true;editar.setAttribute('aria-haspopup','dialog');
   form.append(campo('Grupo de acompanhamento',grupo),campo('Departamento',dept),campo('Pesquisar produto',busca),btn,editar);
-  const resultados=el('div'),editor=el('div');area.append(aviso,form,editor,resultados);
+  const resultados=el('div');area.append(aviso,form,resultados);
   let config=null,seq=0,ocupado=false,editorSeq=0,editorAberto=false;
   async function carregarConfig(){
     const d=await consultar('config',filtros);if(!ok())return;
@@ -42,27 +42,47 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
   form.onsubmit=e=>{e.preventDefault();executarConsulta({...filtros,grupo:grupo.value||null,departamento:dept.value||null,busca:busca.value.trim()||null,offset:0});};
   function abrirEditor(){
     if(!config?.gerencia||!ok()||ocupado||editorAberto)return;
+    const dialog=el('dialog',null,'dash-grupos-dialog');
+    dialog.setAttribute('aria-label','Gerenciar grupos de acompanhamento');
+    const editor=el('div');dialog.append(editor);area.append(dialog);
+    if(typeof dialog.showModal!=='function'){
+      dialog.remove();aviso.textContent='Este navegador não oferece suporte à janela de grupos. Atualize o navegador.';return;
+    }
     editorAberto=true;editar.disabled=true;btn.disabled=true;
-    const atual=++editorSeq;
-    function fecharEditor(){editorSeq++;editorAberto=false;editor.replaceChildren();editar.disabled=false;btn.disabled=ocupado;}
-    portalDashboardGrupos({
-      host:editor,consultar,config,podeAcessar:()=>ok()&&atual===editorSeq,
-      el,tabela,numero,
-      aoFechar:fecharEditor,
-      aoUsar:g=>{fecharEditor();grupo.value=g.id;form.requestSubmit();},
-      aoSalvar:async id=>{
-        try{await carregarConfig();}catch{
-          if(ok()&&atual===editorSeq){fecharEditor();resultados.replaceChildren();config=null;editar.disabled=btn.disabled=true;aviso.textContent='Grupo salvo, mas não foi possível atualizar a lista. Reabra a aba.';}
-          return;
+    let controlador=null;
+    function fecharEditor(){
+      if(!editorAberto||!dialog.isConnected)return;
+      editorSeq++;editorAberto=false;
+      if(dialog.open)dialog.close();
+      dialog.remove();editar.disabled=false;btn.disabled=ocupado;
+      if(ok())editar.focus();
+    }
+    dialog.addEventListener('cancel',e=>{e.preventDefault();controlador?.solicitarFechamento();});
+    dialog.addEventListener('close',()=>{if(dialog.isConnected)fecharEditor();});
+    function montar(){
+      const atual=++editorSeq;
+      controlador=portalDashboardGrupos({
+        host:editor,consultar,config,podeAcessar:()=>ok()&&dialog.isConnected&&editorAberto&&atual===editorSeq,
+        el,tabela,numero,
+        aoFechar:fecharEditor,
+        aoUsar:g=>{fecharEditor();grupo.value=g.id;form.requestSubmit();},
+        aoSalvar:async id=>{
+          try{await carregarConfig();}catch{
+            if(ok()&&atual===editorSeq){fecharEditor();resultados.replaceChildren();config=null;editar.disabled=btn.disabled=true;aviso.textContent='Grupo salvo, mas não foi possível atualizar a lista. Reabra a aba.';}
+            return;
+          }
+          if(!ok()||atual!==editorSeq||!dialog.isConnected)return;
+          resultados.replaceChildren();
+          const g=config.grupos.find(x=>x.id===id);
+          grupo.value=g?.ativo?id:'';
+          montar();dialog.scrollTop=0;
+          controlador.informar('Grupo salvo com sucesso.');
+          aviso.textContent='Grupo salvo. Consulte novamente para atualizar os resultados.';
         }
-        if(!ok()||atual!==editorSeq)return;
-        resultados.replaceChildren();
-        const g=config.grupos.find(x=>x.id===id);
-        grupo.value=g?.ativo?id:'';
-        fecharEditor();abrirEditor();
-        aviso.textContent='Grupo salvo. Consulte novamente para atualizar os resultados.';
-      }
-    });
+      });
+    }
+    try{montar();dialog.showModal();}
+    catch{fecharEditor();aviso.textContent='Não foi possível abrir a janela de grupos. Tente novamente.';}
   }
   carregarConfig().catch(()=>{if(ok())aviso.textContent='Não foi possível carregar os filtros. Reabra a aba.';});
 }

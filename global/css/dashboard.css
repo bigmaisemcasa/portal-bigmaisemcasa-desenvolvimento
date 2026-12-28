@@ -76,3 +76,26 @@
 #painelDashboard .dash-grafico-scroll{max-width:100%;overflow-x:auto}
 #painelDashboard .dash-receita-modelo{margin-top:16px;padding:12px;border:1px solid #dbe1e8;border-radius:8px;min-width:0}
 #painelDashboard .dash-receita-modelo h4{margin:0 0 8px;color:#334155}
+
+/* Janela exclusiva de grupos comerciais, sem misturar gestão e resultados. */
+#painelDashboard dialog.dash-grupos-dialog {
+  width:min(1180px,calc(100vw - 32px)); max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 32px); margin:auto; padding:0;
+  box-sizing:border-box; overflow:auto; overscroll-behavior:contain;
+  border:1px solid #cbd5e1; border-radius:12px;
+  background:var(--cor-superficie,#eef1f4); color:var(--cor-texto,#263648);
+  box-shadow:0 20px 60px #0004;
+}
+#painelDashboard dialog.dash-grupos-dialog:not([open]) { display:none; }
+#painelDashboard dialog.dash-grupos-dialog::backdrop { background:rgba(15,23,42,.55); }
+#painelDashboard .dash-grupos-dialog .dash-grupos { margin:0; padding:16px; border:0; }
+#painelDashboard .dash-grupos-dialog .dash-grupos > .dash-grupo-topo {
+  position:sticky; top:0; z-index:5; padding:12px 0;
+  background:var(--cor-superficie,#eef1f4); border-bottom:1px solid #dbe1e8;
+}
+#painelDashboard .dash-grupos-dialog [hidden] { display:none !important; }
+#painelDashboard .dash-grupos-dialog .dash-editor-grupo { margin:0; }
+@media(max-width:600px) {
+  #painelDashboard dialog.dash-grupos-dialog { width:calc(100vw - 16px); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+  #painelDashboard .dash-grupos-dialog .dash-grupos { padding:10px; }
+}

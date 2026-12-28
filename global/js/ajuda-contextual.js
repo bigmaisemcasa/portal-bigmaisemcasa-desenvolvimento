@@ -47,7 +47,7 @@
     ]},
     dashboard:{titulo:'Dashboard',passos:[
       ['Leitura e receitas','Tabelas com dez registros por página; ações na primeira coluna. Em Composições, a receita genérica de cada modelo aparece logo após as cestas, com quantidade por cesta e total do pedido. A receita atual não confirma atendimento histórico.'],
-      ['Gráficos e grupos','Os gráficos exibem valor e participação na base indicada. No Acompanhamento, Gerenciar grupos lista os cadastros; Novo grupo ou Editar abre seleção de catálogo, lista de produtos, remoção individual e inclusão de vários SKUs. Salve para aplicar.'],
+      ['Gráficos e grupos','Os gráficos exibem valor e participação na base indicada. No Acompanhamento, Gerenciar grupos abre uma janela própria; Novo grupo ou Editar substitui a lista pelo cadastro, com catálogo, remoção individual e inclusão em lote. Voltar para grupos retorna à lista. Salve para aplicar.'],
       ['Acompanhamento','Selecione departamento, grupo ou pesquise SKU, EAN ou descrição. Consulte as vendas por data da NF e confira as linhas por pedido. Administradores com escopo global e consulta de produtos gerenciam grupos comerciais independentes de Produção.'],
       ['Composições','Abra Composições e clique em Conferir na linha do pedido (ou selecione-o no filtro) para consultar linhas originais, removidas, adicionadas e receita atual. O preço genérico é referência; a variação é esperada. Os SKUs faturados determinam o faturamento; inclusões avulsas ainda exigem atribuição. Equivalências são auxiliares.'],
       ['Filtros','Escolha uma loja autorizada e um período de até 93 dias. Ao abrir, o portal usa o mês do último pedido disponível. Os filtros são aplicados no servidor.'],
