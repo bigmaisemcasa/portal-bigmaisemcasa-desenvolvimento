@@ -13,7 +13,8 @@ test('dashboard consulta o servidor com autenticação e sem demonstração',()=
 });
 test('consulta limita período e lojas e exige sessão e permissões',()=>{
   assert.match(sql,/cargo_exigir_sessao_v1/);
-  assert.match(sql,/consultar_pedidos_producao/);
+  assert.match(sql,/IF NOT \(coalesce\(c->'acoes','\[\]'::jsonb\) \? 'consultar_dashboard'\) THEN/);
+  assert.doesNotMatch(sql,/consultar_pedidos_producao/);
   assert.match(sql,/Loja não autorizada/);
   assert.match(sql,/fim-ini>92/);
   assert.match(sql,/REVOKE ALL ON FUNCTION public\.bigmais_exp_dashboard_resumo_v1\(date,date,text\) FROM PUBLIC,anon,authenticated/);
