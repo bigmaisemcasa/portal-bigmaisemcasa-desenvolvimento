@@ -6,7 +6,7 @@ BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Acesso negado'; END IF;
   PERFORM bigmais_exp.cargo_exigir_sessao_v1();
   ctx:=public.bigmais_exp_contexto_acesso();
-  IF ctx->>'perfil' IS DISTINCT FROM 'admin' OR NOT (coalesce(ctx->'acoes','[]'::jsonb) ?& ARRAY['consultar_pedidos_producao','consultar_entregas','consultar']) THEN
+  IF NOT (coalesce(ctx->'acoes','[]'::jsonb) ?& ARRAY['consultar_dashboard','consultar_dashboard_composicoes']) THEN
     RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Dashboard não autorizado';
   END IF;
   IF p_loja IS NOT NULL AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(ctx->'lojas') l WHERE l->>'id'=p_loja) THEN

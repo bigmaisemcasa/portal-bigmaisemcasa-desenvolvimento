@@ -27,11 +27,11 @@ BEGIN
  IF auth.uid() IS NULL THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Acesso negado'; END IF;
  PERFORM bigmais_exp.cargo_exigir_sessao_v1();
  ctx:=public.bigmais_exp_contexto_acesso();
- IF ctx->>'perfil' IS DISTINCT FROM 'admin' OR NOT (coalesce(ctx->'acoes','[]'::jsonb) ?& ARRAY['consultar_pedidos_producao','consultar_entregas','consultar']) THEN
+ IF NOT (coalesce(ctx->'acoes','[]'::jsonb) ?& ARRAY['consultar_dashboard','consultar_dashboard_acompanhamento']) THEN
    RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Dashboard não autorizado';
  END IF;
  IF jsonb_typeof(p_dados) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Dados inválidos'; END IF;
- gerencia:=coalesce((ctx->>'escopo_global')::boolean,false) AND (ctx->'acoes' ? 'consultar_produtos');
+ gerencia:=coalesce((ctx->>'escopo_global')::boolean,false) AND (ctx->'acoes' ? 'gerenciar_dashboard_grupos');
  IF p_acao='salvar' THEN
    IF NOT gerencia THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Gestão de grupos não autorizada'; END IF;
    gid:=(p_dados->>'id')::uuid; nome_novo:=btrim(p_dados->>'nome'); rev:=(p_dados->>'revisao')::int; ativo_novo:=(p_dados->>'ativo')::boolean;

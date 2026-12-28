@@ -36,7 +36,7 @@ const gestaoProdutos = portalCriarGestaoProdutos({
 });
 // Dashboard de desenvolvimento: autorização novamente validada no servidor.
 function podeAbrirDashboard() {
-  return !!token && !minMode && permissions?.perfil === 'admin' && ['consultar_pedidos_producao','consultar_entregas','consultar'].every(temAcao);
+  return !!token && !minMode && (permissions?.dashboard_catalogo === 'v1' ? temAcao('consultar_dashboard') : permissions?.perfil === 'admin' && ['consultar_pedidos_producao','consultar_entregas','consultar'].every(temAcao));
 }
 const gestaoDashboard = portalCriarDashboard({
   consultarAcompanhamento: async (p_acao,p_dados) => (await post('/rest/v1/rpc/bigmais_exp_dashboard_acompanhamento_v1', {p_acao,p_dados}, true)).data,
@@ -356,13 +356,14 @@ async function logout() {
   return failed;
 }
 function contextoValido(d) {
-  const grupos = portalGruposColaboradores(portalGruposProducao(acGroupsBase, d), d);
+  const grupos = portalGruposDashboard(portalGruposColaboradores(portalGruposProducao(acGroupsBase, d), d), d);
   const chaves = grupos.flatMap((g) => g[1].map((x) => x[0]));
   const validado = portalValidarContextoAcesso(d, chaves);
   if (
     permissions &&
     (permissions.producao_catalogo !== validado.producao_catalogo ||
-      permissions.colaboradores_catalogo !== validado.colaboradores_catalogo)
+      permissions.colaboradores_catalogo !== validado.colaboradores_catalogo ||
+      permissions.dashboard_catalogo !== validado.dashboard_catalogo)
   )
     throw Error('Catálogo de permissões atualizado. Entre novamente.');
   acGroups = grupos;

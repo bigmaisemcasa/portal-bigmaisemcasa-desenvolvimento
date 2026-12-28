@@ -7,7 +7,7 @@ BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Acesso negado'; END IF;
   PERFORM bigmais_exp.cargo_exigir_sessao_v1();
   c:=public.bigmais_exp_contexto_acesso();
-  IF c->>'perfil' IS DISTINCT FROM 'admin' OR NOT (coalesce(c->'acoes','[]'::jsonb) ?& ARRAY['consultar_pedidos_producao','consultar_entregas','consultar']) THEN
+  IF NOT (coalesce(c->'acoes','[]'::jsonb) ? 'consultar_dashboard') THEN
     RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Dashboard não autorizado';
   END IF;
   IF p_loja IS NOT NULL AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(c->'lojas') l WHERE l->>'id'=p_loja) THEN
@@ -214,6 +214,25 @@ BEGIN
     'conciliacao',(SELECT jsonb_build_object('corretos',count(*) FILTER(WHERE informado=calculado),'divergentes',count(*) FILTER(WHERE informado<>calculado),'pendentes',count(*) FILTER(WHERE informado IS NULL OR calculado IS NULL)) FROM conc),
     'divergencias',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY abs(s.diferenca) DESC NULLS LAST) FROM (SELECT rotulo loja,pedido_id pedido,informado,calculado,informado-calculado diferenca FROM conc WHERE informado IS DISTINCT FROM calculado OR informado IS NULL ORDER BY abs(informado-calculado) DESC NULLS LAST LIMIT 100) s),'[]'::jsonb)
   ) INTO resultado;
+  -- Dados de abas não autorizadas não são enviados ao cliente.
+  IF NOT (c->'acoes' ? 'consultar_dashboard_comercial') THEN
+    resultado:=resultado-ARRAY['bairros','clientes','cobertura','pagamentos','status_pagamento'];
+  END IF;
+  IF NOT (c->'acoes' ? 'consultar_dashboard_produtos') THEN
+    resultado:=resultado-ARRAY['vendidos','cortes','inclusoes','peso'];
+    IF c->'acoes' ? 'consultar_dashboard_composicoes' THEN
+      resultado:=jsonb_set(resultado,'{itens}',jsonb_build_object('valor_composicoes_pendentes',resultado->'itens'->'valor_composicoes_pendentes'));
+    ELSE resultado:=resultado-'itens'; END IF;
+  END IF;
+  IF NOT (c->'acoes' ? 'consultar_dashboard_composicoes') THEN
+    resultado:=resultado-ARRAY['composicoes_pendentes','equivalencias'];
+  END IF;
+  IF NOT (c->'acoes' ? 'consultar_dashboard_entregas') THEN
+    resultado:=resultado-ARRAY['rotas','entregas','cobertura_entregas'];
+  END IF;
+  IF NOT (c->'acoes' ? 'consultar_dashboard_conciliacao') THEN
+    resultado:=resultado-ARRAY['solicitacoes','posvenda','motivos_posvenda','conciliacao','divergencias'];
+  END IF;
   RETURN resultado;
 END;
 $$;
