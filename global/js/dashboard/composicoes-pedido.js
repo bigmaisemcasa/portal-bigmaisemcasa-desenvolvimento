@@ -1,0 +1,47 @@
+'use strict';
+// Consulta por demanda; o servidor decide quais pedidos e lojas podem ser acessados.
+function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabela,cartao,numero,dinheiro,data}){
+  const area=el('section');host.append(area);
+  const valido=()=>area.isConnected&&podeAcessar();
+  const aviso=el('p','Consultando composições…','nota');aviso.setAttribute('role','status');area.append(aviso);
+  const resumo=el('div'),lista=el('div'),detalhe=el('div');area.append(resumo,lista,detalhe);
+  const rotulos={SEM_REMOCAO_INTEGRAL:'Sem remoção integral',SEM_INCLUSOES:'Removido sem inclusões',VALORES_INCOMPLETOS:'Valores incompletos',MULTIPLAS_COMPOSICOES:'Múltiplas composições',VALORES_COMPATIVEIS:'Valores compatíveis · conferir',DIFERENCA_DE_VALOR:'Diferença de valor · conferir'};
+  let geracaoLista=0,geracaoDetalhe=0,offset=0;
+  function renderResumo(d){
+    const r=d.resumo,k=el('div',null,'dash-kpis');
+    k.append(cartao('Pedidos com composição',numero(r.pedidos)),cartao('Unidades removidas',numero(r.unidades_removidas)),cartao('Possíveis desmembramentos',numero(r.com_indicio),'Pedidos com remoção e inclusões'),cartao('Removidos sem inclusões',numero(r.sem_inclusoes),'Pedidos'),cartao('Valor original removido',dinheiro(r.valor_removido)));
+    resumo.replaceChildren(k,el('p','As inclusões são candidatas, não componentes confirmados. O valor final de cada SKU composto é o valor faturado no próprio SKU; não atribui valores de outras linhas.','nota'),tabela('Composições por modelo',['SKU','Modelo','Pedidos','Unidades originais','Unidades faturadas no SKU','Unidades removidas','Valor original','Valor faturado no SKU'],d.modelos.map(x=>[x.sku,x.descricao,numero(x.pedidos),numero(x.unidades_originais),numero(x.unidades_faturadas),numero(x.unidades_removidas),dinheiro(x.valor_original),dinheiro(x.valor_faturado_sku)])));
+  }
+  async function abrirPedido(p){
+    const seq=++geracaoDetalhe;
+    detalhe.replaceChildren(el('p','Consultando pedido '+p.pedido+'…','nota'));
+    try{
+      const d=await consultar({...filtros,p_loja:p.loja_id,p_pedido:p.pedido,p_offset:0});
+      if(!valido()||seq!==geracaoDetalhe)return;
+      if(d.total!==1||!Array.isArray(d.itens)||!Array.isArray(d.referencias))throw Error('Pedido indisponível');
+      const x=d.pedidos[0],k=el('div',null,'dash-kpis');
+      k.append(cartao('Valor original das composições removidas',dinheiro(x.valor_removido)),cartao('Valor de inclusões candidatas',dinheiro(x.valor_adicionado)),cartao('Diferença indicativa',dinheiro(x.diferenca_indicativa),'Inclusões − composições removidas; não é perda confirmada'));
+      const cab=['SKU','Produto','Unidade','Qtd. original','Qtd. final','Valor original','Valor final','Situação'];
+      const linha=i=>[i.sku,i.descricao,i.unidade,numero(i.qtd_original),numero(i.qtd_origem),dinheiro(i.valor_original),dinheiro(i.valor_origem),i.cortado?'Removido':i.incluido?'Adicionado':'Original'];
+      const fechar=el('button','Fechar pedido','sec');fechar.type='button';fechar.onclick=()=>{geracaoDetalhe++;detalhe.replaceChildren();};
+      detalhe.replaceChildren(el('h3','Pedido '+x.pedido+' · '+x.loja),fechar,k,el('p',rotulos[x.situacao]||'A conferir','nota'),tabela('Composições do pedido',cab,d.itens.filter(i=>i.composto).map(linha)),tabela('Produtos adicionados candidatos',cab,d.itens.filter(i=>i.candidato).map(linha)),tabela('Demais produtos do pedido',cab,d.itens.filter(i=>!i.composto&&!i.candidato).map(linha)),tabela('Receita atual de referência (por cesta)',['SKU','Versão','Componente','Quantidade','Peso individual cadastrado (KG)'],d.referencias.map(i=>[i.sku,numero(i.versao),i.descricao_generica,numero(i.quantidade),numero(i.peso_individual_kg)])),el('p','A receita atual não comprova a composição histórica. Valores iguais não comprovam atendimento; inclusões avulsas e várias cestas exigem atribuição.','nota'));
+      detalhe.scrollIntoView({block:'nearest'});
+    }catch(e){if(valido()&&seq===geracaoDetalhe)detalhe.replaceChildren(el('p','Não foi possível consultar o pedido. Selecione novamente.','nota'));}
+  }
+  async function carregar(n){
+    const seq=++geracaoLista;geracaoDetalhe++;detalhe.replaceChildren();lista.replaceChildren();aviso.textContent='Consultando composições…';
+    try{
+      const d=await consultar({...filtros,p_pedido:null,p_offset:n});
+      if(!valido()||seq!==geracaoLista)return;
+      if(!d?.resumo||!Array.isArray(d.pedidos)||!Array.isArray(d.modelos))throw Error('Resposta incompleta');
+      offset=n;renderResumo(d);
+      aviso.textContent=numero(d.total)+' pedidos com composição no período. Remoções aparecem primeiro.';
+      const sec=tabela('Pedidos com composições',['Loja','Pedido','Data NF','Unidades removidas','Inclusões candidatas (linhas)','Valor removido','Valor de inclusões','Diferença indicativa','Situação'],d.pedidos.map(x=>[x.loja,x.pedido,data(x.data),numero(x.unidades_removidas),numero(x.linhas_adicionadas),dinheiro(x.valor_removido),dinheiro(x.valor_adicionado),dinheiro(x.diferenca_indicativa),rotulos[x.situacao]||'A conferir']));
+      const seletor=el('select');seletor.setAttribute('aria-label','Selecionar pedido para conferir');seletor.append(new Option('Selecione o pedido para detalhar',''));d.pedidos.forEach((p,i)=>seletor.append(new Option(p.pedido+' · '+p.loja,String(i))));
+      const abrir=el('button','Conferir pedido');abrir.type='button';abrir.disabled=true;seletor.onchange=()=>{abrir.disabled=seletor.value==='';};abrir.onclick=()=>{if(seletor.value!=='')abrirPedido(d.pedidos[Number(seletor.value)]);};
+      const anterior=el('button','Anterior','sec'),proxima=el('button','Próxima','sec');anterior.type=proxima.type='button';anterior.disabled=offset===0;proxima.disabled=offset+50>=d.total;anterior.onclick=()=>carregar(Math.max(0,offset-50));proxima.onclick=()=>carregar(offset+50);
+      const controles=el('div',null,'dash-filtros');controles.append(seletor,abrir,anterior,proxima,el('span',d.total?numero(offset+1)+'–'+numero(Math.min(offset+50,d.total))+' de '+numero(d.total):'0 pedidos','nota'));lista.replaceChildren(sec,controles);
+    }catch(e){if(valido()&&seq===geracaoLista){resumo.replaceChildren();aviso.textContent='Consulta de composições indisponível.';const b=el('button','Tentar novamente','sec');b.type='button';b.onclick=()=>carregar(n);lista.append(b);}}
+  }
+  carregar(0);
+}

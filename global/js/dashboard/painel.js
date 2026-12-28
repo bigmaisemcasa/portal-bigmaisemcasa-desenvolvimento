@@ -1,6 +1,6 @@
 'use strict';
 // Consulta real por demanda. Dados agregados e escopo definidos no servidor.
-function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
+function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarComposicoes}) {
   const root = document.getElementById('dashboardConteudo');
   let geracao=0;
   const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -132,8 +132,8 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
     const status=el('p',null,'nota');status.setAttribute('role','status');
     const tabs=el('div',null,'dash-abas');tabs.setAttribute('aria-label','Indicadores do Dashboard');
     const conteudo=el('div',null,'dash-conteudo');
-    const nomes=['Visão geral','Comercial','Produtos','Produtividade','Entregas','Conciliação'];
-    let ativa=0,v=null,sequencia=0;
+    const nomes=['Visão geral','Comercial','Produtos','Produtividade','Entregas','Conciliação','Composições'];
+    let ativa=0,v=null,sequencia=0,lojaConsultada=null;
     const botoes=nomes.map((nome,i)=>{const b=el('button',nome,'sec');b.type='button';b.addEventListener('click',()=>{if(podeAcessar()){ativa=i;render();}});tabs.append(b);return b;});
     function render(){
       if(!podeAcessar())return;
@@ -153,13 +153,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
       }else if(ativa===1){
         conteudo.append(el('p','Cobertura: bairro '+numero(v.cobertura.bairro)+' de '+numero(r.pedidos)+' pedidos; cliente identificado '+numero(v.cobertura.cliente)+'. Rankings de pedidos faturados por valor informado; CPF não é enviado.','nota'),grafico('Top bairros · valor',v.bairros.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top 20 bairros',v.bairros),ranking('Top 20 clientes identificados',v.clientes),grafico('Formas de pagamento',v.pagamentos.map(x=>[situacao(x.nome),x.quantidade])),grafico('Status do pagamento',v.status_pagamento.map(x=>[situacao(x.nome),x.quantidade])),el('p','Primeiras compras, canais e bandeiras: aguardando importação validada.','nota'));
       }else if(ativa===2){
-        const comp=tabela('Composições removidas a conferir',['SKU','Composição','Pedidos','Linhas','Unidades removidas','Valor original','Rupturas registradas na origem'],(v.composicoes_pendentes||[]).map(x=>[x.sku,x.descricao,numero(x.pedidos),numero(x.linhas),numero(x.quantidade),dinheiro(x.valor_original),numero(x.rupturas_origem)]));
-        comp.append(el('p','Composição cadastrada removida e outros produtos incluídos no mesmo pedido. Isso indica possível desmembramento, não atendimento confirmado. As inclusões desses pedidos aguardam atribuição; não alteramos o faturamento.','nota'));
-        conteudo.append(comp);
-        const eq=v.equivalencias||{grupos:[],sem_mapeamento:[]};
-        const tabEq=tabela('Conferência quantitativa por grupo (possível composição)',['Grupo','Unidade-base','Pedidos','Necessário','Fornecido','Faltante','Excedente','Pedidos com quantidade suficiente'],eq.grupos.map(x=>[x.grupo,x.unidade,numero(x.pedidos),numero(x.necessario),numero(x.fornecido),numero(x.faltante),numero(x.excedente),numero(x.pedidos_com_quantidade_suficiente)]));
-        tabEq.append(el('p','Compara por pedido e grupo, sem reutilizar SKU em dois grupos. A composição atual é uma referência, não comprovação histórica. Quantidade suficiente não comprova atribuição ao cliente. Nenhum corte ou inclusão pendente é confirmado automaticamente.','nota'));
-        conteudo.append(tabEq,tabela('Componentes sem equivalência cadastrada',['Componente','Pedidos','Unidades previstas'],eq.sem_mapeamento.map(x=>[x.descricao_generica,numero(x.pedidos),numero(x.unidades_previstas)])));
+        conteudo.append(el('p','Consulte a aba Composições para analisar cestas e kits por pedido.','nota'));
         const prod=(titulo,rows,q,val,extra)=>tabela(titulo,['SKU','Produto','Unidade','Quantidade','Valor',extra?'Rupturas':'Linhas'],rows.map(x=>[x.sku,x.descricao,x.unidade,numero(x[q]),dinheiro(x[val]),numero(extra?x.rupturas:x.cortes)]));
         conteudo.append(grafico('Top produtos por valor informado',v.vendidos.slice(0,10).map(x=>[x.descricao,x.valor]),dinheiro),tabela('Top 20 vendidos',['SKU','Produto','Unidade','Quantidade','Valor'],v.vendidos.map(x=>[x.sku,x.descricao,x.unidade,numero(x.quantidade),dinheiro(x.valor)])),prod('Top 20 cortes fora de possíveis desmembramentos',v.cortes,'qtd_cortada','valor_cortado',true),tabela('Top 20 inclusões fora de pedidos com composição a conferir',['SKU','Produto','Unidade','Quantidade','Valor','Linhas'],v.inclusoes.map(x=>[x.sku,x.descricao,x.unidade,numero(x.qtd_incluida),dinheiro(x.valor_incluido),numero(x.inclusoes)])),tabela('Top 20 variações KG por diferença absoluta em R$',['SKU','Produto','Peso inicial (KG)','Peso final (KG)','Diferença (KG)','Valor inicial','Valor final','Diferença (R$)','Variação %'],v.peso.map(x=>[x.sku,x.descricao,numero(x.peso_inicial),numero(x.peso_final),numero(x.variacao_qtd),dinheiro(x.peso_valor_inicial),dinheiro(x.peso_valor_final),dinheiro(x.variacao_valor),razao(x.variacao_valor,x.peso_valor_inicial)])),el('p','Cortes e rupturas dos rankings excluem composições pendentes; as inclusões de pedidos com possíveis desmembramentos são separadas até atribuição dos SKUs. Ruptura na origem = não encontrado. Variações excluem cortes e inclusões; peso e valor usam pares completos, diferença = final menos inicial; positivo indica acréscimo, negativo indica redução.','nota'));
       }else if(ativa===3){
@@ -168,6 +162,18 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
         const k=el('div',null,'dash-kpis');
         k.append(cartao('Taxas de entrega',dinheiro(r.taxa_entrega),numero(r.sem_taxa)+' pedidos sem taxa informada no total'),cartao('Taxas de retirada',dinheiro(r.taxa_retirada),'Soma das taxas informadas'),cartao('Valor faturado · entregas',dinheiro(r.valor_entrega)),cartao('Valor faturado · retiradas',dinheiro(r.valor_retirada)));
         conteudo.append(k,grafico('Top rotas · valor informado',v.rotas.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top rotas',v.rotas),el('p','Concluídos = modalidade ENTREGA e status ENTREGUE. Lançamentos de motoristas, sem ajudantes; diferença = lançados − concluídos. Comparação aproximada por data prevista, não por pedido. Sem lançamento não significa que não houve entrega.','nota'),tabela('Último lançamento de motoristas por loja',['Loja','Última data'],(v.cobertura_entregas||[]).map(x=>[x.loja,x.ultima_data?data(x.ultima_data):'Sem lançamento'])),tabela('Conferência de entregas',['Loja','Data','Previstos','Entregues (pedidos)','Lançados (motoristas)','Diferença'],v.entregas.map(e=>[e.loja,data(e.data),numero(e.previstos),numero(e.concluidos),e.lancados==null?'Sem lançamento':numero(e.lancados),e.diferenca==null?'—':numero(e.diferenca)])));
+      }else if(ativa===6){
+        portalDashboardComposicoes({host:conteudo,consultar:consultarComposicoes,filtros:{p_inicio:v.inicio,p_fim:v.fim,p_loja:lojaConsultada},podeAcessar:()=>podeAcessar()&&ativa===6,el,tabela,cartao,numero,dinheiro,data});
+        const auxiliar=el('details');auxiliar.append(el('summary','Conferência auxiliar de equivalências'));
+        const comp=tabela('Composições removidas a conferir',['SKU','Composição','Pedidos','Linhas','Unidades removidas','Valor original','Rupturas registradas na origem'],(v.composicoes_pendentes||[]).map(x=>[x.sku,x.descricao,numero(x.pedidos),numero(x.linhas),numero(x.quantidade),dinheiro(x.valor_original),numero(x.rupturas_origem)]));
+        comp.append(el('p','Composição cadastrada removida e outros produtos incluídos no mesmo pedido. Isso indica possível desmembramento, não atendimento confirmado. As inclusões desses pedidos aguardam atribuição; não alteramos o faturamento.','nota'));
+        auxiliar.append(comp);
+        const eq=v.equivalencias||{grupos:[],sem_mapeamento:[]};
+        const tabEq=tabela('Conferência quantitativa por grupo (possível composição)',['Grupo','Unidade-base','Pedidos','Necessário','Fornecido','Faltante','Excedente','Pedidos com quantidade suficiente'],eq.grupos.map(x=>[x.grupo,x.unidade,numero(x.pedidos),numero(x.necessario),numero(x.fornecido),numero(x.faltante),numero(x.excedente),numero(x.pedidos_com_quantidade_suficiente)]));
+        tabEq.append(el('p','Compara por pedido e grupo, sem reutilizar SKU em dois grupos. A composição atual é uma referência, não comprovação histórica. Quantidade suficiente não comprova atribuição ao cliente. Nenhum corte ou inclusão pendente é confirmado automaticamente.','nota'));
+        auxiliar.append(tabEq,tabela('Componentes sem equivalência cadastrada',['Componente','Pedidos','Unidades previstas'],eq.sem_mapeamento.map(x=>[x.descricao_generica,numero(x.pedidos),numero(x.unidades_previstas)])));
+
+        conteudo.append(auxiliar);
       }else{
         const k=el('div',null,'dash-kpis');k.append(cartao('Conciliados',numero(c.corretos)),cartao('Divergentes',numero(c.divergentes)),cartao('Pendentes de informação',numero(c.pendentes)));
         const pos=el('div',null,'dash-kpis');pos.append(cartao('Devoluções concluídas',numero(pv.devolucoes_concluidas),'Protocolos DEV'),cartao('Trocas concluídas',numero(pv.trocas_concluidas),'Protocolos TRC'),cartao('Estornos concluídos',dinheiro(pv.valor_estornos_concluidos),numero(pv.estornos_concluidos)+' protocolos · '+numero(pv.estornos_sem_valor)+' sem valor válido'),cartao('Aguardando financeiro',dinheiro(pv.valor_estornos_pendentes),numero(pv.estornos_pendentes_sem_valor)+' sem valor válido'),cartao('Estornos vinculados a DEV',numero(pv.estornos_vinculados),'Não somar DEV e EST como perda dupla'));
@@ -180,10 +186,11 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
       if(inicio.value&&((Date.parse(fim.value)-Date.parse(inicio.value))/86400000>92)){status.textContent='Selecione até 93 dias.';return;}
       const s=++sequencia,g=geracao;v=null;conteudo.replaceChildren();status.textContent='Consultando dados…';consultarBtn.disabled=true;
       try{
-        const d=await consultar({p_inicio:inicio.value||null,p_fim:fim.value||null,p_loja:loja.value||null});
+        const filtroLoja=loja.value||null;
+        const d=await consultar({p_inicio:inicio.value||null,p_fim:fim.value||null,p_loja:filtroLoja});
         if(g!==geracao||s!==sequencia||!podeAcessar())return;
         if(!d||!d.resumo||!d.itens||!d.conciliacao||!d.operacional||!d.posvenda||!Array.isArray(d.status))throw Error('Resposta incompleta');
-        v=d;inicio.value=d.inicio;fim.value=d.fim;
+        v=d;lojaConsultada=filtroLoja;inicio.value=d.inicio;fim.value=d.fim;
         status.textContent='Base de pedidos: '+data(d.base_inicio)+' a '+data(d.base_fim)+' · Última atualização dos pedidos: '+(d.ultima_importacao?new Date(d.ultima_importacao).toLocaleString('pt-BR'):'não informada')+'.';
         render();
       }catch(e){if(g===geracao&&s===sequencia){v=null;conteudo.replaceChildren();status.textContent='Consulta indisponível. Confira sua sessão, o período e tente novamente.';}}

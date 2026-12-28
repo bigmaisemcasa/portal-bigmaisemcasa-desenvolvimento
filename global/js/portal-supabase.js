@@ -39,6 +39,7 @@ function podeAbrirDashboard() {
   return !!token && !minMode && permissions?.perfil === 'admin' && ['consultar_pedidos_producao','consultar_entregas','consultar'].every(temAcao);
 }
 const gestaoDashboard = portalCriarDashboard({
+  consultarComposicoes: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_composicoes_v1', filtros, true)).data,
   podeAcessar: podeAbrirDashboard,
   ocupado: () => busy,
   contexto: () => permissions,
