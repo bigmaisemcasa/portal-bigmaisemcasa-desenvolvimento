@@ -44,6 +44,27 @@ BEGIN
     WHERE i.item_cortado AND NOT coalesce(i.item_incluido,false) AND i.qtd_original>0 AND i.qtd_origem=0
   ), pedidos_com_composicao AS (
     SELECT DISTINCT pedido_pk FROM composicoes_candidatas
+  ), necessidades AS MATERIALIZED (
+    SELECT c.pedido_pk,ci.descricao_generica,eq.grupo,
+      sum(c.qtd_original*ci.quantidade*eq.conteudo) necessario,
+      sum(c.qtd_original*ci.quantidade) unidades_previstas
+    FROM composicoes_candidatas c JOIN bigmais_exp.produtos p ON p.sku=c.sku
+    JOIN bigmais_exp.cestas_composicoes_v1 co ON co.produto_id=p.id
+    JOIN bigmais_exp.cestas_composicao_itens_v1 ci ON ci.cesta_id=co.id
+    LEFT JOIN bigmais_exp.composicao_equivalencias_v1 eq ON eq.tipo='COMPONENTE' AND eq.chave=ci.descricao_generica AND eq.ativo
+    GROUP BY 1,2,3
+  ), demanda_grupo AS (
+    SELECT pedido_pk,grupo,sum(necessario) necessario FROM necessidades WHERE grupo IS NOT NULL GROUP BY 1,2
+  ), oferta_grupo AS (
+    SELECT i.pedido_pk,e.grupo,sum(i.qtd_origem*e.conteudo) fornecido
+    FROM itens i JOIN pedidos_com_composicao p ON p.pedido_pk=i.pedido_pk
+    JOIN bigmais_exp.composicao_equivalencias_v1 e ON e.tipo='SKU' AND e.chave=i.sku AND e.ativo
+    WHERE i.item_incluido AND NOT coalesce(i.item_cortado,false) AND i.qtd_origem>0 AND upper(i.unidade) IN ('UN','UNIDADE')
+    GROUP BY 1,2
+  ), conferencias AS (
+    SELECT d.pedido_pk,d.grupo,g.unidade,d.necessario,coalesce(o.fornecido,0) fornecido
+    FROM demanda_grupo d JOIN bigmais_exp.composicao_equivalencias_grupos_v1 g ON g.nome=d.grupo
+    LEFT JOIN oferta_grupo o USING(pedido_pk,grupo)
   ), itens_classificados AS MATERIALIZED (
     SELECT i.*, c.id IS NOT NULL composicao_pendente,
       (p.pedido_pk IS NOT NULL AND coalesce(i.item_incluido,false)) inclusao_pendente
@@ -163,6 +184,17 @@ BEGIN
         count(*) FILTER(WHERE lower(btrim(motivo_corte))='nao encontrado') rupturas_origem
       FROM composicoes_candidatas GROUP BY sku
     ) s),'[]'::jsonb),
+    'equivalencias',jsonb_build_object(
+      'grupos',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.grupo) FROM (
+        SELECT grupo,unidade,count(*) pedidos,sum(necessario) necessario,sum(fornecido) fornecido,
+          sum(greatest(necessario-fornecido,0)) faltante,sum(greatest(fornecido-necessario,0)) excedente,
+          count(*) FILTER(WHERE fornecido>=necessario) pedidos_com_quantidade_suficiente
+        FROM conferencias GROUP BY 1,2
+      ) x),'[]'::jsonb),
+      'sem_mapeamento',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.descricao_generica) FROM (
+        SELECT descricao_generica,count(DISTINCT pedido_pk) pedidos,sum(unidades_previstas) unidades_previstas
+        FROM necessidades WHERE grupo IS NULL GROUP BY 1
+      ) x),'[]'::jsonb)),
     'cortes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.valor_cortado DESC NULLS LAST) FROM (SELECT * FROM prod WHERE cortes>0 ORDER BY valor_cortado DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'inclusoes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.valor_incluido DESC NULLS LAST) FROM (SELECT * FROM prod WHERE inclusoes>0 ORDER BY valor_incluido DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'peso',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY abs(s.variacao_valor) DESC NULLS LAST) FROM (SELECT * FROM prod WHERE variacao_valor<>0 ORDER BY abs(variacao_valor) DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),

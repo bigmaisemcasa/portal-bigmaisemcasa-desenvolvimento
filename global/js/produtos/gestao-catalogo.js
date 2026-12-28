@@ -20,6 +20,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
   };
   const podeLer=()=>podeAcessar()&&['admin','atendimento'].includes(contexto()?.perfil)&&contexto()?.acoes?.includes('consultar');
   const podeEditar=()=>podeLer()&&contexto()?.perfil==='admin';
+  const podeEquivalencias=()=>podeEditar()&&['consultar_produtos','gerenciar_cestas'].every(a=>contexto()?.acoes?.includes(a));
   const msg=(s,erro=false)=>{if(aviso){aviso.textContent=s;aviso.dataset.erro=String(erro);}};
   const trim=x=>String(x??'').trim();
   // O campo de peso utiliza milésimos de quilo (gramas).
@@ -47,17 +48,18 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     dialog=document.getElementById('gestaoProdutosDialog');
     if(!dialog)throw Error('Área de Produtos não encontrada no portal.');
     dialog.setAttribute('aria-labelledby','prodTitulo');
-    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
+    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button><button class="sec" type="button" data-prod-aba="equivalencias">Equivalências</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
     corpo=$('#prodCorpo');aviso=$('#prodAviso');
     dialog.querySelectorAll('[data-prod-aba]').forEach(b=>b.onclick=()=>selecionar(b.dataset.prodAba));
   }
   function selecionar(tipo) {
-    if(!podeLer())return;if(tipo==='novo'&&!podeEditar())tipo='consulta';
+    if(!podeLer())return;if((tipo==='novo'&&!podeEditar())||(tipo==='equivalencias'&&!podeEquivalencias()))tipo='consulta';
     aba=tipo;msg('');corpo.replaceChildren();
-    dialog.querySelectorAll('[data-prod-aba]').forEach(b=>{b.hidden=b.dataset.prodAba==='novo'&&!podeEditar();b.setAttribute('aria-pressed',String(b.dataset.prodAba===tipo));});
+    dialog.querySelectorAll('[data-prod-aba]').forEach(b=>{b.hidden=(b.dataset.prodAba==='novo'&&!podeEditar())||(b.dataset.prodAba==='equivalencias'&&!podeEquivalencias());b.setAttribute('aria-pressed',String(b.dataset.prodAba===tipo));});
     if(tipo==='consulta')consulta();
     if(tipo==='novo')cadastro();
     if(tipo==='cestas')composicoes();
+    if(tipo==='equivalencias')portalEquivalencias({corpo,rpc,executar,msg,podeAcessar:()=>podeEquivalencias()&&aba==='equivalencias'});
   }
   function consulta() {
     // Filtros obtidos do banco real. A API retorna somente uma página em ordem alfabética.
