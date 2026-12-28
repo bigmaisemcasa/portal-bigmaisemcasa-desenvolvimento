@@ -1,16 +1,16 @@
 'use strict';
 // Consulta por demanda; o servidor decide quais pedidos e lojas podem ser acessados.
-function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabela,cartao,numero,dinheiro,data}){
+function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabela,cartao,numero,dinheiro,data,percentual}){
   const area=el('section');host.append(area);
   const valido=()=>area.isConnected&&podeAcessar();
   const aviso=el('p','Consultando composições…','nota');aviso.setAttribute('role','status');area.append(aviso);
   const resumo=el('div'),lista=el('div'),detalhe=el('div');area.append(resumo,lista,detalhe);
-  const rotulos={SEM_REMOCAO_INTEGRAL:'Sem remoção integral',SEM_INCLUSOES:'Removido sem inclusões',VALORES_INCOMPLETOS:'Valores incompletos',MULTIPLAS_COMPOSICOES:'Múltiplas composições',VALORES_COMPATIVEIS:'Valores compatíveis · conferir',DIFERENCA_DE_VALOR:'Diferença de valor · conferir'};
+  const rotulos={SEM_REMOCAO_INTEGRAL:'Sem remoção integral',SEM_INCLUSOES:'Removido sem inclusões',VALORES_INCOMPLETOS:'Valores incompletos',MULTIPLAS_COMPOSICOES:'Múltiplas composições',VALORES_COMPATIVEIS:'Com inclusões',DIFERENCA_DE_VALOR:'Com inclusões'};
   let geracaoLista=0,geracaoDetalhe=0,offset=0;
   function renderResumo(d){
     const r=d.resumo,k=el('div',null,'dash-kpis');
     k.append(cartao('Pedidos com composição',numero(r.pedidos)),cartao('Unidades removidas',numero(r.unidades_removidas)),cartao('Possíveis desmembramentos',numero(r.com_indicio),'Pedidos com remoção e inclusões'),cartao('Removidos sem inclusões',numero(r.sem_inclusoes),'Pedidos'),cartao('Valor original removido',dinheiro(r.valor_removido)));
-    resumo.replaceChildren(k,el('p','As inclusões são candidatas, não componentes confirmados. O valor final de cada SKU composto é o valor faturado no próprio SKU; não atribui valores de outras linhas.','nota'),tabela('Composições por modelo',['SKU','Modelo','Pedidos','Unidades originais','Unidades faturadas no SKU','Unidades removidas','Valor original','Valor faturado no SKU'],d.modelos.map(x=>[x.sku,x.descricao,numero(x.pedidos),numero(x.unidades_originais),numero(x.unidades_faturadas),numero(x.unidades_removidas),dinheiro(x.valor_original),dinheiro(x.valor_faturado_sku)])));
+    resumo.replaceChildren(k,el('p','As inclusões são candidatas, não componentes confirmados. O valor final de cada SKU composto é o valor faturado no próprio SKU; não atribui valores de outras linhas.','nota'),tabela('Composições por modelo',['SKU','Modelo','Pedidos','Unidades originais','Unidades faturadas no SKU','Unidades removidas','% removidas das originais','Valor original','Valor faturado no SKU'],d.modelos.map(x=>[x.sku,x.descricao,numero(x.pedidos),numero(x.unidades_originais),numero(x.unidades_faturadas),numero(x.unidades_removidas),percentual(x.unidades_removidas,x.unidades_originais),dinheiro(x.valor_original),dinheiro(x.valor_faturado_sku)])));
   }
   function receitasPorModelo(d){
     const sec=el('section',null,'dash-bloco dash-receitas');sec.append(el('h3','Composições genéricas por modelo'),el('p','Receita atual de referência. Quantidade total = quantidade por cesta × quantidade original (ou final, se incluída). Não confirma os SKUs efetivamente utilizados.','nota'));
@@ -39,11 +39,11 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
       if(d.total!==1||!Array.isArray(d.itens)||!Array.isArray(d.referencias))throw Error('Pedido indisponível');
       const x=d.pedidos?.[0],k=el('div',null,'dash-kpis');
       if(!x||x.pedido!==p.pedido||x.loja_id!==p.loja_id)throw Error('Pedido divergente');
-      k.append(cartao('Valor original das composições removidas',dinheiro(x.valor_removido)),cartao('Valor dos produtos adicionados',dinheiro(x.valor_adicionado),'Possíveis componentes, ainda não confirmados'),cartao('Diferença de valor a conferir',dinheiro(x.diferenca_indicativa),'Produtos adicionados menos cesta removida; não é perda confirmada'));
+      k.append(cartao('Valor original de referência',dinheiro(x.valor_removido)),cartao('Valor dos produtos adicionados',dinheiro(x.valor_adicionado),'Valor faturado dos SKUs adicionados; pode incluir itens avulsos'),cartao('Variação em relação à referência',dinheiro(x.diferenca_indicativa),percentual(x.diferenca_indicativa,x.valor_removido)+' · Variação esperada, não é erro por si só'));
       const cab=['SKU','Produto','Unidade','Qtd. original','Qtd. final','Valor original','Valor final','Situação'];
       const linha=i=>[i.sku,i.descricao,i.unidade,numero(i.qtd_original),numero(i.qtd_origem),dinheiro(i.valor_original),dinheiro(i.valor_origem),i.cortado?'Removido':i.incluido?'Adicionado':'Original'];
       const fechar=el('button','Fechar pedido','sec');fechar.type='button';fechar.onclick=()=>{geracaoDetalhe++;detalhe.replaceChildren();};
-      detalhe.replaceChildren(el('h3','Pedido '+x.pedido+' · '+x.loja),fechar,k,el('p',rotulos[x.situacao]||'A conferir','nota'),tabela('Composições do pedido',cab,d.itens.filter(i=>i.composto).map(linha)),receitasPorModelo(d),tabela('Produtos adicionados candidatos',cab,d.itens.filter(i=>i.candidato).map(linha)),tabela('Demais produtos do pedido',cab,d.itens.filter(i=>!i.composto&&!i.candidato).map(linha)),el('p','A receita atual não comprova a composição histórica. Valores iguais não comprovam atendimento; inclusões avulsas e várias cestas exigem atribuição.','nota'));
+      detalhe.replaceChildren(el('h3','Pedido '+x.pedido+' · '+x.loja),fechar,k,el('p',rotulos[x.situacao]||'A conferir','nota'),tabela('Composições do pedido',cab,d.itens.filter(i=>i.composto).map(linha)),receitasPorModelo(d),tabela('Produtos adicionados candidatos',cab,d.itens.filter(i=>i.candidato).map(linha)),tabela('Demais produtos do pedido',cab,d.itens.filter(i=>!i.composto&&!i.candidato).map(linha)),el('p','A receita e o preço genérico são referências. O faturamento respeita os SKUs efetivamente faturados. Variações de preço são esperadas e não indicam ruptura. Inclusões avulsas e várias cestas ainda exigem atribuição para identificar o valor de cada composição.','nota'));
       detalhe.scrollIntoView({block:'start'});
     }catch(e){if(valido()&&seq===geracaoDetalhe)detalhe.replaceChildren(el('p','Não foi possível consultar o pedido. Selecione novamente.','nota'));}
   }
@@ -71,9 +71,9 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
         abrir.disabled=seletor.value==='';
       };
       abrir.onclick=()=>{if(seletor.value!=='')selecionar(Number(seletor.value),true);};
-      const linhas=d.pedidos.map(x=>[x.loja,x.pedido,data(x.data),numero(x.unidades_removidas),numero(x.linhas_adicionadas),dinheiro(x.valor_removido),dinheiro(x.valor_adicionado),dinheiro(x.diferenca_indicativa),rotulos[x.situacao]||'A conferir']);
+      const linhas=d.pedidos.map(x=>[x.loja,x.pedido,data(x.data),numero(x.unidades_removidas),numero(x.linhas_adicionadas),dinheiro(x.valor_removido),dinheiro(x.valor_adicionado),dinheiro(x.diferenca_indicativa),percentual(x.diferenca_indicativa,x.valor_removido),rotulos[x.situacao]||'A conferir']);
       const indices=new Map(linhas.map((linha,i)=>[linha,i]));
-      const sec=tabela('Pedidos com composições',['Loja','Pedido','Data NF','Unidades removidas','Inclusões candidatas (linhas)','Valor removido','Valor de inclusões','Diferença indicativa','Situação'],linhas,linha=>{
+      const sec=tabela('Pedidos com composições',['Loja','Pedido','Data NF','Unidades removidas','Inclusões candidatas (linhas)','Valor removido','Valor de inclusões','Variação (R$)','Variação (%)','Situação'],linhas,linha=>{
         const indice=indices.get(linha),p=d.pedidos[indice];
         const b=el('button','Conferir','sec');b.type='button';
         b.setAttribute('aria-label','Conferir pedido '+p.pedido+' · '+p.loja);
