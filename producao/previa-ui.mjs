@@ -12,6 +12,7 @@ export function abrirPreviaProducao({
   host,
   delegado = false,
   pilotoReal = false,
+  aoConcluir,
 }) {
   const el = (tag, txt, cls) => {
     const e = document.createElement(tag);
@@ -342,6 +343,7 @@ export function abrirPreviaProducao({
       );
       botoes.forEach((b) => b.remove());
       lotes.textContent = 'Clique em Consultar histórico para atualizar.';
+      aoConcluir?.();
     } catch (e) {
       if (vivo(g)) {
         estado.textContent =

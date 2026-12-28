@@ -38,7 +38,33 @@ const gestaoProdutos = portalCriarGestaoProdutos({
 function podeAbrirDashboard() {
   return !!token && !minMode && (permissions?.dashboard_catalogo === 'v1' ? temAcao('consultar_dashboard') : permissions?.perfil === 'admin' && ['consultar_pedidos_producao','consultar_entregas','consultar'].every(temAcao));
 }
+// Reutiliza o importador e o contrato de autorização da Produção, sem uma nova rota de gravação.
+function podeImportarDashboard(){
+  return podeAbrirDashboard() && producaoAbasPermitidas().includes('importacao');
+}
+async function montarImportacaoDashboard({host,atual,aoConcluir}){
+  const sessao=sessaoDev83,delegado=!acRoot54();
+  const vivo=()=>atual()&&podeImportarDashboard()&&sessaoDev83===sessao&&!( $('painelDashboard').hidden );
+  const autorizar=async()=>{
+    if(!vivo())throw Error('Importação não autorizada.');
+    const c=delegado?await portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vivo,{op:'contexto_v2',area:'importacao'}):(await post('/rest/v1/rpc/bigmais_exp_producao_contexto_v1',{},true)).data;
+    if(!vivo()||c?.modo!=='PREVIA'||c.gravacao_liberada!==false||(delegado&&c.area!=='importacao'))throw Error('Acesso indisponível.');
+    if(delegado&&!portalProducaoOperacoesDelegadas({...permissions,acoes:c.acoes},'importacao').includes('confirmar'))throw Error('Importação não autorizada.');
+    return c;
+  };
+  const c=await autorizar();
+  const validarServidor=(body,signal)=>{
+    if(!vivo()||!['previa','confirmar','historico'].includes(body.op))throw Error('Operação não autorizada.');
+    if(delegado&&!portalProducaoOperacoesDelegadas(permissions,'importacao').includes(body.op))throw Error('Operação não autorizada.');
+    return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vivo,delegado?{...body,op:body.op+'_v2'}:body,signal);
+  };
+  const m=await import('../../producao/previa-ui.mjs?v=dev-dashboard-importacao-20261228');
+  if(!vivo())throw Error('Sessão indisponível.');
+  return m.abrirPreviaProducao({autorizar,validarServidor,atual:vivo,host,delegado,pilotoReal:c.piloto_real===true,aoConcluir});
+}
 const gestaoDashboard = portalCriarDashboard({
+  podeImportar:podeImportarDashboard,
+  montarImportacao:montarImportacaoDashboard,
   consultarAcompanhamento: async (p_acao,p_dados) => (await post('/rest/v1/rpc/bigmais_exp_dashboard_acompanhamento_v1', {p_acao,p_dados}, true)).data,
   consultarComposicoes: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_composicoes_v1', filtros, true)).data,
   podeAcessar: podeAbrirDashboard,

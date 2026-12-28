@@ -1,8 +1,8 @@
 'use strict';
 // Consulta real por demanda. Dados agregados e escopo definidos no servidor.
-function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarComposicoes, consultarAcompanhamento}) {
+function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarComposicoes, consultarAcompanhamento, podeImportar=()=>false, montarImportacao}) {
   const root = document.getElementById('dashboardConteudo');
-  let geracao=0;
+  let geracao=0, fecharJanela=null;
   const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   const num=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3});
   const pct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:2});
@@ -167,8 +167,35 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const wrap=el('div',null,'dash-rosca-wrap');wrap.append(ring,labels);sec.append(wrap);return sec;
   }
   const campo=(rotulo,input)=>{const label=el('label',rotulo);label.append(input);return label;};
+  // A data padrão é o dia anterior no fuso operacional, inclusive na virada do mês.
+  function diaAnterior(agora=new Date()){
+    const partes=Object.fromEntries(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(agora).map(p=>[p.type,p.value]));
+    return new Date(Date.UTC(Number(partes.year),Number(partes.month)-1,Number(partes.day)-1)).toISOString().slice(0,10);
+  }
+  function mensagemDiaria(d,loja){
+    const r=d.resumo;
+    if(d.inicio!==d.fim||!r||!Number.isSafeInteger(Number(r.pedidos)))throw Error('Resumo diário inválido');
+    const n=Number(r.pedidos),faltam=Number(r.sem_final),comparaveis=Number(r.comparaveis),conhecidos=n-faltam;
+    const linhas=['*RESUMO DE VENDAS | '+data(d.inicio)+'*',loja];
+    if(!n)return [...linhas,'','Nenhum pedido faturado registrado nesta base. Confira a importação.'].join('\n');
+    linhas.push('','Faturamento: *'+dinheiro(r.valor_faturado)+'*','Pedidos faturados: '+numero(n),'Entregas: '+numero(r.entregas)+' ('+percentual(r.entregas,n)+') | Retiradas: '+numero(r.retiradas)+' ('+percentual(r.retiradas,n)+')','Tíquete médio: '+dinheiro(conhecidos>0&&r.valor_faturado!=null?Number(r.valor_faturado)/conhecidos:null));
+    const outros=n-Number(r.entregas)-Number(r.retiradas);
+    if(outros>0)linhas.push('Outras modalidades: '+numero(outros));
+    if(r.inicial!=null&&r.final!=null&&comparaveis>0){
+      const delta=Number(r.inicial)-Number(r.final);
+      linhas.push('Valor inicial: '+dinheiro(r.inicial)+(comparaveis!==n?' (comparável)':''),(delta<0?'Acréscimo':'Redução')+': '+dinheiro(Math.abs(delta))+' ('+percentual(Math.abs(delta),r.inicial)+')'+(comparaveis!==n?' | '+numero(comparaveis)+' comparáveis':''));
+      if(comparaveis!==conhecidos)linhas.push('Valor final comparável: '+dinheiro(r.final));
+    }else linhas.push('Comparação inicial/final: indisponível');
+    if(faltam>0)linhas.push('Atenção: '+numero(faltam)+' pedidos sem valor final; faturamento parcial.');
+    if(d.base_inicio&&d.inicio<d.base_inicio||d.base_fim&&d.fim>d.base_fim)linhas.push('Atenção: data fora da cobertura disponível.');
+    return linhas.join('\n');
+  }
   function desenhar(){
-    const h=el('div',null,'dash-titulo');const ajuda=el('a','Manual do Dashboard','dash-link-manual');ajuda.href='docs/MANUAL-DASHBOARD.html';ajuda.target='_blank';ajuda.rel='noopener noreferrer';h.append(el('h2','Dashboard'),ajuda);
+    const h=el('div',null,'dash-titulo'),acoes=el('div',null,'dash-acoes-topo');
+    const ajuda=el('a','Manual do Dashboard','dash-link-manual sec');ajuda.href='docs/MANUAL-DASHBOARD.html';ajuda.target='_blank';ajuda.rel='noopener noreferrer';
+    const relatorio=el('button','Resumo diário','sec'),importar=el('button','Importar pedidos');
+    relatorio.type=importar.type='button';relatorio.setAttribute('aria-haspopup','dialog');importar.setAttribute('aria-haspopup','dialog');
+    importar.hidden=!podeImportar();acoes.append(relatorio,importar,ajuda);h.append(el('h2','Dashboard'),acoes);
     const aviso=el('p','Vendas: data da nota fiscal. Operação: data do pedido ou previsão de entrega. Pós-venda: data da solicitação. Valores informados excluem campos ausentes; consulte as pendências de informação.','dash-aviso');
     const form=el('form',null,'dash-filtros');
     const loja=el('select');loja.append(new Option('Minhas lojas autorizadas',''));
@@ -262,11 +289,68 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       }catch(e){if(g===geracao&&s===sequencia){v=null;conteudo.replaceChildren();status.textContent='Consulta indisponível. Confira sua sessão, o período e tente novamente.';}}
       finally{if(g===geracao&&s===sequencia)consultarBtn.disabled=false;}
     }
+    function janela(titulo,origem,classe=''){
+      if(fecharJanela||!podeAcessar()||ocupado())return null;
+      const dlg=el('dialog',null,'dash-grupos-dialog dash-janela '+classe),topo=el('div',null,'dash-janela-topo'),corpo=el('div',null,'dash-janela-corpo');
+      if(typeof dlg.showModal!=='function'){status.textContent='Atualize o navegador para abrir esta janela.';return null;}
+      dlg.setAttribute('aria-label',titulo);
+      const fecharBtn=el('button','Fechar','sec');fecharBtn.type='button';topo.append(el('h3',titulo),fecharBtn);dlg.append(topo,corpo);root.append(dlg);
+      let liberar=()=>true,limparJanela=()=>{},apos=()=>{},encerrada=false;
+      const atual=()=>!encerrada&&dlg.isConnected&&podeAcessar();
+      function fechar(forcar=false){
+        if(encerrada||(!forcar&&!liberar()))return;
+        encerrada=true;fecharJanela=null;limparJanela();if(dlg.open)dlg.close();dlg.remove();
+        if(!forcar&&podeAcessar()){origem.focus();apos();}
+      }
+      fecharBtn.onclick=()=>fechar();dlg.addEventListener('cancel',e=>{e.preventDefault();fechar();});
+      fecharJanela=()=>fechar(true);
+      try{dlg.showModal();}catch{fechar(true);status.textContent='Não foi possível abrir a janela.';return null;}
+      return {corpo,atual,fecharBtn,configurar:(c,l,a)=>{liberar=c;limparJanela=l;apos=a;}};
+    }
+    relatorio.onclick=()=>{
+      const j=janela('Resumo diário para WhatsApp',relatorio,'dash-resumo-dialog');if(!j)return;
+      const dia=el('input'),lojaRel=el('select'),gerar=el('button','Gerar resumo'),copiar=el('button','Copiar mensagem','sec'),texto=el('textarea'),msg=el('p',null,'nota');
+      dia.type='date';dia.value=diaAnterior();dia.required=true;
+      lojaRel.append(...Array.from(loja.options,o=>new Option(o.text,o.value)));lojaRel.value=loja.value;
+      gerar.type=copiar.type='button';copiar.disabled=true;texto.readOnly=true;texto.rows=10;texto.setAttribute('aria-label','Mensagem para WhatsApp');msg.setAttribute('role','status');
+      const filtros=el('div',null,'dash-filtros');filtros.append(campo('Data da NF',dia),campo('Loja',lojaRel),gerar);
+      j.corpo.append(el('p','Por padrão, ontem. Confira se a importação do dia está completa antes de enviar.','nota'),filtros,texto,copiar,msg);
+      let seq=0;
+      function invalidar(){seq++;texto.value='';copiar.disabled=true;gerar.disabled=false;msg.textContent='Gere o resumo com os filtros escolhidos.';}
+      dia.onchange=lojaRel.onchange=invalidar;
+      async function consultarDia(){
+        if(!j.atual()||ocupado()||!dia.value)return;
+        const n=++seq,dt=dia.value,lj=lojaRel.value||null,rotulo=lojaRel.selectedOptions[0]?.text||'Minhas lojas autorizadas';
+        gerar.disabled=true;copiar.disabled=true;texto.value='';msg.textContent='Consultando dados reais…';
+        try{const d=await consultar({p_inicio:dt,p_fim:dt,p_loja:lj});
+          if(!j.atual()||n!==seq)return;
+          if(d?.inicio!==dt||d?.fim!==dt)throw Error('Período divergente');
+          texto.value=mensagemDiaria(d,rotulo);copiar.disabled=false;msg.textContent='Confira a mensagem e copie para enviar manualmente.';
+        }catch{if(j.atual()&&n===seq)msg.textContent='Consulta indisponível. Tente novamente.';}
+        finally{if(j.atual()&&n===seq)gerar.disabled=false;}
+      }
+      gerar.onclick=consultarDia;
+      copiar.onclick=async()=>{if(!j.atual()||copiar.disabled||!texto.value)return;try{await navigator.clipboard.writeText(texto.value);if(j.atual())msg.textContent='Mensagem copiada.';}catch{texto.focus();texto.select();msg.textContent='Selecione e copie a mensagem manualmente.';}};
+      consultarDia();
+    };
+    importar.onclick=async()=>{
+      if(!podeImportar()||typeof montarImportacao!=='function')return;
+      const j=janela('Importar pedidos',importar);if(!j)return;
+      let encerrar=null,confirmado=false;
+      j.configurar(()=>!encerrar||encerrar.podeNavegar(),()=>encerrar?.(),()=>{if(confirmado)carregar();});
+      j.corpo.append(el('p','A importação atualiza a base compartilhada do portal, respeitando todas as lojas autorizadas, não apenas o filtro do Dashboard.','nota'));
+      const host=el('div');j.corpo.append(host);host.textContent='Verificando autorização…';
+      try{
+        const f=await montarImportacao({host,atual:j.atual,aoConcluir:()=>{confirmado=true;}});
+        if(!j.atual()){f?.();return;}
+        encerrar=f;
+      }catch{if(j.atual())host.textContent='Importação indisponível ou não autorizada. Confira sua sessão.';}
+    };
     form.addEventListener('submit',e=>{e.preventDefault();carregar();});
     limpar.addEventListener('click',()=>{loja.value='';inicio.value='';fim.value='';carregar();});
     root.replaceChildren(h,aviso,form,status,tabs,conteudo);render();carregar();
   }
-  function abrir(){if(podeAcessar()&&root){geracao++;desenhar();}}
-  function fechar(){geracao++;root?.replaceChildren();}
+  function abrir(){if(podeAcessar()&&root){fecharJanela?.();geracao++;desenhar();}}
+  function fechar(){geracao++;fecharJanela?.();root?.replaceChildren();}
   return {abrir,fechar};
 }

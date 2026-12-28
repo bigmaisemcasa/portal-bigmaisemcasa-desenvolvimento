@@ -281,3 +281,7 @@ Em Colaboradores, as permissões do grupo Dashboard são editáveis para perfis 
 
 ### Dashboard — auditoria e manual consolidado (28/12/2026)
 Revisão visual, denominadores explícitos, comparação inicial/final sem duplicidade, qualidade de dados e alinhamento dos rankings de venda com Acompanhamento. Manual dedicado em HTML e Markdown, relatório técnico em docs/DASHBOARD-AUDITORIA-20261228.md. Sem mudança do critério fiscal ou da fórmula financeira base. Ativo preservado.
+
+
+### Dashboard — rotina diária (28/12/2026)
+Botão do manual padronizado; resumo de um dia por data NF com cópia manual para WhatsApp; importador compartilhado em janela própria com autorização de Produção, sem alteração de RPCs. Manual operacional HTML e Markdown atualizados; complemento PDF pendente de revisão visual.

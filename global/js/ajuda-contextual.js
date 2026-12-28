@@ -46,6 +46,7 @@
       ['Resultado','Confira as horas trabalhadas e eventuais diferenças; o cálculo é um auxiliar e não altera a folha.']
     ]},
     dashboard:{titulo:'Dashboard',passos:[
+      ['Rotina diária','Resumo diário: selecione a data da NF (ontem por padrão), loja, gere e copie a mensagem para WhatsApp. Importar pedidos abre a mesma rotina de Produção, apenas para quem possui autorização de importação. Selecione Completo e Rotas da mesma extração, valide, confirme e feche para atualizar os indicadores.'],
       ['Manual e bases de cálculo','Abra Manual do Dashboard no topo da janela para consultar fórmulas, exemplos, percentuais e regras por aba. Os cartões distinguem faturamento, comparação e cobertura; use Conciliação para investigar diferenças.'],
       ['Permissões','Colaboradores: grupo Dashboard com acesso geral, abas independentes e gestão de grupos. A gestão de grupos compartilhados exige escopo global. O acesso respeita as lojas autorizadas.'],
       ['Leitura e receitas','Tabelas com dez registros por página; ações na primeira coluna. Em Composições, a receita genérica de cada modelo aparece logo após as cestas, com quantidade por cesta e total do pedido. A receita atual não confirma atendimento histórico.'],
