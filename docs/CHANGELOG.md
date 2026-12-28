@@ -203,3 +203,9 @@ Otimizações iniciais da gestão do açougue, proteção de novos envios contra
 
 ## Antes desta linha de base
 A história completa de alterações e reversões permanece no registro de commits do GitHub e nas migrações aplicadas do Supabase. Os números anteriores não devem ser inferidos apenas pelos arquivos que ficaram na branch principal.
+
+
+## Candidata Dashboard — 28/12/2026
+
+- Prévia integrada ao padrão de navegação e cartões do portal de desenvolvimento, com dados fictícios e acesso visual provisório ao administrador.
+- Filtros, cinco áreas, motor de cálculos, ajuda contextual e manual Markdown. Sem chamadas ao Supabase; não publicada. PDF será atualizado na homologação.

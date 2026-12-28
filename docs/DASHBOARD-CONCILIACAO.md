@@ -26,3 +26,8 @@ Esta fase contém apenas o núcleo de cálculo; ainda não é uma janela do port
 - Validar valores de desconto e frete em arquivos originais, status de faturamento e estorno, data real das entregas e paridade com produção.
 - Integrar endpoint somente de leitura no ambiente dev confirmado, com filtro de loja aplicado no servidor, período limitado, paginação/agrupamento e sem PII.
 - Testar escopo de acesso, cancelamento, retornos parciais, ausência de itens e grandes períodos. Não publicar em produção neste ciclo.
+
+
+## Fase 2: prévia visual
+
+A janela utiliza os componentes e classes do portal, carrega módulos sob demanda e limpa resultados ao sair ou encerrar sessão. A amostra fictícia permite consultar 27–28/12/2026 por loja de exemplo e navegar entre cinco áreas. Não usa dados reais ou credenciais. Acesso visual provisório restrito ao administrador; não é autorização de servidor nem substitui a permissão específica futura. O banco experimental retornou timeout. Antes de conectar dados reais, validar descontos, escopo de loja, período, completude, autorização e paridade de versão. PDF pendente de atualização junto à homologação.

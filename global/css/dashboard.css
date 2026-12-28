@@ -1,0 +1,23 @@
+/* Dashboard: identidade, botões e tipografia herdados do portal. Escopo local. */
+#painelDashboard .dash-aviso { border-left: 4px solid #b45309; background: #fffbeb; padding: 10px 12px; color: #78350f; border-radius: 6px; font-weight: 600; }
+#painelDashboard .dash-filtros { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-block: 16px 8px; }
+#painelDashboard .dash-filtros label { display: grid; gap: 4px; min-width: 130px; }
+#painelDashboard .dash-filtros input, #painelDashboard .dash-filtros select { width: 100%; min-height: 38px; }
+#painelDashboard .dash-abas { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px; }
+#painelDashboard .dash-kpis { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 12px; }
+#painelDashboard .dash-kpi, #painelDashboard .dash-bloco { background: var(--cor-superficie,#fff); border: 1px solid #dbe1e8; border-radius: 8px; padding: 14px; min-width: 0; box-shadow: none; }
+#painelDashboard .dash-kpi { display: grid; gap: 6px; }
+#painelDashboard .dash-kpi span, #painelDashboard .dash-kpi small { color: #475569; }
+#painelDashboard .dash-kpi strong { font-size: clamp(19px,2vw,25px); color: var(--cor-texto,#333); font-variant-numeric: tabular-nums; }
+#painelDashboard .dash-bloco { margin-block: 14px; }
+#painelDashboard .dash-bloco h3 { margin-top: 0; color: var(--cor-primaria,#d32f2f); }
+#painelDashboard .dash-tabela { overflow-x: auto; }
+#painelDashboard .dash-tabela table { width: 100%; border-collapse: collapse; }
+#painelDashboard .dash-tabela th, #painelDashboard .dash-tabela td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+#painelDashboard .dash-barra { display: grid; grid-template-columns: minmax(110px,1fr) minmax(70px,2fr) 40px; align-items: center; gap: 10px; margin-block: 8px; }
+#painelDashboard .dash-barra progress { width: 100%; accent-color: var(--cor-primaria,#d32f2f); }
+@media (max-width: 600px) {
+  #painelDashboard .dash-filtros label { flex: 1 1 130px; }
+  #painelDashboard .dash-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #painelDashboard .dash-kpi { padding: 10px; }
+}
