@@ -94,3 +94,7 @@ Em Acompanhamento, Gerenciar grupos abre uma janela modal independente dos indic
 
 ### Dashboard — permissões independentes (28/12/2026)
 Em Colaboradores, as permissões do grupo Dashboard são editáveis para perfis não administrativos: acesso à visão geral e sete abas independentes; Gerenciar grupos depende de Acompanhamento e escopo global (grupos compartilhados). Administrador protegido mantém todas as permissões, conforme regra do portal. Nenhum perfil operacional recebe acesso automático. A visão geral inclui totais comerciais e operacionais agregados; resumo de produtos e pós-venda só aparece com a permissão respectiva. O servidor não envia rankings de clientes, produtos, entregas, composições ou conciliação sem a autorização correspondente; consultas de detalhe validam permissão e loja. Produtividade continua sem dados comerciais de separador até importação. Cadastro de equivalências permanece no módulo Produtos com suas permissões existentes. Manual PDF e homologação visual pendentes.
+
+
+## Auditoria de 28/12/2026 — referência vigente
+Consulte [relatório técnico](DASHBOARD-AUDITORIA-20261228.md) e [manual operacional consolidado](MANUAL-DASHBOARD.md). As fases acima são histórico; as fórmulas vigentes são as do manual consolidado. Conciliação preserva fórmula original; valor residual em linha inativa fica pendente. Indicadores de vendas e inclusões exigem linha atendida. O tíquete médio geral usa todos os pedidos com valor final informado.

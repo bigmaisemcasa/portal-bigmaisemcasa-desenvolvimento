@@ -98,7 +98,7 @@ BEGIN
    IF codigos IS NULL THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Grupo inativo ou inexistente'; END IF;
  END IF;
  WITH vendas AS MATERIALIZED (
-   SELECT i.id,i.sku,i.descricao,i.unidade,i.qtd_original,i.qtd_origem,i.valor_original,i.valor_origem,i.desconto,
+   SELECT i.id,i.sku,i.descricao,CASE upper(btrim(i.unidade)) WHEN 'UNIDADE' THEN 'UN' WHEN 'PESO' THEN 'KG' ELSE coalesce(nullif(upper(btrim(i.unidade)),''),'NÃO INFORMADA') END unidade,i.qtd_original,i.qtd_origem,i.valor_original,i.valor_origem,i.desconto,
     coalesce(nullif(translate(upper(btrim(i.departamento)),'ÁÀÂÃÉÊÍÓÔÕÚÜÇ','AAAAEEIOOOUUC'),''),'SEM DEPARTAMENTO') departamento,
     p.id pedido_pk,p.pedido_id pedido,p.data_nota_fiscal data,p.status_origem status,l->>'rotulo' loja
    FROM bigmais_exp.pedidos p JOIN bigmais_exp.pedidos_itens i ON i.pedido_pk=p.id

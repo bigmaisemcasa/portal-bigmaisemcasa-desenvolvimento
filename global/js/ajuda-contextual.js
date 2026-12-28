@@ -46,6 +46,7 @@
       ['Resultado','Confira as horas trabalhadas e eventuais diferenças; o cálculo é um auxiliar e não altera a folha.']
     ]},
     dashboard:{titulo:'Dashboard',passos:[
+      ['Manual e bases de cálculo','Abra Manual do Dashboard no topo da janela para consultar fórmulas, exemplos, percentuais e regras por aba. Os cartões distinguem faturamento, comparação e cobertura; use Conciliação para investigar diferenças.'],
       ['Permissões','Colaboradores: grupo Dashboard com acesso geral, abas independentes e gestão de grupos. A gestão de grupos compartilhados exige escopo global. O acesso respeita as lojas autorizadas.'],
       ['Leitura e receitas','Tabelas com dez registros por página; ações na primeira coluna. Em Composições, a receita genérica de cada modelo aparece logo após as cestas, com quantidade por cesta e total do pedido. A receita atual não confirma atendimento histórico.'],
       ['Gráficos e grupos','Os gráficos exibem valor e participação na base indicada. No Acompanhamento, Gerenciar grupos abre uma janela própria; Novo grupo ou Editar substitui a lista pelo cadastro, com catálogo, remoção individual e inclusão em lote. Voltar para grupos retorna à lista. Salve para aplicar.'],
