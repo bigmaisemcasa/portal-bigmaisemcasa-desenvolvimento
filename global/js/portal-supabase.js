@@ -42,7 +42,10 @@ const gestaoDashboard = portalCriarDashboard({
   podeAcessar: podeAbrirDashboard,
   ocupado: () => busy,
   contexto: () => permissions,
-  consultar: filtros => post('/rest/v1/rpc/bigmais_exp_dashboard_resumo_v1', filtros, true),
+  consultar: async filtros => {
+    const { data } = await post('/rest/v1/rpc/bigmais_exp_dashboard_resumo_v1', filtros, true);
+    return data;
+  },
 });
 let moduloNovidadesAtual = 'home';
 const novidadesPortal = portalCriarNovidades({

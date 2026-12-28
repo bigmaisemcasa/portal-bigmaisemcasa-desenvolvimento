@@ -109,7 +109,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
       try{
         const d=await consultar({p_inicio:inicio.value||null,p_fim:fim.value||null,p_loja:loja.value||null});
         if(g!==geracao||s!==sequencia||!podeAcessar())return;
-        if(!d||!d.resumo||!d.conciliacao||!Array.isArray(d.status))throw Error('Resposta incompleta');
+        if(!d||!d.resumo||!d.itens||!d.conciliacao||!Array.isArray(d.status))throw Error('Resposta incompleta');
         v=d;inicio.value=d.inicio;fim.value=d.fim;
         status.textContent='Base de pedidos: '+data(d.base_inicio)+' a '+data(d.base_fim)+' · Última atualização dos pedidos: '+(d.ultima_importacao?new Date(d.ultima_importacao).toLocaleString('pt-BR'):'não informada')+'.';
         render();

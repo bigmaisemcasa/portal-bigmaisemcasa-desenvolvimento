@@ -37,3 +37,7 @@ A janela utiliza os componentes e classes do portal, carrega módulos sob demand
 - RPC privada com autorização por sessão ativa, perfil admin, permissões de consulta e escopo de lojas; wrapper público SECURITY INVOKER, sem acesso anônimo. Agregação no banco, resposta sem CPF, sem endereço e sem lista de itens individuais. Limite de 93 dias. Ranking por valores conhecidos, clientes com CPF de 11 dígitos (sem exibir documento; identificação depende da origem). Último mês disponível por padrão. Não substituir ausência por zero em indicadores financeiros.
 - Teste transacional no DEV para 26/11–15/12: 1.046 pedidos não cancelados, 956 conciliados, 90 pendentes, 0 divergentes. Sem importação nova e sem alterações no portal ativo.
 - Separador comercial, primeira compra, canais, volumes, sacolas e bandeiras aguardam persistência e validação de importação. Permissão própria editável e manual PDF pendentes. Não tratar designações como separação comercial. Comparação de entrega agregada usa data prevista. Totais de valor comparável usam a mesma população; pagamento e NF independentes.
+
+
+### Correção de integração — 28/12/2026
+O transporte REST retorna `{data, ms}`; o adaptador do Dashboard extrai `data` antes da renderização. O lote informado (990 pedidos/18.890 linhas) passou na prévia, mas não foi concluído. A rotina experimental de gravação foi alinhada às regras de status e reimportação do ativo; reenviar os mesmos arquivos após conferir o histórico.

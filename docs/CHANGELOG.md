@@ -219,3 +219,8 @@ A história completa de alterações e reversões permanece no registro de commi
 
 ## Dashboard com dados reais — 28/12/2026
 - Consulta agregada autenticada no Supabase experimental; limites de período e loja, gráficos e seis abas, sem demonstração fictícia na interface. Sem alterações em produção. Indicadores não persistidos continuam indisponíveis. Manual PDF pendente.
+
+
+### Correção DEV — importação e Dashboard (28/12/2026)
+- Alinhado o importador interno à produção: aceita EM ANALISE e PAGAMENTO PENDENTE, preserva linhas ausentes na reimportação como cortadas com valor e quantidade zero, com histórico. Mantidas as regras de identidade, situação final, autorização e revisão.
+- Dashboard extrai `data` da resposta REST; cache atualizado.
