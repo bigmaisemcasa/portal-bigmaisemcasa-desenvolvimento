@@ -80,8 +80,8 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
         b.onclick=()=>selecionar(indice,true);
         return b;
       });
-      const anterior=el('button','Anterior','sec'),proxima=el('button','Próxima','sec');anterior.type=proxima.type='button';anterior.disabled=offset===0;proxima.disabled=offset+50>=d.total;anterior.onclick=()=>carregar(Math.max(0,offset-50));proxima.onclick=()=>carregar(offset+50);
-      const controles=el('div',null,'dash-filtros');controles.append(seletor,abrir,anterior,proxima,el('span',d.total?numero(offset+1)+'–'+numero(Math.min(offset+50,d.total))+' de '+numero(d.total):'0 pedidos','nota'));lista.replaceChildren(controles,sec);
+      const anterior=el('button','Anterior','sec'),proxima=el('button','Próxima','sec');anterior.type=proxima.type='button';anterior.disabled=offset===0;proxima.disabled=offset+10>=d.total;anterior.onclick=()=>carregar(Math.max(0,offset-10));proxima.onclick=()=>carregar(offset+10);
+      const controles=el('div',null,'dash-filtros');controles.append(seletor,abrir,anterior,proxima,el('span',d.total?numero(offset+1)+'–'+numero(Math.min(offset+10,d.total))+' de '+numero(d.total):'0 pedidos','nota'));lista.replaceChildren(controles,sec);
     }catch(e){if(valido()&&seq===geracaoLista){resumo.replaceChildren();aviso.textContent='Consulta de composições indisponível.';const b=el('button','Tentar novamente','sec');b.type='button';b.onclick=()=>carregar(n);lista.append(b);}}
   }
   carregar(0);

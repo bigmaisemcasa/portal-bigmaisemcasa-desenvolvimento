@@ -120,7 +120,7 @@ BEGIN
   'produtos',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.valor DESC NULLS LAST,x.sku,x.departamento,x.unidade) FROM (SELECT * FROM produtos ORDER BY valor DESC NULLS LAST,sku,departamento,unidade LIMIT 50) x),'[]'::jsonb),
   'total_produtos',(SELECT count(*) FROM produtos),
   'diario',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.data) FROM (SELECT data,sum(valor_origem) valor,count(DISTINCT pedido_pk) pedidos,count(*) FILTER(WHERE valor_origem IS NULL) pendentes FROM vendas GROUP BY data) x),'[]'::jsonb),
-  'vendas',coalesce((SELECT jsonb_agg(to_jsonb(x)-'id'-'pedido_pk' ORDER BY x.data DESC,x.pedido_pk,x.id) FROM (SELECT * FROM vendas ORDER BY data DESC,pedido_pk,id LIMIT 50 OFFSET desloc) x),'[]'::jsonb)) INTO resultado;
+  'vendas',coalesce((SELECT jsonb_agg(to_jsonb(x)-'id'-'pedido_pk' ORDER BY x.data DESC,x.pedido_pk,x.id) FROM (SELECT * FROM vendas ORDER BY data DESC,pedido_pk,id LIMIT 10 OFFSET desloc) x),'[]'::jsonb)) INTO resultado;
  RETURN resultado;
 END $$;
 REVOKE ALL ON FUNCTION bigmais_exp.dashboard_acompanhamento_v1(text,jsonb) FROM PUBLIC,anon,authenticated;

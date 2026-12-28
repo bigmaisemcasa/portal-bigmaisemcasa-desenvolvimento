@@ -65,7 +65,7 @@ BEGIN
     'total',(SELECT count(*) FROM classificados),
     'resumo',(SELECT jsonb_build_object('pedidos',count(*),'com_remocao',count(*) FILTER(WHERE linhas_removidas>0),'com_indicio',count(*) FILTER(WHERE linhas_removidas>0 AND linhas_adicionadas>0),'sem_inclusoes',count(*) FILTER(WHERE linhas_removidas>0 AND linhas_adicionadas=0),'unidades_removidas',coalesce(sum(unidades_removidas),0),'valor_removido',CASE WHEN count(*) FILTER(WHERE valor_removido IS NULL)=0 THEN sum(valor_removido) END) FROM classificados),
     'modelos',coalesce((SELECT jsonb_agg(to_jsonb(m) ORDER BY m.sku) FROM modelos m),'[]'::jsonb),
-    'pedidos',coalesce((SELECT jsonb_agg(to_jsonb(x)-'id' ORDER BY (x.linhas_removidas>0) DESC,x.data DESC,x.loja_id,x.pedido) FROM (SELECT * FROM classificados ORDER BY (linhas_removidas>0) DESC,data DESC,loja_id,pedido LIMIT 50 OFFSET p_offset) x),'[]'::jsonb),
+    'pedidos',coalesce((SELECT jsonb_agg(to_jsonb(x)-'id' ORDER BY (x.linhas_removidas>0) DESC,x.data DESC,x.loja_id,x.pedido) FROM (SELECT * FROM classificados ORDER BY (linhas_removidas>0) DESC,data DESC,loja_id,pedido LIMIT 10 OFFSET p_offset) x),'[]'::jsonb),
     'itens',CASE WHEN p_pedido IS NOT NULL THEN coalesce((SELECT jsonb_agg(to_jsonb(i)-'pedido_pk'-'id' ORDER BY i.composto DESC,i.candidato DESC,i.cortado DESC,i.id) FROM itens i),'[]'::jsonb) ELSE '[]'::jsonb END,
     'referencias',CASE WHEN p_pedido IS NOT NULL THEN coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.sku,x.ordem) FROM (
       SELECT DISTINCT p.sku,c.versao,ci.ordem,ci.descricao_generica,ci.quantidade,ci.peso_individual_kg
