@@ -167,16 +167,17 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const wrap=el('div',null,'dash-rosca-wrap');wrap.append(ring,labels);sec.append(wrap);return sec;
   }
   const campo=(rotulo,input)=>{const label=el('label',rotulo);label.append(input);return label;};
-  // A data padrão é o dia anterior no fuso operacional, inclusive na virada do mês.
-  function diaAnterior(agora=new Date()){
+  // A data padrão é o dia vigente no fuso operacional de São Paulo.
+  function diaVigente(agora=new Date()){
     const partes=Object.fromEntries(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(agora).map(p=>[p.type,p.value]));
-    return new Date(Date.UTC(Number(partes.year),Number(partes.month)-1,Number(partes.day)-1)).toISOString().slice(0,10);
+    return partes.year+'-'+partes.month+'-'+partes.day;
   }
-  function mensagemDiaria(d,loja){
+  function mensagemDiaria(d,loja,hoje=diaVigente()){
     const r=d.resumo;
     if(d.inicio!==d.fim||!r||!Number.isSafeInteger(Number(r.pedidos)))throw Error('Resumo diário inválido');
     const n=Number(r.pedidos),faltam=Number(r.sem_final),comparaveis=Number(r.comparaveis),conhecidos=n-faltam;
     const linhas=['*RESUMO DE VENDAS | '+data(d.inicio)+'*',loja];
+    if(d.inicio===hoje)linhas.push('Parcial do dia · conforme última importação');
     if(!n)return [...linhas,'','Nenhum pedido faturado registrado nesta base. Confira a importação.'].join('\n');
     linhas.push('','Faturamento: *'+dinheiro(r.valor_faturado)+'*','Pedidos faturados: '+numero(n),'Entregas: '+numero(r.entregas)+' ('+percentual(r.entregas,n)+') | Retiradas: '+numero(r.retiradas)+' ('+percentual(r.retiradas,n)+')','Tíquete médio: '+dinheiro(conhecidos>0&&r.valor_faturado!=null?Number(r.valor_faturado)/conhecidos:null));
     const outros=n-Number(r.entregas)-Number(r.retiradas);
@@ -310,11 +311,11 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     relatorio.onclick=()=>{
       const j=janela('Resumo diário para WhatsApp',relatorio,'dash-resumo-dialog');if(!j)return;
       const dia=el('input'),lojaRel=el('select'),gerar=el('button','Gerar resumo'),copiar=el('button','Copiar mensagem','sec'),texto=el('textarea'),msg=el('p',null,'nota');
-      dia.type='date';dia.value=diaAnterior();dia.required=true;
+      dia.type='date';dia.value=diaVigente();dia.required=true;
       lojaRel.append(...Array.from(loja.options,o=>new Option(o.text,o.value)));lojaRel.value=loja.value;
       gerar.type=copiar.type='button';copiar.disabled=true;texto.readOnly=true;texto.rows=10;texto.setAttribute('aria-label','Mensagem para WhatsApp');msg.setAttribute('role','status');
       const filtros=el('div',null,'dash-filtros');filtros.append(campo('Data da NF',dia),campo('Loja',lojaRel),gerar);
-      j.corpo.append(el('p','Por padrão, ontem. Confira se a importação do dia está completa antes de enviar.','nota'),filtros,texto,copiar,msg);
+      j.corpo.append(el('p','Por padrão, hoje. A venda do dia é parcial até o fechamento e depende da última importação.','nota'),filtros,texto,copiar,msg);
       let seq=0;
       function invalidar(){seq++;texto.value='';copiar.disabled=true;gerar.disabled=false;msg.textContent='Gere o resumo com os filtros escolhidos.';}
       dia.onchange=lojaRel.onchange=invalidar;
