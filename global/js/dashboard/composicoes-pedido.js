@@ -12,6 +12,23 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
     k.append(cartao('Pedidos com composição',numero(r.pedidos)),cartao('Unidades removidas',numero(r.unidades_removidas)),cartao('Possíveis desmembramentos',numero(r.com_indicio),'Pedidos com remoção e inclusões'),cartao('Removidos sem inclusões',numero(r.sem_inclusoes),'Pedidos'),cartao('Valor original removido',dinheiro(r.valor_removido)));
     resumo.replaceChildren(k,el('p','As inclusões são candidatas, não componentes confirmados. O valor final de cada SKU composto é o valor faturado no próprio SKU; não atribui valores de outras linhas.','nota'),tabela('Composições por modelo',['SKU','Modelo','Pedidos','Unidades originais','Unidades faturadas no SKU','Unidades removidas','Valor original','Valor faturado no SKU'],d.modelos.map(x=>[x.sku,x.descricao,numero(x.pedidos),numero(x.unidades_originais),numero(x.unidades_faturadas),numero(x.unidades_removidas),dinheiro(x.valor_original),dinheiro(x.valor_faturado_sku)])));
   }
+  function receitasPorModelo(d){
+    const sec=el('section',null,'dash-bloco dash-receitas');sec.append(el('h3','Composições genéricas por modelo'),el('p','Receita atual de referência. Quantidade total = quantidade por cesta × quantidade original (ou final, se incluída). Não confirma os SKUs efetivamente utilizados.','nota'));
+    const modelos=new Map();
+    for(const i of d.itens.filter(x=>x.composto)){
+      const m=modelos.get(i.sku)||{sku:i.sku,descricao:i.descricao,qtd:0,ausente:false};
+      const q=i.incluido?i.qtd_origem:i.qtd_original;
+      if(q==null)m.ausente=true;else m.qtd+=Number(q);
+      modelos.set(i.sku,m);
+    }
+    for(const m of modelos.values()){
+      const refs=d.referencias.filter(x=>x.sku===m.sku),q=m.ausente?null:m.qtd;
+      const box=el('div',null,'dash-receita-modelo');box.append(el('h4',m.sku+' · '+m.descricao),el('p',numero(q)+' cesta(s) de referência','nota'));
+      if(!refs.length){box.append(el('p','Receita não localizada.','dash-aviso'));sec.append(box);continue;}
+      box.append(tabela('Receita cadastrada · versão '+numero(refs[0].versao),['Componente genérico','Qtd. por cesta','Qtd. no pedido','Peso individual (KG)'],refs.map(x=>[x.descricao_generica,numero(x.quantidade),numero(q==null||x.quantidade==null?null:q*Number(x.quantidade)),numero(x.peso_individual_kg)])));sec.append(box);
+    }
+    return sec;
+  }
   async function abrirPedido(p){
     if(!valido()||!p)return;
     const seq=++geracaoDetalhe;
@@ -26,7 +43,7 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
       const cab=['SKU','Produto','Unidade','Qtd. original','Qtd. final','Valor original','Valor final','Situação'];
       const linha=i=>[i.sku,i.descricao,i.unidade,numero(i.qtd_original),numero(i.qtd_origem),dinheiro(i.valor_original),dinheiro(i.valor_origem),i.cortado?'Removido':i.incluido?'Adicionado':'Original'];
       const fechar=el('button','Fechar pedido','sec');fechar.type='button';fechar.onclick=()=>{geracaoDetalhe++;detalhe.replaceChildren();};
-      detalhe.replaceChildren(el('h3','Pedido '+x.pedido+' · '+x.loja),fechar,k,el('p',rotulos[x.situacao]||'A conferir','nota'),tabela('Composições do pedido',cab,d.itens.filter(i=>i.composto).map(linha)),tabela('Produtos adicionados candidatos',cab,d.itens.filter(i=>i.candidato).map(linha)),tabela('Demais produtos do pedido',cab,d.itens.filter(i=>!i.composto&&!i.candidato).map(linha)),tabela('Receita atual de referência (por cesta)',['SKU','Versão','Componente','Quantidade','Peso individual cadastrado (KG)'],d.referencias.map(i=>[i.sku,numero(i.versao),i.descricao_generica,numero(i.quantidade),numero(i.peso_individual_kg)])),el('p','A receita atual não comprova a composição histórica. Valores iguais não comprovam atendimento; inclusões avulsas e várias cestas exigem atribuição.','nota'));
+      detalhe.replaceChildren(el('h3','Pedido '+x.pedido+' · '+x.loja),fechar,k,el('p',rotulos[x.situacao]||'A conferir','nota'),tabela('Composições do pedido',cab,d.itens.filter(i=>i.composto).map(linha)),receitasPorModelo(d),tabela('Produtos adicionados candidatos',cab,d.itens.filter(i=>i.candidato).map(linha)),tabela('Demais produtos do pedido',cab,d.itens.filter(i=>!i.composto&&!i.candidato).map(linha)),el('p','A receita atual não comprova a composição histórica. Valores iguais não comprovam atendimento; inclusões avulsas e várias cestas exigem atribuição.','nota'));
       detalhe.scrollIntoView({block:'start'});
     }catch(e){if(valido()&&seq===geracaoDetalhe)detalhe.replaceChildren(el('p','Não foi possível consultar o pedido. Selecione novamente.','nota'));}
   }
@@ -64,7 +81,7 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
         return b;
       });
       const anterior=el('button','Anterior','sec'),proxima=el('button','Próxima','sec');anterior.type=proxima.type='button';anterior.disabled=offset===0;proxima.disabled=offset+50>=d.total;anterior.onclick=()=>carregar(Math.max(0,offset-50));proxima.onclick=()=>carregar(offset+50);
-      const controles=el('div',null,'dash-filtros');controles.append(seletor,abrir,anterior,proxima,el('span',d.total?numero(offset+1)+'–'+numero(Math.min(offset+50,d.total))+' de '+numero(d.total):'0 pedidos','nota'));lista.replaceChildren(sec,controles);
+      const controles=el('div',null,'dash-filtros');controles.append(seletor,abrir,anterior,proxima,el('span',d.total?numero(offset+1)+'–'+numero(Math.min(offset+50,d.total))+' de '+numero(d.total):'0 pedidos','nota'));lista.replaceChildren(controles,sec);
     }catch(e){if(valido()&&seq===geracaoLista){resumo.replaceChildren();aviso.textContent='Consulta de composições indisponível.';const b=el('button','Tentar novamente','sec');b.type='button';b.onclick=()=>carregar(n);lista.append(b);}}
   }
   carregar(0);

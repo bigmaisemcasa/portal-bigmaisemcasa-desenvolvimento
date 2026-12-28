@@ -34,7 +34,12 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const sec=el('section',null,'dash-bloco');sec.append(el('h3',titulo));
     if(!linhas.length){sec.append(el('p','Nenhum registro no período.','nota'));return sec;}
     const wrap=el('div',null,'dash-tabela'),t=el('table'),head=el('thead'),tr=el('tr'),body=el('tbody');
-    let coluna=-1,direcao=1;
+    let coluna=-1,direcao=1,pagina=0,ordenadas=[...linhas];
+    const porPagina=10,pag=el('div',null,'dash-paginacao'),ant=el('button','Anterior','sec'),prox=el('button','Próxima','sec'),cont=el('span',null,'nota');
+    ant.type=prox.type='button';cont.setAttribute('aria-live','polite');
+    ant.onclick=()=>{pagina=Math.max(0,pagina-1);preencher(ordenadas);};
+    prox.onclick=()=>{pagina=Math.min(Math.ceil(ordenadas.length/porPagina)-1,pagina+1);preencher(ordenadas);};pag.append(ant,cont,prox);
+    if(acaoLinha){const th=el('th','Ação','dash-acao-fixa');th.scope='col';tr.append(th);}
     const cabecalhos=cabs.map((c,idx)=>{
       const th=el('th');th.scope='col';th.setAttribute('aria-sort','none');
       const botao=el('button',null,'dash-ordenar');botao.type='button';
@@ -43,23 +48,23 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       botao.addEventListener('click',()=>{
         direcao=coluna===idx?-direcao:1;coluna=idx;
         cabecalhos.forEach(({th,seta},i)=>{th.setAttribute('aria-sort',i!==coluna?'none':direcao===1?'ascending':'descending');seta.textContent=i!==coluna?'↕':direcao===1?'↑':'↓';});
-        preencher([...linhas].sort((a,b)=>comparar(a[coluna],b[coluna],direcao)));
+        ordenadas=[...linhas].sort((a,b)=>comparar(a[coluna],b[coluna],direcao));pagina=0;preencher(ordenadas);
       });
       return {th,seta};
     });
-    if(acaoLinha){const th=el('th','Ação');th.scope='col';tr.append(th);}
     function preencher(rows){
       const fragmento=document.createDocumentFragment();
-      for(const linha of rows){
+      const inicio=pagina*porPagina,fim=Math.min(inicio+porPagina,rows.length);
+      for(const linha of rows.slice(inicio,fim)){
         const r=el('tr');
+        if(acaoLinha){const td=el('td',null,'dash-acao-fixa');td.append(acaoLinha(linha));r.append(td);}
         for(const v of linha)r.append(el('td',v??'—'));
-        if(acaoLinha){const td=el('td');td.append(acaoLinha(linha));r.append(td);}
         fragmento.append(r);
       }
-      body.replaceChildren(fragmento);
+      body.replaceChildren(fragmento);ant.disabled=pagina===0;prox.disabled=fim>=rows.length;cont.textContent=numero(inicio+1)+'–'+numero(fim)+' de '+numero(rows.length);
     }
-    head.append(tr);t.append(head,body);preencher(linhas);
-    wrap.append(t);sec.append(wrap);return sec;
+    head.append(tr);t.append(head,body);preencher(ordenadas);
+    wrap.append(t);sec.append(wrap);if(linhas.length>porPagina)sec.append(pag);return sec;
   }
   function cartao(rotulo,valor,nota=''){
     const e=el('div',null,'dash-kpi');e.append(el('span',rotulo),el('strong',valor),el('small',nota));return e;
@@ -117,11 +122,12 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const ns='http://www.w3.org/2000/svg';
     const criar=(tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!=null)n.textContent=txt;return n;};
     const dias=Math.max(1,Math.round((Date.parse(fim)-Date.parse(inicio))/86400000));
-    const largura=Math.max(720,144+(dias+1)*60),esq=108,dir=largura-36,top=36,base=220;
+    const largura=Math.max(720,220+(dias+1)*64),esq=142,dir=largura-26,top=42,base=220;
+    const margemBarra=32;
     const maior=Math.max(0,...pontos.map(p=>Number(p.valor))),menor=Math.min(0,...pontos.map(p=>Number(p.valor)));
     const passo=10**Math.floor(Math.log10(Math.max(1,(maior-menor)/4)));
     const max=Math.max(passo,Math.ceil(maior/passo)*passo),min=Math.floor(menor/passo)*passo;
-    const x=d=>esq+(Date.parse(d)-Date.parse(inicio))/86400000/dias*(dir-esq);
+    const x=d=>esq+margemBarra+(Date.parse(d)-Date.parse(inicio))/86400000/dias*(dir-esq-2*margemBarra);
     const y=valor=>base-(Number(valor)-min)/(max-min)*(base-top);
     const svg=criar('svg',{viewBox:'0 0 '+largura+' 268',role:'img','aria-label':titulo,class:'dash-linha'});svg.style.minWidth=largura+'px';
     for(let a=0;a<=4;a++){

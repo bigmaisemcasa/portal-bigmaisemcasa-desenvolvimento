@@ -63,3 +63,16 @@
 #painelDashboard .dash-grupos button.sec:not(:disabled):not(.dash-ordenar) { background:#f5f7fa; color:#263648; border:1px solid #b8c3cd; }
 @media(max-width:800px){#painelDashboard .dash-grupo-colunas {grid-template-columns:1fr;}}
 @media(max-width:600px){#painelDashboard .dash-participacao {grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px;}#painelDashboard .dash-rotulo {grid-column:1;}#painelDashboard .dash-faixa {grid-column:1/-1;grid-row:2;}#painelDashboard .dash-valor {grid-column:2;grid-row:1;}#painelDashboard .dash-percentual {grid-column:3;grid-row:1;}}
+
+#painelDashboard,#painelDashboard #dashboardConteudo,#painelDashboard .dash-conteudo,#painelDashboard .dash-conteudo>section,#painelDashboard .dash-bloco{min-width:0;max-width:100%;box-sizing:border-box}
+#painelDashboard .dash-tabela{max-width:100%;overflow-x:auto;isolation:isolate}
+#painelDashboard .dash-tabela table{min-width:max-content}
+#painelDashboard .dash-tabela .dash-acao-fixa{position:sticky;left:0;z-index:2;background:var(--cor-superficie,#f5f7fa);box-shadow:2px 0 4px #0002;min-width:90px}
+#painelDashboard .dash-tabela th.dash-acao-fixa{z-index:3;background:#dbe5ef;color:#263648}
+#painelDashboard .dash-acao-fixa button{white-space:nowrap}
+#painelDashboard .dash-paginacao{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+#painelDashboard .dash-paginacao button.sec:not(:disabled),#painelDashboard .dash-acao-fixa button.sec:not(:disabled),#painelDashboard .dash-filtros button.sec:not(:disabled){background:#f5f7fa;color:#263648;border:1px solid #aebbc7}
+#painelDashboard .dash-filtros button:disabled,#painelDashboard .dash-paginacao button:disabled{background:#e6ebef;color:#64748b;border:1px solid #cbd5e1;opacity:1}
+#painelDashboard .dash-grafico-scroll{max-width:100%;overflow-x:auto}
+#painelDashboard .dash-receita-modelo{margin-top:16px;padding:12px;border:1px solid #dbe1e8;border-radius:8px;min-width:0}
+#painelDashboard .dash-receita-modelo h4{margin:0 0 8px;color:#334155}
