@@ -21,3 +21,13 @@
   #painelDashboard .dash-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #painelDashboard .dash-kpi { padding: 10px; }
 }
+
+#painelDashboard .dash-barra { grid-template-columns:minmax(110px,1.25fr) minmax(70px,1.5fr) minmax(72px,max-content); }
+#painelDashboard .dash-barra strong { text-align:right;white-space:nowrap; }
+#painelDashboard .dash-linha { width:100%;height:auto;display:block;max-height:260px; }
+#painelDashboard .dash-legenda { display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#475569; }
+#painelDashboard .dash-rosca-wrap { display:flex;align-items:center;flex-wrap:wrap;gap:24px; }
+#painelDashboard .dash-rosca { display:grid;place-items:center;width:152px;aspect-ratio:1;border-radius:50%; }
+#painelDashboard .dash-rosca-centro { display:grid;place-content:center;text-align:center;width:70%;aspect-ratio:1;border-radius:50%;background:var(--cor-superficie,#fff); }
+#painelDashboard .dash-rosca-centro strong { font-size:24px; }
+@media(max-width:540px){#painelDashboard .dash-barra{grid-template-columns:minmax(86px,1.1fr) minmax(44px,1fr) minmax(60px,max-content);gap:6px;font-size:12px;}}

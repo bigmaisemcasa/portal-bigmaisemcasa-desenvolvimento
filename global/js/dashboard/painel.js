@@ -32,6 +32,32 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
       linha.append(el('span',nome),p,el('strong',formatar(valor)));sec.append(linha);
     }return sec;
   }
+  function graficoLinha(titulo,linhas){
+    const sec=el('section',null,'dash-bloco');
+    sec.append(el('h3',titulo));
+    const pontos=linhas.filter(x=>x.valor!=null);
+    if(!pontos.length){sec.append(el('p','Sem valores conhecidos no período.','nota'));return sec;}
+    const ns='http://www.w3.org/2000/svg';
+    const criar=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
+    const svg=criar('svg',{viewBox:'0 0 720 230',role:'img','aria-label':titulo,class:'dash-linha'});
+    const max=Math.max(1,...pontos.map(x=>Number(x.valor))),min=Math.min(0,...pontos.map(x=>Number(x.valor)));
+    const x=k=>20+(pontos.length===1?340:k*680/(pontos.length-1)),y=valor=>195-(Number(valor)-min)*170/(max-min);
+    for(let a=0;a<5;a++){const yy=25+a*42.5;svg.append(criar('line',{x1:20,x2:700,y1:yy,y2:yy,stroke:'#dbe1e8','stroke-dasharray':'3 4'}));}
+    svg.append(criar('polyline',{points:pontos.map((p,k)=>x(k)+','+y(p.valor)).join(' '),fill:'none',stroke:'#d32f2f','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
+    pontos.forEach((p,k)=>{const dot=criar('circle',{cx:x(k),cy:y(p.valor),r:4,fill:'#d32f2f'});const t=criar('title',{});t.textContent=data(p.data)+': '+dinheiro(p.valor);dot.append(t);svg.append(dot);});
+    const legends=el('div',null,'dash-legenda');legends.append(el('span',data(pontos[0].data)),el('span','Máximo '+dinheiro(max)),el('span',data(pontos[pontos.length-1].data)));
+    sec.append(svg,legends);
+    const detalhe=el('details');detalhe.append(el('summary','Ver valores por dia'),tabela('Valores diários conhecidos',['Data','Pedidos','Valor','Pendentes'],linhas.map(p=>[data(p.data),numero(p.pedidos),dinheiro(p.valor),numero(p.pendentes)])));sec.append(detalhe);return sec;
+  }
+  function graficoModalidade(r){
+    const sec=el('section',null,'dash-bloco');sec.append(el('h3','Modalidade dos pedidos'));
+    const total=Number(r.entregas)+Number(r.retiradas);
+    if(!total){sec.append(el('p','Nenhum pedido de entrega ou retirada.','nota'));return sec;}
+    const ring=el('div',null,'dash-rosca');ring.style.background='conic-gradient(#d32f2f 0 '+(r.entregas/total*100)+'%, #e4a23c 0)';
+    const center=el('div',null,'dash-rosca-centro');center.append(el('strong',numero(total)),el('small','Pedidos'));ring.append(center);
+    const labels=el('div',null,'dash-rosca-label');labels.append(el('p','Entregas: '+numero(r.entregas)+' · '+razao(r.entregas,total)),el('p','Retiradas: '+numero(r.retiradas)+' · '+razao(r.retiradas,total)));
+    const wrap=el('div',null,'dash-rosca-wrap');wrap.append(ring,labels);sec.append(wrap);return sec;
+  }
   const campo=(rotulo,input)=>{const label=el('label',rotulo);label.append(input);return label;};
   function desenhar(){
     const h=el('h2','Dashboard');
@@ -58,7 +84,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar}) {
       if(ativa===0){
         const k=el('div',null,'dash-kpis');
         k.append(cartao('Pedidos não cancelados',numero(r.pedidos)),cartao('Valor inicial comparável',dinheiro(r.inicial),numero(r.comparaveis)+' pedidos com ambos os valores'),cartao('Valor final comparável',dinheiro(r.final),'Não equivale a faturamento'),cartao('Desvio do valor',dinheiro(r.inicial==null||r.final==null?null:r.inicial-r.final),razao(r.inicial==null||r.final==null?null:r.inicial-r.final,r.inicial)),cartao('Tíquete médio comparável',dinheiro(r.comparaveis?r.final/r.comparaveis:null)),cartao('Pedidos sem valor final',numero(r.sem_final)),cartao('Entregas',numero(r.entregas),razao(r.entregas,r.pedidos)),cartao('Retiradas',numero(r.retiradas),razao(r.retiradas,r.pedidos)),cartao('NF e data informadas',numero(r.com_nf),'Não equivale a pagamento'),cartao('Linhas atendidas',numero(i.linhas_atendidas)),cartao('Quantidade UN',numero(i.un)),cartao('Quantidade KG',numero(i.kg)));
-        conteudo.append(k,grafico('Evolução diária · valor conhecido',v.diario.map(x=>[data(x.data),x.valor]),dinheiro),grafico('Pedidos por status',v.status.map(x=>[x.nome,x.quantidade])),grafico('Modalidade', [['Entregas',r.entregas],['Retiradas',r.retiradas]]),tabela('Resumo operacional',['Indicador','Resultado'],[['Linhas originalmente pedidas',numero(i.linhas_originais)],['Linhas incluídas',numero(i.incluidos)],['Linhas cortadas',numero(i.cortados)],['Cortes / linhas originais',razao(i.cortados,i.linhas_originais)],['Rupturas (não encontrado)',numero(i.rupturas)],['Valor dos itens incluídos',dinheiro(i.valor_incluido)],['Valor original dos itens cortados',dinheiro(i.valor_cortado)],['Variação líquida KG (inicial − final)',dinheiro(i.variacao_kg)],['Pedidos com previsão no mesmo dia',numero(r.mesmo_dia)+' · '+razao(r.mesmo_dia,r.com_previsao)],['Primeira compra','Não importada'],['Sacolas e volumes','Não importados']]));
+        conteudo.append(k,graficoLinha('Evolução diária · valor conhecido',v.diario),grafico('Pedidos por status',v.status.map(x=>[x.nome,x.quantidade])),graficoModalidade(r),tabela('Resumo operacional',['Indicador','Resultado'],[['Linhas originalmente pedidas',numero(i.linhas_originais)],['Linhas incluídas',numero(i.incluidos)],['Linhas cortadas',numero(i.cortados)],['Cortes / linhas originais',razao(i.cortados,i.linhas_originais)],['Rupturas (não encontrado)',numero(i.rupturas)],['Valor dos itens incluídos',dinheiro(i.valor_incluido)],['Valor original dos itens cortados',dinheiro(i.valor_cortado)],['Variação líquida KG (inicial − final)',dinheiro(i.variacao_kg)],['Pedidos com previsão no mesmo dia',numero(r.mesmo_dia)+' · '+razao(r.mesmo_dia,r.com_previsao)],['Primeira compra','Não importada'],['Sacolas e volumes','Não importados']]));
       }else if(ativa===1){
         conteudo.append(el('p','Cobertura: bairro '+numero(v.cobertura.bairro)+' de '+numero(r.pedidos)+' pedidos; cliente identificado '+numero(v.cobertura.cliente)+'. Rankings por valor conhecido, não por faturamento; CPF não é enviado.','nota'),grafico('Top bairros · valor',v.bairros.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top 20 bairros',v.bairros),ranking('Top 20 clientes identificados',v.clientes),grafico('Formas de pagamento',v.pagamentos.map(x=>[x.nome,x.quantidade])),grafico('Status do pagamento',v.status_pagamento.map(x=>[x.nome,x.quantidade])),el('p','Primeiras compras, canais e bandeiras: aguardando importação validada.','nota'));
       }else if(ativa===2){
