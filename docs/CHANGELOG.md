@@ -207,3 +207,11 @@ A história completa de alterações e reversões permanece no registro de commi
 
 ### 28/12/2026 — correção de login no desenvolvimento
 - Sincronizado o grupo de sete permissões de Produtos já existentes no catálogo experimental, sem conceder permissões adicionais nem desativar a validação de contexto. Cache do controlador atualizado. Integração completa de Produtos v7.3.8 permanece sujeita à homologação de paridade.
+
+
+## Candidata Dashboard — 28/12/2026
+
+- Prévia integrada ao padrão de navegação e cartões do portal de desenvolvimento, com dados fictícios e acesso visual provisório ao administrador.
+- Filtros, cinco áreas, motor de cálculos, ajuda contextual e manual Markdown. Sem chamadas ao Supabase; prévia incorporada à branch de publicação DEV. PDF será atualizado na homologação.
+
+- Preservada a correção de login do catálogo de Produtos. Sem publicação em produção.

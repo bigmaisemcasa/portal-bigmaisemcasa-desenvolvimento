@@ -34,6 +34,14 @@ const gestaoProdutos = portalCriarGestaoProdutos({
   podeAcessar: () => !!token && temAcao('consultar'),
   ocupado: () => busy,
 });
+// Prévia de desenvolvimento: dados exclusivamente fictícios, sem acesso ao servidor.
+function podeAbrirDashboard() {
+  return !!token && !minMode && permissions?.perfil === 'admin';
+}
+const gestaoDashboard = portalCriarDashboard({
+  podeAcessar: podeAbrirDashboard,
+  ocupado: () => busy,
+});
 let moduloNovidadesAtual = 'home';
 const novidadesPortal = portalCriarNovidades({
   escopo: () => moduloNovidadesAtual,
@@ -258,6 +266,9 @@ function clearSession() {
   gestaoProdutos.fechar();
   $('painelProdutos').hidden = true;
   $('tabProdutos').hidden = true;
+  $('tabDashboard').hidden = true;
+  $('painelDashboard').hidden = true;
+  gestaoDashboard.fechar();
   $('painelAgendaReal').hidden = true;
   $('painelColaboradoresReal').hidden = true;
   fecharColetorDev();
@@ -2479,7 +2490,12 @@ function syncEntControls() {
   $('tabSolicitacoes').hidden = !temAcao('consultar');
   $('tabEntregas').hidden = !temAcao('consultar_entregas');
   $('tabProdutos').hidden = !(temAcao('consultar') && ['admin','atendimento'].includes(permissions?.perfil));
-  for (const id of ['tabSolicitacoes', 'tabEntregas', 'tabProdutos', 'tabMinhas48']) $(id).disabled = busy;
+  $('tabDashboard').hidden = !podeAbrirDashboard();
+  if (!podeAbrirDashboard() && !$('painelDashboard').hidden) {
+    $('painelDashboard').hidden = true;
+    gestaoDashboard.fechar();
+  }
+  for (const id of ['tabSolicitacoes', 'tabEntregas', 'tabProdutos', 'tabDashboard', 'tabMinhas48']) $(id).disabled = busy;
   for (const id of entFields) $(id).disabled = busy || entAcesso === false;
   $('entPessoasAlternar').disabled = busy || entAcesso === false;
   if (busy || entAcesso === false || !token || !temAcao('consultar_entregas')) fecharHistDev2();
@@ -2494,6 +2510,10 @@ function setModule(deliveries) {
   novidadesPortal.atualizarEscopo();
   const podeAbrirProdutos = deliveries === 'produtos' && temAcao('consultar')
     && ['admin','atendimento'].includes(permissions?.perfil);
+  const dashboardVisivel = deliveries === 'dashboard' && podeAbrirDashboard();
+  $('painelDashboard').hidden = !dashboardVisivel;
+  if (dashboardVisivel) gestaoDashboard.abrir();
+  else gestaoDashboard.fechar();
   $('painelProdutos').hidden = !podeAbrirProdutos;
   if (podeAbrirProdutos) gestaoProdutos.abrir();
   else gestaoProdutos.fechar();
@@ -2531,6 +2551,7 @@ function setModule(deliveries) {
     ['tabSolicitacoes', deliveries === false],
     ['tabEntregas', deliveries === true],
     ['tabProdutos', podeAbrirProdutos],
+    ['tabDashboard', dashboardVisivel],
     ['tabCadastros', cad],
     ['tabAcessos', ac],
     ['tabMinhas48', deliveries === 'min'],
@@ -8205,6 +8226,7 @@ function renderHome54() {
   previaAgendaHome.sync();
   const root = $('homeCards54');
   const cards = [
+    ['tabDashboard', 'Dashboard', 'Indicadores e conciliação · prévia', podeAbrirDashboard()],
     ['tabSolicitacoes', 'DEV / TRC / EST', 'Devoluções, trocas e estornos', temAcao('consultar')],
     [
       'tabEntregas',
@@ -8325,6 +8347,9 @@ function renderHome54() {
     root.append(colaboradores);
   }
 }
+$('tabDashboard').addEventListener('click', () => {
+  if (!busy && podeAbrirDashboard()) setModule('dashboard');
+});
 $('tabProdutos').addEventListener('click', () => {
   if (!busy && token && temAcao('consultar')
     && ['admin','atendimento'].includes(permissions?.perfil)) setModule('produtos');

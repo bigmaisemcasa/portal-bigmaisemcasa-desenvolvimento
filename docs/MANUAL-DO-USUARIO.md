@@ -486,3 +486,8 @@ Validar autenticação real, administrador e atendimento, escopo por loja, teste
 ### PDF completo e imagens demonstrativas
 
 O **Manual do Usuário em PDF** reproduz as orientações deste documento, com tabelas formatadas em colunas, títulos destacados e ilustrações esquemáticas das funcionalidades. Inclui instruções sobre edição e exclusão protegida de produtos. Elas são exemplos visuais e **não** correspondem a cadastros de teste ou a dados de clientes. O PDF é publicado em `docs/MANUAL-DO-USUARIO.pdf` apenas no ambiente de desenvolvimento; o conteúdo-fonte continua registrado nesta página do GitHub. Toda alteração funcional deverá atualizar ambos.
+
+
+## Dashboard (prévia de desenvolvimento)
+
+No cartão Dashboard, disponível provisoriamente ao administrador, selecione a loja fictícia e o período de 27 a 28/12/2026. Clique em Consultar. Navegue entre Comercial, Produtos, Entregas, Trocas e devoluções e Conciliação. O aviso de dados fictícios permanece visível. O valor dos pedidos não é faturamento confirmado; cancelamentos são separados. UN e KG não são somados. Entregas são comparadas por loja/data prevista, sem vínculo por pedido. Estornos não são deduzidos nesta prévia. A integração de dados reais e as permissões editáveis ainda dependem de homologação. Não utilize a prévia para decisões operacionais.

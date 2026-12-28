@@ -1,0 +1,33 @@
+# Dashboard — fase 1 (candidata de desenvolvimento)
+
+Esta fase contém apenas o núcleo de cálculo; ainda não é uma janela do portal. Não consultar diretamente o banco pelo navegador nem publicar em produção. A integração deve utilizar a sessão e a autorização por loja no servidor, com uma permissão específica editável de consulta. A branch base está em v7.3.4, enquanto o ativo está em v7.3.8; reconciliar a paridade antes de liberar.
+
+## Indicadores e fontes
+- Pedidos: bigmais_exp.pedidos (loja_id + pedido_id; id é a chave para itens), pedidos_itens (pedido_pk), pedidos_detalhes (pagamento). Escolher período e eixo de data explicitamente: data_pedido para demanda, data_nota_fiscal para faturamento e data_prevista para programação; não misturar.
+- Valor inicial e final dos pedidos não cancelados, quantidade e tíquete médio (não equivalem a faturamento). Pedidos cancelados e demais status em grupos próprios; faturamento somente após validar nota e pagamento. Não exibir total parcial como completo se houver dado inválido.
+- Conciliação por pedido: soma valor_origem dos itens + taxa_origem - desconto_total_produtos - cashback; comparar com valor_origem do pedido. Não somar desconto_promocao e desconto_cupom ao desconto agregado sem verificar a origem. Validar desconto_frete, não presumir que é adicional. Valores em centavos, sem tolerância arbitrária; dados ausentes/duplicados/órfãos precisam de diagnóstico.
+- Unidades e KG separados; linhas de inclusão e corte pelos indicadores de origem, sem usar designações como venda final. Classificar ruptura, ajuste de peso e cancelamento separadamente. Ranking por SKU e unidade.
+- Entregas: lancamentos_entregas é agregado por loja, data e entregador, sem pedido individual. Comparar quantidade lançada com pedidos ENTREGA/ENTREGUE por loja e data de referência; data_prevista é apenas aproximação até existir data real e vínculo pedido/entrega. Duplicidade de lançamentos e múltiplas tentativas precisam ser distinguidas. Não tratar retirada ENTREGUE como entrega. Mostrar diferenças sem atribuir causa automaticamente.
+- Trocas/devoluções: solicitacoes tem pedido, loja, tipo, status, protocolo, produtos_valores e json_completo. Validar identidade do pedido e status de conclusão/estorno antes de descontar valores, deduplicar protocolos vinculados e separar data da venda da data da devolução. Não subtrair estorno já refletido no pedido.
+- Dados indisponíveis (canal, primeira compra, bandeira, embalagem, bairro, volume) exigem conferir a persistência e os contratos de importação antes de disponibilizar. Não preencher com zero. Não importar PII adicional apenas para gráficos.
+
+## Conferência com a exportação CONTROLE DE VENDAS
+68 pedidos não cancelados, 59 entregas e 9 retiradas, valor inicial R$ 33.957,00, final R$ 30.255,35; produtos R$ 29.552,15 + R$ 721,18 taxas - R$ 17,98 descontos - R$ 0,00 cashback. 68 conciliados, sem duplicidade de cabeçalho e sem órfãos. 1.564 linhas: 2.596 UN e 318,402 KG. Algumas fórmulas têm limite 1478 (87 linhas excedem); datas exportadas como ######## e desconto_frete com valores anômalos. Validar formato original e datas no Google Sheets.
+
+## Manual/ajuda/FAQ — conteúdo a integrar quando a interface existir
+1. Abra Dashboard (permissão específica), selecione lojas autorizadas e período, escolha o eixo de data e consulte.
+2. Veja pedidos, vendas e conciliação; não confunda valor final com faturamento. Abra a divergência para verificar dados da origem.
+3. A aba Entregas compara lançamentos e pedidos; diferenças não significam automaticamente extravio. Trocas/devoluções concluídas aparecem separadas.
+4. Se algum campo não foi importado ou a consulta não está completa, o indicador ficará indisponível.
+5. Atualizar docs/MANUAL-DO-USUARIO.md e PDF, ajuda contextual e FAQ, changelog e catálogo de módulos após integração e homologação.
+
+## Validação
+- `node --test tests/dashboard-indicadores.test.mjs`
+- Validar valores de desconto e frete em arquivos originais, status de faturamento e estorno, data real das entregas e paridade com produção.
+- Integrar endpoint somente de leitura no ambiente dev confirmado, com filtro de loja aplicado no servidor, período limitado, paginação/agrupamento e sem PII.
+- Testar escopo de acesso, cancelamento, retornos parciais, ausência de itens e grandes períodos. Não publicar em produção neste ciclo.
+
+
+## Fase 2: prévia visual
+
+A janela utiliza os componentes e classes do portal, carrega módulos sob demanda e limpa resultados ao sair ou encerrar sessão. A amostra fictícia permite consultar 27–28/12/2026 por loja de exemplo e navegar entre cinco áreas. Não usa dados reais ou credenciais. Acesso visual provisório restrito ao administrador; não é autorização de servidor nem substitui a permissão específica futura. O banco experimental retornou timeout. Antes de conectar dados reais, validar descontos, escopo de loja, período, completude, autorização e paridade de versão. PDF pendente de atualização junto à homologação.

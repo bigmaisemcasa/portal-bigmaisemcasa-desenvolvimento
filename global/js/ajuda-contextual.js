@@ -45,6 +45,14 @@
       ['Jornada','Informe entrada, intervalo e saída de acordo com a escala vigente.'],
       ['Resultado','Confira as horas trabalhadas e eventuais diferenças; o cálculo é um auxiliar e não altera a folha.']
     ]},
+    dashboard:{titulo:'Dashboard — prévia',passos:[
+      ['Filtros','Escolha a loja fictícia e o período de 27 a 28/12/2026; clique em Consultar. Nenhum dado real é carregado.'],
+      ['Comercial','Os valores excluem cancelados e representam valores dos pedidos, não faturamento confirmado.'],
+      ['Produtos','Confira unidades e quilos separadamente; cortes e ajustes não representam automaticamente prejuízo.'],
+      ['Entregas','A comparação é agregada por loja e data prevista. Não equivale à comprovação de cada entrega.'],
+      ['Trocas e devoluções','Exibidas separadamente; valores não são abatidos novamente sem validação do estorno.'],
+      ['Conciliação','Diferenças são calculadas em centavos. Dados faltantes ficam indisponíveis, nunca são convertidos silenciosamente em zero.']
+    ]},
     produtos:{titulo:'Cadastro de Produtos e Cestas',passos:[
       ['Consultar produtos','Pesquise por nome, SKU ou EAN; filtre por departamento e unidade. Os resultados são exibidos alfabeticamente, até 25 por página. Use Limpar para reiniciar os filtros.'], 
       ['Novo cadastro','Escolha Unidade ou Kg na lista. Selecione um departamento existente ou use + Novo departamento, ao lado de Cadastrar produto, para incluir outro (somente administrador).'],
@@ -60,6 +68,7 @@
   const btn=document.getElementById('portalManualAjuda');if(!btn)return;
   let dlg=null,caixa=null;
   const titulo=()=>{
+    if(document.getElementById('painelDashboard')?.hidden===false)return 'dashboard';
     if(document.getElementById('painelProdutos')?.hidden===false)return 'produtos';
     const pares=[['painelAgendaReal','agenda'],['painelColaboradoresReal','colaboradores'],['painelProducao','producao'],['painelEntregas','entregas'],['painelSolicitacoes','solicitacoes'],['painelAcessos','acessos'],['painelHorasIntegrado','horas']];
     for(const [id,pagina] of pares)if(document.getElementById(id)?.hidden===false)return pagina;

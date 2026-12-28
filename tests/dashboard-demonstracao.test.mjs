@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as dados from '../global/js/dashboard/demonstracao.mjs';
+import {montarVisaoDemonstracao as montar} from '../global/js/dashboard/visao-demonstracao.mjs';
+const filtros={loja:'',inicio:'2026-12-27',fim:'2026-12-28'};
+test('exclui cancelados e separa modalidades',()=>{const v=montar(dados,filtros);assert.equal(v.resumo.pedidos,5);assert.equal(v.resumo.cancelados,1);assert.equal(v.resumo.entregas,4);assert.equal(v.resumo.retiradas,1);});
+test('não duplica ajudantes e evidencia diferença',()=>{const v=montar(dados,filtros);assert.equal(v.entregas.reduce((s,e)=>s+e.lancados,0),2);assert.equal(v.entregas.reduce((s,e)=>s+e.concluidos,0),3);});
+test('filtra loja e data',()=>{const v=montar(dados,{loja:dados.lojas[0],inicio:'2026-12-27',fim:'2026-12-27'});assert.equal(v.resumo.pedidos,2);assert.equal(v.solicitacoes.length,1);assert.equal(v.entregas[0].diferenca,0);});
+test('indica divergência de um centavo',()=>{const v=montar(dados,filtros);assert.equal(v.resumo.conciliacao.filter(c=>c.status==='DIVERGENCIA').length,1);assert.equal(v.resumo.conciliacao.find(c=>c.status==='DIVERGENCIA').diferenca,-1);});
+test('quantidades não misturam UN e KG',()=>{const v=montar(dados,filtros);assert.equal(v.produtos.find(p=>p.sku==='A').quantidade,4);assert.equal(v.produtos.find(p=>p.sku==='B').quantidade,5.2);});
