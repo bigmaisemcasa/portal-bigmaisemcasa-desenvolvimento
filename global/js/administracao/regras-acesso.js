@@ -432,8 +432,8 @@ function portalDependenciasDashboard(prefix,admin,obter,conceder){
     }
   }
   if(gestao?.checked&&acomp&&conceder('consultar_dashboard_acompanhamento'))acomp.checked=true;
-  if(acomp&&gestao?.checked)acomp.disabled=true;
+  if(acomp)acomp.disabled=admin||!!gestao?.checked||!conceder('consultar_dashboard_acompanhamento')||!dep(raiz,'consultar_dashboard');
   const exigida=portalCatalogoDashboard.slice(1).some(([k])=>obter(prefix+k)?.checked);
   if(admin||exigida&&conceder('consultar_dashboard'))raiz.checked=true;
-  if(admin||exigida||!conceder('consultar_dashboard'))raiz.disabled=true;
+  raiz.disabled=admin||exigida||!conceder('consultar_dashboard');
 }
