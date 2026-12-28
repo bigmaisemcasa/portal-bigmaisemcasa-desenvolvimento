@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 20/12/2026 · **Aplicação:** portal oficial e páginas auxiliares; recursos novos sinalizados separadamente como DEV · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 28/12/2026 (complemento Dashboard) · **Aplicação:** portal oficial e páginas auxiliares; recursos novos sinalizados separadamente como DEV · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -25,6 +25,7 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 15. [Glossário](#15-glossário)
 16. [Roteiro de treinamento de novos usuários](#16-roteiro-de-treinamento-de-novos-usuários)
 17. [Recursos em desenvolvimento: Produtos, Cestas e melhorias](#17-recursos-em-desenvolvimento-produtos-cestas-e-melhorias)
+18. [Dashboard — manual operacional e fórmulas](#18-dashboard--manual-operacional-e-fórmulas)
 
 ## 1. Primeiro acesso, entrada e instalação
 

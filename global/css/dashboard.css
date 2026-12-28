@@ -43,7 +43,7 @@
 
 /* Gráficos de participação e gestão comercial: escopo restrito ao Dashboard. */
 #painelDashboard .dash-participacoes { display:grid; gap:12px; margin-top:16px; }
-#painelDashboard .dash-participacao { display:grid; grid-template-columns:minmax(120px,1fr) minmax(70px,1.5fr) minmax(112px,auto) 76px; gap:14px; align-items:center; min-height:30px; }
+#painelDashboard .dash-participacao { display:grid; grid-template-columns:minmax(120px,1fr) minmax(70px,1.5fr) 136px 76px; gap:14px; align-items:center; min-height:30px; }
 #painelDashboard .dash-rotulo { overflow-wrap:anywhere; font-size:13px; }
 #painelDashboard .dash-faixa { height:12px; background:#dce3e9; border-radius:6px; overflow:hidden; }
 #painelDashboard .dash-preenchimento { height:100%; background:#b51b3d; border-radius:6px; }
