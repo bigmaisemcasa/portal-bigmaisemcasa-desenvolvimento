@@ -224,3 +224,7 @@ A história completa de alterações e reversões permanece no registro de commi
 ### Correção DEV — importação e Dashboard (28/12/2026)
 - Alinhado o importador interno à produção: aceita EM ANALISE e PAGAMENTO PENDENTE, preserva linhas ausentes na reimportação como cortadas com valor e quantidade zero, com histórico. Mantidas as regras de identidade, situação final, autorização e revisão.
 - Dashboard extrai `data` da resposta REST; cache atualizado.
+
+
+### Dashboard DEV — ajustes de apresentação e variação de peso
+- Removidos cartões agregados UN/KG, normalizados rótulos de situações e adicionados comparativos inicial/final de peso e valor. Regra de status inalterada. Manual Markdown e ajuda atualizados; PDF pendente de revisão de homologação.

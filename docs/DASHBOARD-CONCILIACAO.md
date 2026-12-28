@@ -41,3 +41,7 @@ A janela utiliza os componentes e classes do portal, carrega módulos sob demand
 
 ### Correção de integração — 28/12/2026
 O transporte REST retorna `{data, ms}`; o adaptador do Dashboard extrai `data` antes da renderização. O lote informado (990 pedidos/18.890 linhas) passou na prévia, mas não foi concluído. A rotina experimental de gravação foi alinhada às regras de status e reimportação do ativo; reenviar os mesmos arquivos após conferir o histórico.
+
+
+### Comparativos de peso
+Os quatro totais adicionais (peso inicial/final e valor inicial/final) usam os mesmos pares não nulos das diferenças, excluindo cortes e inclusões. Percentual = diferença monetária / valor inicial. Não houve mudança na população de pedidos não cancelados; faturamento será definido separadamente.

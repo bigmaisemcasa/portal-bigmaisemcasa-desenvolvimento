@@ -57,6 +57,10 @@ BEGIN
     SELECT sku,max(descricao) descricao,upper(unidade) unidade,sum(qtd_origem) quantidade,sum(valor_origem) valor,
       count(*) FILTER(WHERE item_cortado) cortes,sum(qtd_original) FILTER(WHERE item_cortado) qtd_cortada,sum(valor_original) FILTER(WHERE item_cortado) valor_cortado,
       count(*) FILTER(WHERE item_incluido) inclusoes,sum(qtd_origem) FILTER(WHERE item_incluido) qtd_incluida,sum(valor_origem) FILTER(WHERE item_incluido) valor_incluido,
+      sum(qtd_original) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND qtd_original IS NOT NULL AND qtd_origem IS NOT NULL) peso_inicial,
+      sum(qtd_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND qtd_original IS NOT NULL AND qtd_origem IS NOT NULL) peso_final,
+      sum(valor_original) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_inicial,
+      sum(valor_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_final,
       sum(qtd_original-qtd_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_qtd,
       sum(valor_original-valor_origem) FILTER(WHERE upper(unidade) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_valor,
       count(*) FILTER(WHERE item_cortado AND lower(btrim(motivo_corte))='nao encontrado') rupturas

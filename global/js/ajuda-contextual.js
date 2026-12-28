@@ -49,7 +49,7 @@
       ['Filtros','Escolha uma loja autorizada e um período de até 93 dias. Ao abrir, o portal usa o mês do último pedido disponível. Os filtros são aplicados no servidor.'],
       ['Visão geral','Valor inicial e final comparáveis usam pedidos com ambos os valores informados. Observe a cobertura; pedidos sem valor não entram no tíquete. Nota fiscal e pagamento são indicadores distintos.'],
       ['Comercial','Rankings por valor conhecido, bairros e clientes identificados. CPF não é exibido. Primeiras compras, canais e bandeiras aguardam integração.'],
-      ['Produtos','UN e KG são separados; cortes não equivalem a ruptura. Variação de peso exclui itens cortados e incluídos.'],
+      ['Produtos','UN e KG são separados; cortes não equivalem a ruptura. Variação de peso exclui itens cortados e incluídos; compare peso e valor iniciais, finais e diferenças. Os cálculos atuais consideram pedidos não cancelados.'],
       ['Entregas','Compare lançamentos de motoristas com pedidos de entrega concluídos por data prevista. Não equivale à comprovação individual.'],
       ['Conciliação','Veja pedidos conciliados, divergentes e pendentes. Trocas e devoluções são separadas e não reduzem automaticamente o total.']
     ]},
