@@ -38,3 +38,28 @@
 #painelDashboard .dash-linha { min-width:720px; max-height:none; width:100%; }
 #painelDashboard .dash-eixo { font-size:12px; fill:#475569; }
 #painelDashboard .dash-linha rect:focus { stroke:#172b4d; stroke-width:3; outline:none; }
+
+/* Gráficos de participação e gestão comercial: escopo restrito ao Dashboard. */
+#painelDashboard .dash-participacoes { display:grid; gap:10px; }
+#painelDashboard .dash-participacao { display:grid; grid-template-columns:minmax(130px,1fr) minmax(100px,2.2fr) minmax(90px,max-content) 70px; gap:12px; align-items:center; }
+#painelDashboard .dash-rotulo { overflow-wrap:anywhere; font-size:13px; }
+#painelDashboard .dash-faixa { height:12px; background:#dce3e9; border-radius:6px; overflow:hidden; }
+#painelDashboard .dash-preenchimento { height:100%; background:#b51b3d; border-radius:6px; }
+#painelDashboard .dash-preenchimento.negativa { background:#a16207; }
+#painelDashboard .dash-valor,#painelDashboard .dash-percentual { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; font-size:13px; }
+#painelDashboard .dash-percentual { color:#475569; }
+#painelDashboard .dash-percentual-svg { font-weight:600; font-size:11px; }
+#painelDashboard .dash-grupo-topo { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+#painelDashboard .dash-grupo-topo h3 { margin:0 auto 0 0; }
+#painelDashboard .dash-grupo-colunas { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+#painelDashboard .dash-grupo-colunas>section { min-width:0; padding:12px; border:1px solid #dbe1e8; border-radius:8px; }
+#painelDashboard .dash-grupo-colunas h4 { margin:0 0 10px; }
+#painelDashboard .dash-grupo-colunas .dash-bloco { padding:8px; margin:10px 0; }
+#painelDashboard .dash-grupo-colunas .dash-tabela { max-height:420px; overflow:auto; }
+#painelDashboard .dash-grupo-colunas input,#painelDashboard .dash-grupo-colunas textarea { width:100%; box-sizing:border-box; }
+#painelDashboard .dash-acoes-grupo { display:flex; gap:6px; flex-wrap:wrap; }
+#painelDashboard .dash-btn-principal { background:#267a37; color:#fff; border-color:#267a37; font-weight:600; }
+#painelDashboard .dash-btn-principal:disabled { opacity:.6; cursor:not-allowed; }
+#painelDashboard .dash-grupos button.sec:not(:disabled):not(.dash-ordenar) { background:#f5f7fa; color:#263648; border:1px solid #b8c3cd; }
+@media(max-width:800px){#painelDashboard .dash-grupo-colunas {grid-template-columns:1fr;}}
+@media(max-width:600px){#painelDashboard .dash-participacao {grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px;}#painelDashboard .dash-rotulo {grid-column:1;}#painelDashboard .dash-faixa {grid-column:1/-1;grid-row:2;}#painelDashboard .dash-valor {grid-column:2;grid-row:1;}#painelDashboard .dash-percentual {grid-column:3;grid-row:1;}}

@@ -64,48 +64,79 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
   function cartao(rotulo,valor,nota=''){
     const e=el('div',null,'dash-kpi');e.append(el('span',rotulo),el('strong',valor),el('small',nota));return e;
   }
-  function grafico(titulo,linhas,formatar=numero){
+  function somarInformados(valores){
+    const ns=valores.filter(v=>v!=null&&Number.isFinite(Number(v))).map(Number);
+    return ns.length?ns.reduce((a,b)=>a+b,0):null;
+  }
+  function participacao(valor,total){
+    if(valor==null||total==null||!Number.isFinite(Number(valor))||!Number.isFinite(Number(total))||Number(total)<=0)return null;
+    return Number(valor)/Number(total);
+  }
+  const percentual=(valor,total)=>{const p=participacao(valor,total);return p==null?'—':pct.format(p);};
+  function grafico(titulo,linhas,formatar=numero,opcoes={}){
     const sec=el('section',null,'dash-bloco');sec.append(el('h3',titulo));
     if(!linhas.length){sec.append(el('p','Nenhum registro no período.','nota'));return sec;}
+    const total=Object.hasOwn(opcoes,'total')?opcoes.total:somarInformados(linhas.map(x=>x[1]));
+    const nomeBase=opcoes.base||'total dos registros deste gráfico';
+    sec.append(el('p','Participação sobre '+nomeBase+': '+(total==null?'indisponível':formatar(total))+'.','nota'));
     const max=Math.max(1,...linhas.map(x=>Math.abs(Number(x[1])||0)));
+    const escala=Math.max(1,...linhas.map(x=>Math.abs(participacao(x[1],total)||0)));
+    const lista=el('div',null,'dash-participacoes');
     for(const [nome,valor] of linhas){
-      const linha=el('div',null,'dash-barra'),p=el('progress');p.max=max;p.value=valor==null?0:Math.abs(Number(valor));p.setAttribute('aria-label',nome);p.title=formatar(valor);
-      linha.append(el('span',nome),p,el('strong',formatar(valor)));sec.append(linha);
-    }return sec;
+      const parte=participacao(valor,total),linha=el('div',null,'dash-participacao');
+      const rotulo=el('span',nome,'dash-rotulo');
+      const faixa=el('div',null,'dash-faixa'),barra=el('div',null,'dash-preenchimento');
+      if(valor!=null&&Number.isFinite(Number(valor))){
+        barra.style.width=(parte==null?Math.abs(Number(valor))/max:Math.abs(parte)/escala)*100+'%';
+        barra.classList.toggle('negativa',Number(valor)<0);
+      }else barra.style.width='0%';
+      faixa.setAttribute('aria-hidden','true');faixa.append(barra);
+      const val=el('strong',formatar(valor),'dash-valor'),per=el('strong',percentual(valor,total),'dash-percentual');
+      linha.append(rotulo,faixa,val,per);lista.append(linha);
+    }
+    sec.append(lista);
+    if(total==null||Number(total)<=0)sec.append(el('p','Percentual indisponível quando a base é nula ou não positiva; barras usam a escala do maior valor absoluto.','nota'));
+    else if(escala>1)sec.append(el('p','Escala ampliada para representar valores superiores a 100% da base.','nota'));
+    return sec;
   }
-  function graficoLinha(titulo,linhas,inicio,fim){
+  function graficoLinha(titulo,linhas,inicio,fim,modo='pedidos'){
     const sec=el('section',null,'dash-bloco');
     sec.append(el('h3',titulo));
     const pontos=linhas.filter(x=>x.valor!=null);
     if(!pontos.length){sec.append(el('p','Sem faturamento informado no período.','nota'));return sec;}
+    const total=somarInformados(pontos.map(p=>p.valor));
     const detalhe=el('details');
-    detalhe.append(el('summary','Ver valores por dia'),tabela('Faturamento diário',['Data','Pedidos','Valor','Sem valor final'],linhas.map(p=>[data(p.data),numero(p.pedidos),dinheiro(p.valor),numero(p.pendentes)])));
+    detalhe.append(el('summary','Ver valores e participação por dia'),tabela('Valores diários',['Data','Pedidos','Valor','% do período',modo==='itens'?'Linhas sem valor':'Pedidos sem valor final'],linhas.map(p=>[data(p.data),numero(p.pedidos),dinheiro(p.valor),percentual(p.valor,total),numero(p.pendentes)])));
+    sec.append(el('p','Participação no valor informado do período: '+dinheiro(total)+'.','nota'));
     if(inicio===fim){
       const k=el('div',null,'dash-kpis'),p=pontos[0];
-      k.append(cartao('Faturamento de '+data(p.data),dinheiro(p.valor)),cartao('Pedidos faturados',numero(p.pedidos)),cartao('Tíquete médio',dinheiro(p.pedidos>p.pendentes?p.valor/(p.pedidos-p.pendentes):null)));
+      k.append(cartao((modo==='itens'?'Valor dos itens em ':'Faturamento de ')+data(p.data),dinheiro(p.valor),percentual(p.valor,total)+' do período'),cartao(modo==='itens'?'Pedidos com os itens':'Pedidos faturados',numero(p.pedidos)));
+      if(modo==='pedidos')k.append(cartao('Tíquete médio',dinheiro(p.pedidos>p.pendentes?p.valor/(p.pedidos-p.pendentes):null)));
       sec.append(k,detalhe);return sec;
     }
     const ns='http://www.w3.org/2000/svg';
     const criar=(tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!=null)n.textContent=txt;return n;};
     const dias=Math.max(1,Math.round((Date.parse(fim)-Date.parse(inicio))/86400000));
-    const largura=Math.max(720,100+(dias+1)*27),esq=104,dir=largura-24,top=25,base=220;
+    const largura=Math.max(720,144+(dias+1)*60),esq=108,dir=largura-36,top=36,base=220;
     const maior=Math.max(0,...pontos.map(p=>Number(p.valor))),menor=Math.min(0,...pontos.map(p=>Number(p.valor)));
     const passo=10**Math.floor(Math.log10(Math.max(1,(maior-menor)/4)));
     const max=Math.max(passo,Math.ceil(maior/passo)*passo),min=Math.floor(menor/passo)*passo;
     const x=d=>esq+(Date.parse(d)-Date.parse(inicio))/86400000/dias*(dir-esq);
     const y=valor=>base-(Number(valor)-min)/(max-min)*(base-top);
-    const svg=criar('svg',{viewBox:'0 0 '+largura+' 268',role:'img','aria-label':titulo,class:'dash-linha'});
+    const svg=criar('svg',{viewBox:'0 0 '+largura+' 268',role:'img','aria-label':titulo,class:'dash-linha'});svg.style.minWidth=largura+'px';
     for(let a=0;a<=4;a++){
       const valor=min+(max-min)*a/4,yy=y(valor);
       svg.append(criar('line',{x1:esq,x2:dir,y1:yy,y2:yy,stroke:'#cbd5e1','stroke-dasharray':'3 4'}),criar('text',{x:esq-10,y:yy+4,'text-anchor':'end',class:'dash-eixo'},dinheiro(valor)));
     }
-    const larguraBarra=Math.min(22,(dir-esq)/(dias+1)*0.7);
+    const larguraBarra=Math.min(32,(dir-esq)/(dias+1)*0.65);
     for(const p of pontos){
       const xx=x(p.data),yy=y(p.valor),zero=y(0);
       const barra=criar('rect',{x:xx-larguraBarra/2,y:Math.min(yy,zero),width:larguraBarra,height:Math.max(2,Math.abs(zero-yy)),rx:2,fill:'#c62828',tabindex:0,'aria-label':data(p.data)+' '+dinheiro(p.valor)});
-      barra.append(criar('title',{},data(p.data)+': '+dinheiro(p.valor)+' · '+numero(p.pedidos)+' pedidos'));svg.append(barra);
+      const part=percentual(p.valor,total);barra.setAttribute('aria-label',data(p.data)+' '+dinheiro(p.valor)+' · '+part+' do período');
+      barra.append(criar('title',{},data(p.data)+': '+dinheiro(p.valor)+' · '+part+' do período · '+numero(p.pedidos)+' pedidos'));svg.append(barra);
+      if(part!=='—')svg.append(criar('text',{x:xx,y:Number(p.valor)<0?yy+13:yy-7,'text-anchor':'middle',class:'dash-eixo dash-percentual-svg'},part));
     }
-    const salto=Math.max(1,Math.ceil(dias/12));
+    const salto=1;
     for(let d=0;d<=dias;d++){
       if(d%salto!==0&&d!==dias)continue;
       if(d!==dias&&dias-d<salto/2)continue;
@@ -113,7 +144,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       svg.append(criar('text',{x:x(iso),y:244,'text-anchor':'middle',class:'dash-eixo'},data(iso).slice(0,5)));
     }
     const wrap=el('div',null,'dash-grafico-scroll');wrap.append(svg);sec.append(wrap);
-    sec.append(el('p','Passe o mouse ou focalize uma barra para consultar o valor. Dias sem registros ficam em branco; não equivalem a vendas zeradas.','nota'),detalhe);return sec;
+    sec.append(el('p','Passe o mouse ou focalize uma barra para consultar valor e participação. Em telas menores, deslize horizontalmente. Dias sem registros ficam em branco.','nota'),detalhe);return sec;
   }
   function graficoModalidade(r){
     const sec=el('section',null,'dash-bloco');sec.append(el('h3','Modalidade dos pedidos'));
@@ -155,21 +186,21 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
         tabelaDescontos.append(el('p','Promoções e cupons podem compor o total de descontos de produtos. Frete e cashback são exibidos separadamente. Não some as categorias nem desconte novamente do faturamento.','nota'));
         const op=el('div',null,'dash-kpis');op.append(cartao('Pedidos recebidos',numero(o.recebidos),'Data do pedido'),cartao('Cancelados',numero(o.cancelados),'Data do pedido'),cartao('Sem critério de faturamento',numero(o.sem_criterio_fiscal),'Não cancelados; data do pedido'));
         const pos=el('div',null,'dash-kpis');pos.append(cartao('Devoluções concluídas',numero(pv.devolucoes_concluidas)),cartao('Trocas concluídas',numero(pv.trocas_concluidas)),cartao('Estornos concluídos · valor informado',dinheiro(pv.valor_estornos_concluidos),numero(pv.estornos_concluidos)+' protocolos; '+numero(pv.estornos_sem_valor)+' sem valor válido'));
-        conteudo.append(k,graficoLinha('Faturamento por dia',v.diario,v.inicio,v.fim),tabelaDescontos,el('h3','Pós-venda · data da solicitação'),pos,el('p','Valores de estorno não abatidos do faturamento. Consulte Conciliação.','nota'),el('h3','Operação · data do pedido'),op,grafico('Pedidos por status',v.status.map(x=>[situacao(x.nome),x.quantidade])),graficoModalidade(r),tabela('Resumo de produtos faturados',['Indicador','Resultado'],[['Linhas originalmente pedidas',numero(i.linhas_originais)],['Linhas incluídas na origem',numero(i.inclusoes_origem)],['Inclusões fora de pedidos com composição a conferir',numero(i.incluidos)],['Inclusões a atribuir em pedidos com composição',numero(i.inclusoes_pendentes)],['Linhas cortadas na origem',numero(i.cortes_origem)],['Cortes fora de possíveis desmembramentos',numero(i.cortados)],['Rupturas registradas fora de possíveis desmembramentos',numero(i.rupturas)],['Composições removidas a conferir',numero(i.composicoes_pendentes)],['Destas, registradas como ruptura na origem',numero(i.rupturas_composicao_pendentes)],['Valor de inclusões fora de pedidos com composição a conferir',dinheiro(i.valor_incluido)],['Valor original dos cortes fora de possíveis desmembramentos',dinheiro(i.valor_cortado)],['Valor original das composições a conferir',dinheiro(i.valor_composicoes_pendentes)],['Variação de valor dos itens em KG (final − inicial)',dinheiro(i.variacao_kg)],['Pedidos com previsão no mesmo dia',numero(r.mesmo_dia)+' · '+razao(r.mesmo_dia,r.com_previsao)],['Primeira compra','Não importada'],['Sacolas e volumes','Não importados']]));
+        conteudo.append(k,graficoLinha('Faturamento por dia',v.diario,v.inicio,v.fim),tabelaDescontos,el('h3','Pós-venda · data da solicitação'),pos,el('p','Valores de estorno não abatidos do faturamento. Consulte Conciliação.','nota'),el('h3','Operação · data do pedido'),op,grafico('Pedidos por status',v.status.map(x=>[situacao(x.nome),x.quantidade]),numero,{total:o.recebidos,base:'pedidos recebidos no período'}),graficoModalidade(r),tabela('Resumo de produtos faturados',['Indicador','Resultado'],[['Linhas originalmente pedidas',numero(i.linhas_originais)],['Linhas incluídas na origem',numero(i.inclusoes_origem)],['Inclusões fora de pedidos com composição a conferir',numero(i.incluidos)],['Inclusões a atribuir em pedidos com composição',numero(i.inclusoes_pendentes)],['Linhas cortadas na origem',numero(i.cortes_origem)],['Cortes fora de possíveis desmembramentos',numero(i.cortados)],['Rupturas registradas fora de possíveis desmembramentos',numero(i.rupturas)],['Composições removidas a conferir',numero(i.composicoes_pendentes)],['Destas, registradas como ruptura na origem',numero(i.rupturas_composicao_pendentes)],['Valor de inclusões fora de pedidos com composição a conferir',dinheiro(i.valor_incluido)],['Valor original dos cortes fora de possíveis desmembramentos',dinheiro(i.valor_cortado)],['Valor original das composições a conferir',dinheiro(i.valor_composicoes_pendentes)],['Variação de valor dos itens em KG (final − inicial)',dinheiro(i.variacao_kg)],['Pedidos com previsão no mesmo dia',numero(r.mesmo_dia)+' · '+razao(r.mesmo_dia,r.com_previsao)],['Primeira compra','Não importada'],['Sacolas e volumes','Não importados']]));
       }else if(ativa===1){
-        conteudo.append(el('p','Cobertura: bairro '+numero(v.cobertura.bairro)+' de '+numero(r.pedidos)+' pedidos; cliente identificado '+numero(v.cobertura.cliente)+'. Rankings de pedidos faturados por valor informado; CPF não é enviado.','nota'),grafico('Top bairros · valor',v.bairros.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top 20 bairros',v.bairros),ranking('Top 20 clientes identificados',v.clientes),grafico('Formas de pagamento',v.pagamentos.map(x=>[situacao(x.nome),x.quantidade])),grafico('Status do pagamento',v.status_pagamento.map(x=>[situacao(x.nome),x.quantidade])),el('p','Primeiras compras, canais e bandeiras: aguardando importação validada.','nota'));
+        conteudo.append(el('p','Cobertura: bairro '+numero(v.cobertura.bairro)+' de '+numero(r.pedidos)+' pedidos; cliente identificado '+numero(v.cobertura.cliente)+'. Rankings de pedidos faturados por valor informado; CPF não é enviado.','nota'),grafico('Top bairros · valor',v.bairros.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro,{total:r.valor_faturado,base:'faturamento informado de todas as modalidades'}),ranking('Top 20 bairros',v.bairros),ranking('Top 20 clientes identificados',v.clientes),grafico('Formas de pagamento',v.pagamentos.map(x=>[situacao(x.nome),x.quantidade]),numero,{base:'registros de forma de pagamento (inclui não informados)'}),grafico('Status do pagamento',v.status_pagamento.map(x=>[situacao(x.nome),x.quantidade]),numero,{base:'registros de situação de pagamento (inclui não informados)'}),el('p','Primeiras compras, canais e bandeiras: aguardando importação validada.','nota'));
       }else if(ativa===2){
         conteudo.append(el('p','Consulte a aba Composições para analisar cestas e kits por pedido.','nota'));
         const prod=(titulo,rows,q,val,extra)=>tabela(titulo,['SKU','Produto','Unidade','Quantidade','Valor',extra?'Rupturas':'Linhas'],rows.map(x=>[x.sku,x.descricao,x.unidade,numero(x[q]),dinheiro(x[val]),numero(extra?x.rupturas:x.cortes)]));
-        conteudo.append(grafico('Top produtos por valor informado',v.vendidos.slice(0,10).map(x=>[x.descricao,x.valor]),dinheiro),tabela('Top 20 vendidos',['SKU','Produto','Unidade','Quantidade','Valor'],v.vendidos.map(x=>[x.sku,x.descricao,x.unidade,numero(x.quantidade),dinheiro(x.valor)])),prod('Top 20 cortes fora de possíveis desmembramentos',v.cortes,'qtd_cortada','valor_cortado',true),tabela('Top 20 inclusões fora de pedidos com composição a conferir',['SKU','Produto','Unidade','Quantidade','Valor','Linhas'],v.inclusoes.map(x=>[x.sku,x.descricao,x.unidade,numero(x.qtd_incluida),dinheiro(x.valor_incluido),numero(x.inclusoes)])),tabela('Top 20 variações KG por diferença absoluta em R$',['SKU','Produto','Peso inicial (KG)','Peso final (KG)','Diferença (KG)','Valor inicial','Valor final','Diferença (R$)','Variação %'],v.peso.map(x=>[x.sku,x.descricao,numero(x.peso_inicial),numero(x.peso_final),numero(x.variacao_qtd),dinheiro(x.peso_valor_inicial),dinheiro(x.peso_valor_final),dinheiro(x.variacao_valor),razao(x.variacao_valor,x.peso_valor_inicial)])),el('p','Cortes e rupturas dos rankings excluem composições pendentes; as inclusões de pedidos com possíveis desmembramentos são separadas até atribuição dos SKUs. Ruptura na origem = não encontrado. Variações excluem cortes e inclusões; peso e valor usam pares completos, diferença = final menos inicial; positivo indica acréscimo, negativo indica redução.','nota'));
+        conteudo.append(grafico('Top produtos por valor informado',v.vendidos.slice(0,10).map(x=>[x.descricao,x.valor]),dinheiro,{total:i.valor_total_ranking_produtos,base:'valor informado de todos os produtos elegíveis ao ranking'}),tabela('Top 20 vendidos',['SKU','Produto','Unidade','Quantidade','Valor'],v.vendidos.map(x=>[x.sku,x.descricao,x.unidade,numero(x.quantidade),dinheiro(x.valor)])),prod('Top 20 cortes fora de possíveis desmembramentos',v.cortes,'qtd_cortada','valor_cortado',true),tabela('Top 20 inclusões fora de pedidos com composição a conferir',['SKU','Produto','Unidade','Quantidade','Valor','Linhas'],v.inclusoes.map(x=>[x.sku,x.descricao,x.unidade,numero(x.qtd_incluida),dinheiro(x.valor_incluido),numero(x.inclusoes)])),tabela('Top 20 variações KG por diferença absoluta em R$',['SKU','Produto','Peso inicial (KG)','Peso final (KG)','Diferença (KG)','Valor inicial','Valor final','Diferença (R$)','Variação %'],v.peso.map(x=>[x.sku,x.descricao,numero(x.peso_inicial),numero(x.peso_final),numero(x.variacao_qtd),dinheiro(x.peso_valor_inicial),dinheiro(x.peso_valor_final),dinheiro(x.variacao_valor),razao(x.variacao_valor,x.peso_valor_inicial)])),el('p','Cortes e rupturas dos rankings excluem composições pendentes; as inclusões de pedidos com possíveis desmembramentos são separadas até atribuição dos SKUs. Ruptura na origem = não encontrado. Variações excluem cortes e inclusões; peso e valor usam pares completos, diferença = final menos inicial; positivo indica acréscimo, negativo indica redução.','nota'));
       }else if(ativa===3){
         conteudo.append(el('h3','Produtividade por separador comercial'),el('p','Indisponível: o identificador comercial do separador ainda não é persistido na importação. As designações do coletor não substituem a separação comercial final.','dash-aviso'));
       }else if(ativa===4){
         const k=el('div',null,'dash-kpis');
         k.append(cartao('Taxas de entrega',dinheiro(r.taxa_entrega),numero(r.sem_taxa)+' pedidos sem taxa informada no total'),cartao('Taxas de retirada',dinheiro(r.taxa_retirada),'Soma das taxas informadas'),cartao('Valor faturado · entregas',dinheiro(r.valor_entrega)),cartao('Valor faturado · retiradas',dinheiro(r.valor_retirada)));
-        conteudo.append(k,grafico('Top rotas · valor informado',v.rotas.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro),ranking('Top rotas',v.rotas),el('p','Concluídos = modalidade ENTREGA e status ENTREGUE. Lançamentos de motoristas, sem ajudantes; diferença = lançados − concluídos. Comparação aproximada por data prevista, não por pedido. Sem lançamento não significa que não houve entrega.','nota'),tabela('Último lançamento de motoristas por loja',['Loja','Última data'],(v.cobertura_entregas||[]).map(x=>[x.loja,x.ultima_data?data(x.ultima_data):'Sem lançamento'])),tabela('Conferência de entregas',['Loja','Data','Previstos','Entregues (pedidos)','Lançados (motoristas)','Diferença'],v.entregas.map(e=>[e.loja,data(e.data),numero(e.previstos),numero(e.concluidos),e.lancados==null?'Sem lançamento':numero(e.lancados),e.diferenca==null?'—':numero(e.diferenca)])));
+        conteudo.append(k,grafico('Top rotas · valor informado',v.rotas.slice(0,10).map(x=>[x.nome,x.valor]),dinheiro,{total:r.valor_entrega,base:'valor faturado de entregas'}),ranking('Top rotas',v.rotas),el('p','Concluídos = modalidade ENTREGA e status ENTREGUE. Lançamentos de motoristas, sem ajudantes; diferença = lançados − concluídos. Comparação aproximada por data prevista, não por pedido. Sem lançamento não significa que não houve entrega.','nota'),tabela('Último lançamento de motoristas por loja',['Loja','Última data'],(v.cobertura_entregas||[]).map(x=>[x.loja,x.ultima_data?data(x.ultima_data):'Sem lançamento'])),tabela('Conferência de entregas',['Loja','Data','Previstos','Entregues (pedidos)','Lançados (motoristas)','Diferença'],v.entregas.map(e=>[e.loja,data(e.data),numero(e.previstos),numero(e.concluidos),e.lancados==null?'Sem lançamento':numero(e.lancados),e.diferenca==null?'—':numero(e.diferenca)])));
       }else if(ativa===7){
-        portalDashboardAcompanhamento({host:conteudo,consultar:consultarAcompanhamento,filtros:{p_inicio:v.inicio,p_fim:v.fim,p_loja:lojaConsultada},podeAcessar:()=>podeAcessar()&&ativa===7,el,tabela,cartao,numero,dinheiro,data,grafico});
+        portalDashboardAcompanhamento({host:conteudo,consultar:consultarAcompanhamento,filtros:{p_inicio:v.inicio,p_fim:v.fim,p_loja:lojaConsultada},podeAcessar:()=>podeAcessar()&&ativa===7,el,tabela,cartao,numero,dinheiro,data,grafico,graficoLinha,percentual});
       }else if(ativa===6){
         portalDashboardComposicoes({host:conteudo,consultar:consultarComposicoes,filtros:{p_inicio:v.inicio,p_fim:v.fim,p_loja:lojaConsultada},podeAcessar:()=>podeAcessar()&&ativa===6,el,tabela,cartao,numero,dinheiro,data});
         const auxiliar=el('details');auxiliar.append(el('summary','Conferência auxiliar de equivalências'));
@@ -185,7 +216,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       }else{
         const k=el('div',null,'dash-kpis');k.append(cartao('Conciliados',numero(c.corretos)),cartao('Divergentes',numero(c.divergentes)),cartao('Pendentes de informação',numero(c.pendentes)));
         const pos=el('div',null,'dash-kpis');pos.append(cartao('Devoluções concluídas',numero(pv.devolucoes_concluidas),'Protocolos DEV'),cartao('Trocas concluídas',numero(pv.trocas_concluidas),'Protocolos TRC'),cartao('Estornos concluídos',dinheiro(pv.valor_estornos_concluidos),numero(pv.estornos_concluidos)+' protocolos · '+numero(pv.estornos_sem_valor)+' sem valor válido'),cartao('Aguardando financeiro',dinheiro(pv.valor_estornos_pendentes),numero(pv.estornos_pendentes_sem_valor)+' sem valor válido'),cartao('Estornos vinculados a DEV',numero(pv.estornos_vinculados),'Não somar DEV e EST como perda dupla'));
-        conteudo.append(k,grafico('Conciliação',[['Conciliados',c.corretos],['Divergentes',c.divergentes],['Pendentes',c.pendentes]]),tabela('Até 100 divergências e pendências',['Loja','Pedido','Informado','Calculado','Diferença'],v.divergencias.map(x=>[x.loja,x.pedido,dinheiro(x.informado),dinheiro(x.calculado),dinheiro(x.diferenca)])),el('h3','Pós-venda · data da solicitação'),pos,grafico('Motivos das devoluções',v.motivos_posvenda.filter(x=>x.tipo==='DEV').map(x=>[situacao(x.motivo),x.quantidade])),tabela('Trocas, devoluções e estornos',['Tipo','Status','Quantidade','Estorno conhecido','Valor devolvido informado em EST','EST sem valor válido','Pedido localizado','DEV vinculada'],v.solicitacoes.map(x=>[String(x.tipo??'').replace(/_/g,' '),situacao(x.status),numero(x.quantidade),dinheiro(x.valor_estorno),dinheiro(x.valor_devolvido_registrado),numero(x.sem_valor),numero(x.pedidos_localizados),numero(x.dev_vinculadas)])),tabela('Motivos por tipo',['Tipo','Motivo','Quantidade'],v.motivos_posvenda.map(x=>[x.tipo,situacao(x.motivo),numero(x.quantidade)])),el('p','Conciliação: produtos + taxa − desconto total de produtos − cashback. Pós-venda por data da solicitação e status atual, não por data de pagamento. Valor devolvido e estorno são campos distintos do mesmo EST, não somar. Não deduzimos automaticamente os estornos do faturamento: falta validar se já foram refletidos na origem e a data financeira efetiva.','nota'));
+        conteudo.append(k,grafico('Conciliação',[['Conciliados',c.corretos],['Divergentes',c.divergentes],['Pendentes',c.pendentes]],numero,{base:'pedidos submetidos à conciliação'}),tabela('Até 100 divergências e pendências',['Loja','Pedido','Informado','Calculado','Diferença'],v.divergencias.map(x=>[x.loja,x.pedido,dinheiro(x.informado),dinheiro(x.calculado),dinheiro(x.diferenca)])),el('h3','Pós-venda · data da solicitação'),pos,grafico('Motivos das devoluções',v.motivos_posvenda.filter(x=>x.tipo==='DEV').map(x=>[situacao(x.motivo),x.quantidade]),numero,{base:'registros de devolução do período'}),tabela('Trocas, devoluções e estornos',['Tipo','Status','Quantidade','Estorno conhecido','Valor devolvido informado em EST','EST sem valor válido','Pedido localizado','DEV vinculada'],v.solicitacoes.map(x=>[String(x.tipo??'').replace(/_/g,' '),situacao(x.status),numero(x.quantidade),dinheiro(x.valor_estorno),dinheiro(x.valor_devolvido_registrado),numero(x.sem_valor),numero(x.pedidos_localizados),numero(x.dev_vinculadas)])),tabela('Motivos por tipo',['Tipo','Motivo','Quantidade'],v.motivos_posvenda.map(x=>[x.tipo,situacao(x.motivo),numero(x.quantidade)])),el('p','Conciliação: produtos + taxa − desconto total de produtos − cashback. Pós-venda por data da solicitação e status atual, não por data de pagamento. Valor devolvido e estorno são campos distintos do mesmo EST, não somar. Não deduzimos automaticamente os estornos do faturamento: falta validar se já foram refletidos na origem e a data financeira efetiva.','nota'));
       }
     }
     async function carregar(){

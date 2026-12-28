@@ -57,6 +57,17 @@ BEGIN
    INSERT INTO bigmais_exp.dashboard_grupos_auditoria_v1(usuario,antes,depois) VALUES(auth.uid(),anterior,depois);
    RETURN jsonb_build_object('sucesso',true,'id',depois->'id');
  END IF;
+ IF p_acao='membros' THEN
+   IF NOT gerencia THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Busca de catálogo não autorizada'; END IF;
+   IF jsonb_typeof(p_dados->'skus') IS DISTINCT FROM 'array' OR jsonb_array_length(p_dados->'skus')>3000 OR EXISTS(SELECT 1 FROM jsonb_array_elements(p_dados->'skus') j WHERE jsonb_typeof(j)<>'string' OR length(j#>>'{}')>80) THEN
+     RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Lista de SKUs inválida';
+   END IF;
+   SELECT array_agg(DISTINCT s) INTO codigos FROM jsonb_array_elements_text(p_dados->'skus') s;
+   RETURN jsonb_build_object('produtos',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.descricao,x.sku) FROM (
+     SELECT p.sku,max(p.descricao) descricao,max(p.departamento) departamento FROM bigmais_exp.produtos p
+     WHERE p.sku=ANY(codigos) GROUP BY p.sku
+   ) x),'[]'::jsonb));
+ END IF;
  IF p_acao='catalogo' THEN
    IF NOT gerencia THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Busca de catálogo não autorizada'; END IF;
    termo:=btrim(p_dados->>'busca');

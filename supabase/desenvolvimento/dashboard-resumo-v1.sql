@@ -169,7 +169,7 @@ BEGIN
     'inicio',ini,'fim',fim,'base_inicio',min_data,'base_fim',max_data,
     'ultima_importacao',(SELECT max(v.atualizado_em) FROM bigmais_exp.pedidos v JOIN lojas l ON l.id=v.loja_id),
     'operacional',(SELECT jsonb_build_object('recebidos',count(*),'cancelados',count(*) FILTER(WHERE status_origem='CANCELADO'),'sem_criterio_fiscal',count(*) FILTER(WHERE status_origem IS DISTINCT FROM 'CANCELADO' AND NOT coalesce(status_origem IN ('ENTREGUE','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA') AND btrim(nota_fiscal) ~ '^[0-9]+$' AND btrim(nota_fiscal) !~ '^0+$' AND data_nota_fiscal IS NOT NULL,false))) FROM pedidos),
-    'resumo',(SELECT to_jsonb(b) FROM base b),'itens',(SELECT to_jsonb(i) FROM itens_base i),
+    'resumo',(SELECT to_jsonb(b) FROM base b),'itens',(SELECT to_jsonb(i)||jsonb_build_object('valor_total_ranking_produtos',(SELECT sum(valor) FROM prod WHERE quantidade>0)) FROM itens_base i),
     'status',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.quantidade DESC) FROM (SELECT coalesce(status_origem,'NÃO INFORMADO') nome,count(*) quantidade FROM pedidos GROUP BY 1) s),'[]'::jsonb),
     'diario',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.data) FROM (SELECT data_nota_fiscal data,count(*) pedidos,sum(valor_origem) valor,count(*) FILTER(WHERE valor_origem IS NULL) pendentes FROM validos GROUP BY 1) s),'[]'::jsonb),
     'rotas',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.valor DESC NULLS LAST) FROM (SELECT coalesce(nullif(btrim(rota),''),'SEM ROTA') nome,count(*) pedidos,sum(valor_origem) valor FROM validos WHERE modalidade='ENTREGA' GROUP BY 1 ORDER BY sum(valor_origem) DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
