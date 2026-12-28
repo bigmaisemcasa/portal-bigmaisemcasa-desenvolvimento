@@ -4814,6 +4814,18 @@ const acGroupsBase = [
     ],
   ],
   [
+    'Produtos',
+    [
+      ['consultar_produtos', 'Consultar produtos e pendências de cadastro'],
+      ['cadastrar_produtos', 'Cadastrar, importar e completar produtos pendentes'],
+      ['editar_produtos', 'Editar produtos cadastrados'],
+      ['excluir_produtos', 'Excluir produtos sem vínculos'],
+      ['gerenciar_departamentos', 'Criar departamentos de produtos'],
+      ['gerenciar_cestas', 'Criar e editar composições de cestas'],
+      ['imprimir_cestas', 'Imprimir A4 e etiquetas de cestas'],
+    ],
+  ],
+  [
     'Administração',
     [
       ['consultar_usuarios', 'Consultar usuários'],

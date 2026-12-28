@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const portal=readFileSync(new URL('../global/js/portal-supabase.js',import.meta.url),'utf8');
+const regras=readFileSync(new URL('../global/js/administracao/regras-acesso.js',import.meta.url),'utf8');
+const grupos=vm.runInNewContext(portal.match(/const acGroupsBase = \[[\s\S]*?\n\];/)[0]+';acGroupsBase');
+const chaves=grupos.flatMap(g=>g[1].map(x=>x[0]));
+const validar=vm.runInNewContext(regras+';portalValidarContextoAcesso');
+const produtos=["consultar_produtos","cadastrar_produtos","editar_produtos","excluir_produtos","gerenciar_departamentos","gerenciar_cestas","imprimir_cestas"];
+const contexto={perfil:'admin',acoes:chaves,escopo_global:true,lojas:[]};
+test('reconhece as sete permissoes existentes no banco experimental',()=>{for(const p of produtos)assert.ok(chaves.includes(p));assert.equal(validar(contexto,chaves).acoes.length,chaves.length);});
+test('continua rejeitando permissoes desconhecidas ou duplicadas',()=>{assert.throws(()=>validar({...contexto,acoes:[...chaves,'desconhecida']},chaves),/permissão não reconhecida/);assert.throws(()=>validar({...contexto,acoes:[...chaves,chaves[0]]},chaves),/duplicadas/);});
+test('reconhecer uma permissao nao a concede ao usuario',()=>{const c=validar({...contexto,acoes:['consultar']},chaves);assert.equal(c.acoes.includes('consultar_produtos'),false);});

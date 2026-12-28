@@ -203,3 +203,7 @@ Otimizações iniciais da gestão do açougue, proteção de novos envios contra
 
 ## Antes desta linha de base
 A história completa de alterações e reversões permanece no registro de commits do GitHub e nas migrações aplicadas do Supabase. Os números anteriores não devem ser inferidos apenas pelos arquivos que ficaram na branch principal.
+
+
+### 28/12/2026 — correção de login no desenvolvimento
+- Sincronizado o grupo de sete permissões de Produtos já existentes no catálogo experimental, sem conceder permissões adicionais nem desativar a validação de contexto. Cache do controlador atualizado. Integração completa de Produtos v7.3.8 permanece sujeita à homologação de paridade.
