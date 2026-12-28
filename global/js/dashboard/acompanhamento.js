@@ -12,7 +12,7 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
   const editar=bot('Gerenciar grupos',()=>abrirEditor());editar.hidden=true;
   form.append(campo('Grupo de acompanhamento',grupo),campo('Departamento',dept),campo('Pesquisar produto',busca),btn,editar);
   const resultados=el('div'),editor=el('div');area.append(aviso,form,editor,resultados);
-  let config=null,seq=0,ocupado=false,editorSeq=0;
+  let config=null,seq=0,ocupado=false,editorSeq=0,editorAberto=false;
   async function carregarConfig(){
     const d=await consultar('config',filtros);if(!ok())return;
     if(!Array.isArray(d?.grupos)||!Array.isArray(d.departamentos))throw Error('Configuração indisponível');
@@ -21,7 +21,7 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
     dept.replaceChildren(new Option('Todos os departamentos',''),...d.departamentos.map(x=>new Option(x,x)));
     if([...grupo.options].some(x=>x.value===g))grupo.value=g;
     if([...dept.options].some(x=>x.value===dp))dept.value=dp;
-    editar.hidden=!d.gerencia;btn.disabled=ocupado;aviso.textContent='Selecione os filtros e consulte. Grupos usam os SKUs cadastrados atualmente, inclusive para períodos anteriores.';
+    editar.hidden=!d.gerencia;btn.disabled=ocupado||editorAberto;aviso.textContent='Selecione os filtros e consulte. Grupos usam os SKUs cadastrados atualmente, inclusive para períodos anteriores.';
   }
   function render(d,p){
     const r=d.resumo,k=el('div',null,'dash-kpis');
@@ -34,28 +34,33 @@ function portalDashboardAcompanhamento({host,consultar,filtros,podeAcessar,el,ta
     resultados.replaceChildren(k,el('p','Valores das linhas efetivamente faturadas, sem rateio de frete, cupom de pedido ou estorno. Um pedido pode conter vários departamentos; não some as contagens. Quantidades por unidade não são somadas.','nota'),grafico('Vendas por departamento',d.departamentos.map(x=>[x.departamento,x.valor]),dinheiro,{total:r.valor,base:'valor dos itens da consulta'}),graficoLinha('Valor dos itens por dia',d.diario,filtros.p_inicio,filtros.p_fim,'itens'),dep,prod,el('p',numero(d.total_produtos)+' combinações de SKU, departamento e unidade. Refine a pesquisa para localizar um produto.','nota'),detalhes,pag);
   }
   async function executarConsulta(p){
-    if(!ok()||ocupado)return;ocupado=true;btn.disabled=true;const n=++seq;resultados.replaceChildren();aviso.textContent='Consultando vendas…';
+    if(!ok()||ocupado||editorAberto)return;ocupado=true;btn.disabled=true;const n=++seq;resultados.replaceChildren();aviso.textContent='Consultando vendas…';
     try{const d=await consultar('consultar',p);if(!ok()||n!==seq)return;if(!d?.resumo||!Array.isArray(d.vendas))throw Error('Resposta incompleta');render(d,p);aviso.textContent='Resultado de '+data(filtros.p_inicio)+' a '+data(filtros.p_fim)+' · '+(p.grupo?config.grupos.find(x=>x.id===p.grupo)?.nome||'Grupo':'Todos os produtos')+' · '+(p.departamento||'Todos os departamentos')+(p.busca?' · Pesquisa: '+p.busca:'');}
     catch{if(ok()&&n===seq)aviso.textContent='Consulta indisponível. Confira os filtros e tente novamente.';}
     finally{if(ok()&&n===seq){ocupado=false;btn.disabled=false;}}
   }
   form.onsubmit=e=>{e.preventDefault();executarConsulta({...filtros,grupo:grupo.value||null,departamento:dept.value||null,busca:busca.value.trim()||null,offset:0});};
   function abrirEditor(){
-    if(!config?.gerencia||!ok()||ocupado)return;
+    if(!config?.gerencia||!ok()||ocupado||editorAberto)return;
+    editorAberto=true;editar.disabled=true;btn.disabled=true;
     const atual=++editorSeq;
+    function fecharEditor(){editorSeq++;editorAberto=false;editor.replaceChildren();editar.disabled=false;btn.disabled=ocupado;}
     portalDashboardGrupos({
       host:editor,consultar,config,podeAcessar:()=>ok()&&atual===editorSeq,
       el,tabela,numero,
-      aoFechar:()=>{editorSeq++;editor.replaceChildren();},
-      aoUsar:g=>{editorSeq++;editor.replaceChildren();grupo.value=g.id;form.requestSubmit();},
+      aoFechar:fecharEditor,
+      aoUsar:g=>{fecharEditor();grupo.value=g.id;form.requestSubmit();},
       aoSalvar:async id=>{
-        await carregarConfig();
+        try{await carregarConfig();}catch{
+          if(ok()&&atual===editorSeq){fecharEditor();resultados.replaceChildren();config=null;editar.disabled=btn.disabled=true;aviso.textContent='Grupo salvo, mas não foi possível atualizar a lista. Reabra a aba.';}
+          return;
+        }
         if(!ok()||atual!==editorSeq)return;
         resultados.replaceChildren();
         const g=config.grupos.find(x=>x.id===id);
         grupo.value=g?.ativo?id:'';
+        fecharEditor();abrirEditor();
         aviso.textContent='Grupo salvo. Consulte novamente para atualizar os resultados.';
-        abrirEditor();
       }
     });
   }
