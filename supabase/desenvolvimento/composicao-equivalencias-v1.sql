@@ -37,7 +37,7 @@ BEGIN
   END IF;
   IF p_acao='listar' THEN
     RETURN jsonb_build_object(
-      'grupos',coalesce((SELECT jsonb_agg(to_jsonb(g) ORDER BY g.nome) FROM bigmais_exp.composicao_equivalencias_grupos_v1 g),'[]'::jsonb),
+      'grupos',coalesce((SELECT jsonb_agg(to_jsonb(gr) ORDER BY gr.nome) FROM bigmais_exp.composicao_equivalencias_grupos_v1 gr),'[]'::jsonb),
       'componentes',coalesce((SELECT jsonb_agg(s.descricao_generica ORDER BY s.descricao_generica) FROM (SELECT DISTINCT descricao_generica FROM bigmais_exp.cestas_composicao_itens_v1) s),'[]'::jsonb),
       'registros',coalesce((SELECT jsonb_agg(to_jsonb(e)-'atualizado_por' ORDER BY e.grupo,e.tipo,e.chave) FROM bigmais_exp.composicao_equivalencias_v1 e),'[]'::jsonb));
   END IF;
