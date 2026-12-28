@@ -47,11 +47,11 @@
     ]},
     dashboard:{titulo:'Dashboard',passos:[
       ['Filtros','Escolha uma loja autorizada e um período de até 93 dias. Ao abrir, o portal usa o mês do último pedido disponível. Os filtros são aplicados no servidor.'],
-      ['Visão geral','Valor inicial e final comparáveis usam pedidos com ambos os valores informados. Observe a cobertura; pedidos sem valor não entram no tíquete. Nota fiscal e pagamento são indicadores distintos.'],
+      ['Visão geral','Vendas usam pedidos faturados por data da NF. Valor inicial e final comparáveis usam pedidos com ambos os valores informados. Observe a cobertura; pedidos sem valor não entram no tíquete. Nota fiscal e pagamento são indicadores distintos.'],
       ['Comercial','Rankings por valor conhecido, bairros e clientes identificados. CPF não é exibido. Primeiras compras, canais e bandeiras aguardam integração.'],
-      ['Produtos','UN e KG são separados; cortes não equivalem a ruptura. Variação de peso exclui itens cortados e incluídos; compare peso e valor iniciais, finais e diferenças. Os cálculos atuais consideram pedidos não cancelados.'],
+      ['Produtos','UN e KG são separados; cortes não equivalem a ruptura. Variação de peso exclui itens cortados e incluídos; compare peso e valor iniciais, finais e diferenças. Os cálculos comerciais consideram Entregue, Pronto para entrega e Disponível para retirada, com NF numérica não zerada e data de emissão no período. Operação usa data do pedido.'],
       ['Entregas','Compare lançamentos de motoristas com pedidos de entrega concluídos por data prevista. Não equivale à comprovação individual.'],
-      ['Conciliação','Veja pedidos conciliados, divergentes e pendentes. Trocas e devoluções são separadas e não reduzem automaticamente o total.']
+      ['Conciliação','Veja pedidos conciliados, divergentes e pendentes. Trocas, devoluções e estornos são separados por data de solicitação e status atual, com valores de EST, vínculos e motivos. Não reduzem automaticamente o faturamento.']
     ]},
     produtos:{titulo:'Cadastro de Produtos e Cestas',passos:[
       ['Consultar produtos','Pesquise por nome, SKU ou EAN; filtre por departamento e unidade. Os resultados são exibidos alfabeticamente, até 25 por página. Use Limpar para reiniciar os filtros.'], 

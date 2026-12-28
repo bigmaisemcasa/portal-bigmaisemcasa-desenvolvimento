@@ -45,3 +45,7 @@ O transporte REST retorna `{data, ms}`; o adaptador do Dashboard extrai `data` a
 
 ### Comparativos de peso
 Os quatro totais adicionais (peso inicial/final e valor inicial/final) usam os mesmos pares não nulos das diferenças, excluindo cortes e inclusões. Percentual = diferença monetária / valor inicial. Não houve mudança na população de pedidos não cancelados; faturamento será definido separadamente.
+
+
+### Dashboard — faturamento e pós-venda (28/12/2026)
+Esta regra substitui o recorte comercial anterior de pedidos não cancelados. Vendas, produtos, rankings e conciliação usam data da nota fiscal e status Entregue, Pronto para entrega ou Disponível para retirada, com número de NF numérico não zerado e data informada (critério da base, não validação SEFAZ). Indicadores operacionais usam data do pedido; entregas, data prevista/lançamento. Pós-venda usa data da solicitação e situação atual; não equivale à data do estorno financeiro. DEV/TRC são contados separadamente; valores vêm de valorEstorno e valorDevolvido de EST, validados em formato monetário brasileiro, sem somá-los, sem contar valores de pedido não pago como estorno, e com protocolos duplicados ou inválidos sinalizados. Não deduzir novamente do faturamento sem conciliar o pedido, a nota de devolução, o pagamento e a origem. Motivos categorizados sem expor texto livre. CPF e endereço não são enviados. Manual PDF pendente de homologação.
