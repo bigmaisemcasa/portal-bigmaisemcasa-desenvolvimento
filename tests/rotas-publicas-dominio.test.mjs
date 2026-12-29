@@ -19,13 +19,13 @@ test('primeiro acesso do coletor admite retorno exato no dominio novo e mantém 
 
 test('cache novo do coletor e tablet usa mesmo modulo, sem apagar dados offline', () => {
   const sw = ler('coletor/sw.js');
-  const q = desenvolvimento ? 'app.mjs?v=dev-coletor-preferencia-20261229' : 'app.mjs?v=v7.3.4-dominio-r1';
+  const q = desenvolvimento ? 'app.mjs?v=dev-coletor-ean-20261229' : 'app.mjs?v=v7.3.4-dominio-r1';
   for (const path of ['coletor/index.html','coletor/acougue.html']) {
     assert.ok(ler(path).includes(q), 'versão do módulo no HTML: ' + path);
   }
   assert.ok(sw.includes(q));
   if (desenvolvimento) for (const path of ['coletor/app.mjs','coletor/offline.mjs']) assert.ok(ler(path).includes('coletor-ui.mjs?v='+q.split('=')[1]));
-  assert.match(sw, desenvolvimento ? /const CACHE = 'bigmais-coletor-dev-static-preferencia-20261229'/ : /const CACHE = 'bigmais-coletor-prod-static-7\.3\.4-dom-r1'/);
+  assert.match(sw, desenvolvimento ? /const CACHE = 'bigmais-coletor-dev-static-ean-20261229'/ : /const CACHE = 'bigmais-coletor-prod-static-7\.3\.4-dom-r1'/);
   if (desenvolvimento) assert.match(ler('coletor/offline.mjs'),/bigmais-coletor-dev-offline/);
   assert.doesNotMatch(sw, /indexedDB\.deleteDatabase|localStorage\.clear\(|caches\.delete\(.*offline/i);
 });

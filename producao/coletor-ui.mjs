@@ -19,8 +19,8 @@ export function interpretarEtiquetaBalanca(codigo) {
 // O último dígito do EAN curto cadastrado não compõe o PLU.
 export function eanCurtoCorrespondeEtiqueta(ean, etiqueta) {
   if (!etiqueta?.valida || typeof ean !== 'string' || !/^\d+$/.test(ean)) return false;
-  if (ean === etiqueta.identificacao) return true;
   const normalizar = (v) => v.replace(/^0+/, '');
+  if (normalizar(ean) && normalizar(ean).length<=6 && normalizar(ean)===normalizar(etiqueta.identificacao)) return true;
   const significativo = normalizar(ean);
   const plu = normalizar(etiqueta.identificacao5);
   return (
@@ -33,14 +33,14 @@ export function eanCurtoCorrespondeEtiqueta(ean, etiqueta) {
 // EAN/GTIN pode chegar com zeros de preenchimento. Nunca normalizar SKU.
 export function eanEquivalente(a,b) {
   return typeof a==='string' && typeof b==='string' &&
-    /^[0-9]{8,14}$/.test(a) && /^[0-9]{8,14}$/.test(b) &&
+    /^[0-9]{1,14}$/.test(a) && /^[0-9]{1,14}$/.test(b) &&
     a.replace(/^0+/,'')!=='' && a.replace(/^0+/,'')===b.replace(/^0+/,'');
 }
 export function localizarBipe(grupos, codigo) {
-  const exatos = grupos.filter((g) => g.some((i) => i.sku === codigo || i.ean === codigo));
+  // SKU é literal. EANs equivalentes entram no mesmo conjunto para bloquear colisões.
+  if (/^0+$/.test(codigo)) return {grupos:[],etiqueta:null,erro:'Código zerado inválido.'};
+  const exatos = grupos.filter(g=>g.some(i=>i.sku===codigo || (i.ean===codigo && !/^0+$/.test(i.ean)) || eanEquivalente(i.ean,codigo)));
   if (exatos.length) return { grupos: exatos, etiqueta: null };
-  const equivalentes=grupos.filter(g=>g.some(i=>eanEquivalente(i.ean,codigo)));
-  if (equivalentes.length) return { grupos: equivalentes, etiqueta: null };
   const etiqueta = interpretarEtiquetaBalanca(codigo);
   if (!etiqueta?.valida)
     return {

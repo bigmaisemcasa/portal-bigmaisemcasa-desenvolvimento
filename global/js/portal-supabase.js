@@ -58,7 +58,7 @@ async function montarImportacaoDashboard({host,atual,aoConcluir}){
     if(delegado&&!portalProducaoOperacoesDelegadas(permissions,'importacao').includes(body.op))throw Error('Operação não autorizada.');
     return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vivo,delegado?{...body,op:body.op+'_v2'}:body,signal);
   };
-  const m=await import('../../producao/previa-ui.mjs?v=dev-dashboard-importacao-20261228');
+  const m=await import('../../producao/previa-ui.mjs?v=dev-separadores-20261229');
   if(!vivo())throw Error('Sessão indisponível.');
   return m.abrirPreviaProducao({autorizar,validarServidor,atual:vivo,host,delegado,pilotoReal:c.piloto_real===true,aoConcluir});
 }
@@ -8151,7 +8151,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if(!atual())return;
       previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
     } else if (modo === 'importacao') {
-      const m = await import('../../producao/previa-ui.mjs?v=20261218-em-analise-1');
+      const m = await import('../../producao/previa-ui.mjs?v=dev-separadores-20261229');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPreviaProducao({
         ...opcoes,
@@ -8238,7 +8238,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=dev-coletor-preferencia-20261229');
+    const m = await import('../../producao/coletor-ui.mjs?v=dev-coletor-ean-20261229');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,
