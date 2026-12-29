@@ -651,3 +651,7 @@ Exemplo validado (01 a 29/12): 29 pedidos com cesta, R$ 14.981,35, sendo 28 pedi
 
 ### Versionamento uniforme dos aplicativos
 Portal, Coletor, Açougue, Consulta de separação, Minhas Entregas, Cálculo de Horas e Acompanhamento exibem v7.4.0-rc1 no desenvolvimento. A promoção seletiva gera v7.4.0 nos mesmos pontos, preservando as páginas oficiais independentes. O cache estático do coletor muda de versão sem tocar IndexedDB, fila, autenticação ou dados. Se o coletor apresentar aviso de atualização, finalize a operação e use o botão de atualização existente. Os identificadores de cache de módulos não alterados permanecem intencionalmente independentes.
+
+
+### Visão geral — data de entrega ou retirada
+Visão geral: todo o recorte usa data prevista de entrega ou retirada (data_prevista), inclusive gráficos, movimentação, descontos e situação operacional. NF válida e status elegível continuam obrigatórios para faturamento; pedidos sem previsão não são atribuídos a um dia. Ex.: NF 28/12, entrega 29/12: contabilizado em 29/12. As demais abas preservam seus critérios atuais, identificados no aviso. O resumo WhatsApp continua sendo previsão de pedidos habilitados, inclusive sem NF. Consultas por base de data são reaproveitadas até nova consulta ou importação.
