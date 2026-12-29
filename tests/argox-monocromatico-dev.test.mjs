@@ -1,3 +1,4 @@
+import { textoPdf, validarPdf } from './helpers/manual-pdf.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -57,7 +58,7 @@ test('Ajuda, manual e PDF registram regra de monocromia térmica',()=>{
   assert.ok(manual.includes('papel branco puro, texto e separadores pretos'));
   assert.ok(manual.includes('sem cinza'));
   assert.ok(help.includes('preta sobre fundo branco'));
-  assert.ok(pdf.includes('Argox: fundo branco, texto e linhas pretos. Sem cinza'));
+  assert.ok(textoPdf(pdf).includes('papel branco puro, texto e separadores pretos, sem cinza'));
   const paginas=(pdf.match(/\/Type \/Page \/Parent/g)||[]).length;
  assert.ok(paginas>=18,'Preservar os capítulos existentes');
  assert.equal(Number(pdf.match(/\/Type \/Pages \/Kids \[[^\]]+\] \/Count (\d+)/)[1]),paginas);
