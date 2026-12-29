@@ -139,6 +139,13 @@ BEGIN
   ), lanc AS (
     SELECT l.rotulo loja,e.data,sum(e.quantidade) lancados FROM bigmais_exp.lancamentos_entregas e JOIN lojas l ON l.rotulo=e.loja
     WHERE e.data BETWEEN ini AND fim AND upper(btrim(e.funcao))='MOTORISTA' GROUP BY 1,2
+  ), motoristas AS (
+    SELECT l.rotulo loja,e.entregador_id,max(e.entregador_nome) nome,upper(btrim(e.funcao)) funcao,
+      count(DISTINCT e.data) dias,count(*) registros,sum(e.quantidade) quantidade
+    FROM bigmais_exp.lancamentos_entregas e JOIN lojas l ON l.rotulo=e.loja
+    WHERE c->'acoes' ? 'consultar_dashboard_entregas' AND e.data BETWEEN ini AND fim
+      AND upper(btrim(e.funcao)) IN ('MOTORISTA','AJUDANTE')
+    GROUP BY 1,2,4
   ), entregas AS (
     SELECT coalesce(a.loja,e.loja) loja,coalesce(a.data,e.data) data,coalesce(a.previstos,0) previstos,coalesce(a.concluidos,0) concluidos,e.lancados lancados,e.lancados-coalesce(a.concluidos,0) diferenca
     FROM agenda a FULL JOIN lanc e USING(loja,data)
@@ -205,6 +212,7 @@ BEGIN
     'inclusoes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.valor_incluido DESC NULLS LAST) FROM (SELECT * FROM prod WHERE inclusoes>0 ORDER BY valor_incluido DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'peso',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY abs(s.variacao_valor) DESC NULLS LAST) FROM (SELECT * FROM prod WHERE variacao_valor<>0 ORDER BY abs(variacao_valor) DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'entregas',coalesce((SELECT jsonb_agg(to_jsonb(e) ORDER BY e.data,e.loja) FROM entregas e),'[]'::jsonb),
+    'entregadores',coalesce((SELECT jsonb_agg(to_jsonb(m)-'entregador_id' ORDER BY m.funcao,m.quantidade DESC NULLS LAST,m.nome,m.loja) FROM motoristas m),'[]'::jsonb),
     'cobertura_entregas',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.loja) FROM (SELECT l.rotulo loja,max(e.data) ultima_data FROM lojas l LEFT JOIN bigmais_exp.lancamentos_entregas e ON l.rotulo=e.loja AND upper(btrim(e.funcao))='MOTORISTA' GROUP BY 1) x),'[]'::jsonb),
     'solicitacoes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.tipo,s.status) FROM sol s),'[]'::jsonb),
     'posvenda',(SELECT jsonb_build_object(
@@ -234,7 +242,7 @@ BEGIN
     resultado:=resultado-ARRAY['composicoes_pendentes','equivalencias'];
   END IF;
   IF NOT (c->'acoes' ? 'consultar_dashboard_entregas') THEN
-    resultado:=resultado-ARRAY['rotas','entregas','cobertura_entregas'];
+    resultado:=resultado-ARRAY['rotas','entregas','cobertura_entregas','entregadores'];
   END IF;
   IF NOT (c->'acoes' ? 'consultar_dashboard_conciliacao') THEN
     resultado:=resultado-ARRAY['solicitacoes','posvenda','motivos_posvenda','conciliacao','divergencias'];
