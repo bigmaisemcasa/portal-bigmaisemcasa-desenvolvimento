@@ -20,7 +20,8 @@ Este repositório reúne o portal de testes, com Supabase **experimental separad
 ## Documentos essenciais
 - [Paridade e pendências do ambiente](docs/PARIDADE-DESENVOLVIMENTO.md) — **leitura obrigatória** antes de liberar DEV.
 - [Inventário de funções RPC](docs/AUDITORIA-FUNCOES-PARIDADE-20261220.md) — registra zero assinaturas ausentes, 26 definições divergentes e suas exigências de homologação, riscos e ordem de homologação.
-- [Manual de utilização](docs/MANUAL-DO-USUARIO.md) — funções de negócio da versão 7.3.4; o acesso e as permissões no DEV dependem de homologação.
+- [Manual de utilização](docs/MANUAL-DO-USUARIO.md) · [PDF](docs/MANUAL-DO-USUARIO.pdf) — referência operacional de 7.4.0, com recursos sujeitos a permissões e homologação.
+- [Manual técnico do Dashboard](docs/MANUAL-DASHBOARD.md) · [PDF](docs/MANUAL-DASHBOARD.pdf) · [HTML](docs/MANUAL-DASHBOARD.html) — critérios, cálculos e exemplos.
 - [Arquitetura](docs/ARQUITETURA-E-MAPA.md) e [Catálogo de módulos](docs/CATALOGO-DE-MODULOS-E-FLUXOS.md) — explicam a referência oficial; observar as adaptações desta branch.
 - [Política de documentação](docs/POLITICA-DOCUMENTACAO.md) — toda funcionalidade nova ou mudança visível exige revisão do manual.
 
