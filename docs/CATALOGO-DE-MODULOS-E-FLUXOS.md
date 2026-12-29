@@ -95,7 +95,7 @@ Arquivos de orientação: [Manual dos usuários](MANUAL-DO-USUARIO.md) · [Mapa 
 | **Relatórios** | `producao/departamentos-ui.mjs` | Histórico de designações e execução | Datas antigas são necessárias apenas em consulta histórica. |
 | **Pedidos** | `producao/painel-ui.mjs` | RPC `bigmais_exp_producao_painel_v2` | Hoje por padrão; limpar filtros volta ao dia atual, histórico sob escolha explícita. |
 | **Importação** | `producao/previa-ui.mjs`, `producao/importador-csv.mjs` | Edge `bigmais-producao`, rotinas SQL de importação | Completo + Rotas; preservar revisão e não duplicar pedidos. |
-| **Açougue** | `producao/acougue-gestao.mjs`, `acougue-ui.mjs`, `acougue-periodo.mjs` | RPC `bigmais_exp_acougue_v1`, tabelas de sugestões | Ordens de preparo, pendências avulsas, prazo de 2 h. |
+| **Açougue** | `producao/acougue-gestao.mjs`, `acougue-ui.mjs`, `acougue-periodo.mjs` | RPC `bigmais_exp_acougue_v1`, tabelas de sugestões | Ordens de preparo, pendências avulsas, prazo de 2 h. DEV: fila a cada 20 s; resumo histórico separado, a cada 60 s ou após ações; histórico detalhado sob demanda. |
 | **Consulta de separação** | `consulta-separacao/consulta.js` | Edge `bigmais-consulta-separacao` → RPC `bigmais_consultar_separacao_v1` | Página pública de consulta pelo número, só hoje; não altera status. |
 | **Coletor** | `coletor/app.mjs`, `offline.mjs`, `producao/coletor-ui.mjs` | RPC `bigmais_exp_producao_coletor_v1` | Fila offline e idempotência; sem perda após atualização. |
 
@@ -149,6 +149,7 @@ As consultas de API não devem ser armazenadas como se fossem dados permanentes.
 | `tests/producao-painel-filtros-hoje.test.mjs` | Hoje no painel Pedidos, Limpar filtros e documentação operacional. |
 | `tests/producao-designacao-pedidos.test.mjs` | Regras de designação por pedido. |
 | `tests/acougue-integracao-v730.test.mjs` | Integração de açougue e tablet. |
+| `tests/acougue-desempenho-dev.test.mjs` | Frequência do histórico, virada de dia, falhas, sessão e preservação da conciliação local. |
 | `tests/consulta-separacao-parcial.test.mjs` | PARCIAL apenas UN e exibição de sugestões. |
 | `tests/entregas-relatorios-*.test.mjs` | Integridade dos cálculos e arquivos do RH. |
 | `tests/solicitacoes-edicao-endereco.test.mjs` | Edição de DEV/TRC e confirmação. |
