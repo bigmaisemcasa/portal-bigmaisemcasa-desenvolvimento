@@ -313,3 +313,7 @@ Exibição por pedido e na baixa; Cancelar item oculta novas sugestões e preser
 
 ### Dashboard — relatório executivo de rupturas e entregadores (29/12/2026)
 RPC por data NF e escopo autorizado; ranking de rupturas integrais sem composições, PDF nativo e estoque C5 manual opcional por loja/data. Entregadores por função, loja e data de lançamento. Valor médio por pedido; produtividade comercial ainda exige fonte confirmada. Manual HTML/Markdown, cálculos e ajuda atualizados; PDF geral pendente.
+
+
+### Complemento do manual e validação de cache (29/12/2026)
+Capítulo de rupturas e entregadores acrescentado ao PDF operacional. Atualizados testes de versão estática do coletor para a preferência de troca, preservando verificações de cache, identidade e fila offline. PDF executivo com geração local; estoque opcional não persistido.

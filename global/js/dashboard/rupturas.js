@@ -52,7 +52,7 @@ function portalRupturasPDF(d,estoque=null){
   for(const a of deps){
     let s=base(a.departamento);
     s+=text(n(a.rupturas)+' rupturas | '+n(a.produtos)+' SKUs afetados | '+money(a.valor)+' valor original | Top 10: '+pct(a.rupturas_top,a.rupturas),M,H-165,11,true);
-    const cols=estoque?[['#',25],['SKU',56],['Produto',260],['Rupt.',51],['Qtd. / UN',76],['% SKU',65],['% depto',66],['Valor original',100],['C5',70.89]]:[['#',26],['SKU',58],['Produto',310],['Rupturas',65],['Qtd. / UN',78],['% SKU',66],['% depto',66],['Valor original',100.89]];
+    const cols=estoque?[['#',25],['SKU',56],['Produto',260],['Rupt.',51],['Qtd. / unid.',76],['% SKU',65],['% depto',66],['Valor original',100],['C5',70.89]]:[['#',26],['SKU',58],['Produto',310],['Rupturas',65],['Qtd. / unid.',78],['% SKU',66],['% depto',66],['Valor original',100.89]];
     let y=H-185;s+=header(cols,y);y-=22;
     for(const [i,x] of (a.itens||[]).entries()){
       const vals=[String(x.posicao),x.sku,x.descricao,n(x.rupturas),x.quantidade==null?'N/I':n(x.quantidade)+' '+x.unidade,pct(x.rupturas,x.solicitadas),pct(x.rupturas,a.rupturas),money(x.valor)];
