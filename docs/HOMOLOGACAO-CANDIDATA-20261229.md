@@ -27,3 +27,6 @@ Produção (somente leitura): main 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5. Des
 
 
 Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coletor (33). Estrutura, sumário e paginação conferidos; revisão visual integral na homologação.
+
+### Ajuste final do relatório de rupturas
+Usar dashboard-rupturas-v2.sql (data prevista de entrega/retirada) antes de publicar o frontend correspondente; conservar v1 para clientes antigos. Em DEV, consulta de 01 a 29/12 retornou 1.510 faturados, 4.046 rupturas e R$ 74.883,53. Exclusões em página própria; manual geral p. 31 atualizado. Revisar visualmente PDF e interface na homologação.

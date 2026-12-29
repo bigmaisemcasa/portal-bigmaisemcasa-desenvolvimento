@@ -341,4 +341,4 @@ Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coleto
 
 
 ### Relatório de rupturas — data prevista e legibilidade (29/12/2026)
-RPC v2 por data prevista de entrega/retirada, sem alterar o contrato fiscal v1. Indicadores de exclusão em página exclusiva, taxas com denominador explícito e janela reorganizada. Manual HTML e Markdown revisados; atualizar página 31 do PDF operacional na revisão final de homologação.
+RPC v2 por data prevista de entrega/retirada, sem alterar o contrato fiscal v1. Indicadores de exclusão em página exclusiva, taxas com denominador explícito e janela reorganizada. Manual HTML e Markdown revisados; página 31 do PDF operacional também revisada; validação visual pendente.
