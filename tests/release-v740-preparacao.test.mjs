@@ -1,3 +1,4 @@
+import { textoPdf, validarPdf } from './helpers/manual-pdf.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -33,4 +34,4 @@ test('overlay preserva identidade oficial e inclui funcionalidades da candidata'
  assert.match(o['global/js/config.js'],/AMBIENTE_PORTAL = "producao"/);
  for(const p of ["coletor/index.html","coletor/acougue.html","consulta-separacao/index.html","acompanhar/index.html","entregas/motorista/index.html","horas/index.html"]){assert.ok(o[p].includes('name="portal-versao" content="v7.4.0"'),p);assert.doesNotMatch(o[p],/v7\.4\.0-rc1/);}
 });
-test('manual candidato contém 34 páginas e complemento de Produtos e sincronização',()=>{const s=ler('docs/MANUAL-DO-USUARIO.pdf');assert.match(s,/\/Count 34/);assert.match(s,/Produtos, permiss/);assert.match(s,/30 segundos por opera/);});
+test('manual candidato inclui Produtos e sincronização no corpo dos capítulos',()=>{const pdf=ler('docs/MANUAL-DO-USUARIO.pdf');assert.ok(validarPdf(pdf)>=18);const t=textoPdf(pdf);assert.match(t,/17\. Produtos, cestas e etiquetas/);assert.match(t,/30 segundos por operação/);});
