@@ -31,7 +31,7 @@ BEGIN
     SELECT count(*) FILTER(WHERE ativo AND qtd_origem>0) itens,
       coalesce(sum(CASE
         WHEN ativo AND qtd_origem>0 AND unidade IN ('UN','UNIDADE') AND qtd_origem=trunc(qtd_origem) THEN qtd_origem
-        WHEN ativo AND qtd_origem>0 AND unidade IN ('KG','PESO') THEN 1
+        WHEN ativo AND qtd_origem>0 AND unidade IN ('KG','PESO') THEN qtd_origem
         ELSE 0 END),0) volumes,
       count(*) FILTER(WHERE ativo AND qtd_origem>0 AND unidade IN ('KG','PESO')) linhas_peso,
       count(*) FILTER(WHERE ativo AND (qtd_origem IS NULL OR qtd_origem<0 OR

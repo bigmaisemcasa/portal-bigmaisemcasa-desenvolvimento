@@ -297,3 +297,7 @@ Resumo WhatsApp por data prevista de atendimento, status habilitados e valor atu
 
 ### Dashboard — itens e volumes da previsão diária (29/12/2026)
 Contagem de linhas ativas e unidades inteiras; um volume estimado por linha KG, sem somar pesos e sem expandir cestas. Exceções sinalizam carga parcial. Mesma população da previsão, sem alterar os totais financeiros. Manual HTML e Markdown atualizados; PDF pendente.
+
+
+### Dashboard — volume operacional por peso (29/12/2026)
+Previsão diária: volumes = soma de quantidades em UN e KG, preservando decimais; 2,5 KG correspondem a 2,5 volumes. Sem mudança de população, itens, permissões ou cálculo financeiro. Manual HTML, Markdown e ajuda atualizados. PDF geral pendente.
