@@ -82,6 +82,9 @@ BEGIN
       ,count(*) FILTER(WHERE NOT pedido_com_cesta AND NOT coalesce(item_incluido,false) AND qtd_original>0) linhas_solicitadas_sem_cesta
       ,sum(valor_original) FILTER(WHERE NOT pedido_com_cesta AND item_cortado AND qtd_origem=0 AND qtd_original>0 AND NOT coalesce(item_incluido,false) AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) valor_rupturas_integrais
       ,count(*) FILTER(WHERE NOT pedido_com_cesta AND item_cortado AND qtd_origem=0 AND qtd_original>0 AND NOT coalesce(item_incluido,false) AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado') AND valor_original IS NULL) rupturas_sem_valor
+      ,coalesce(sum(CASE WHEN NOT coalesce(item_cortado,false) AND qtd_origem>0 AND (upper(btrim(unidade)) IN ('KG','PESO') OR (upper(btrim(unidade)) IN ('UN','UNIDADE') AND qtd_origem=trunc(qtd_origem))) THEN qtd_origem ELSE 0 END),0) volumes_faturados
+      ,count(*) FILTER(WHERE NOT coalesce(item_cortado,false) AND (qtd_origem IS NULL OR qtd_origem<0 OR (qtd_origem>0 AND (upper(btrim(unidade)) IS NULL OR upper(btrim(unidade)) NOT IN ('UN','UNIDADE','KG','PESO') OR (upper(btrim(unidade)) IN ('UN','UNIDADE') AND qtd_origem<>trunc(qtd_origem)))))) linhas_volume_indefinido
+      ,(SELECT count(*) FROM validos v WHERE NOT EXISTS(SELECT 1 FROM itens i WHERE i.pedido_pk=v.id)) pedidos_sem_itens
       ,count(*) FILTER(WHERE composicao_pendente) composicoes_pendentes
       ,count(*) FILTER(WHERE composicao_pendente AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) rupturas_composicao_pendentes
       ,sum(valor_original) FILTER(WHERE composicao_pendente) valor_composicoes_pendentes

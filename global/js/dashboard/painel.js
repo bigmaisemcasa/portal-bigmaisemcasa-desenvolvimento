@@ -181,6 +181,11 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     if(!r||!p||d.base_data!=='data_prevista'||d.inicio!==d.fim)throw Error('Fechamento inválido');
     const n=Number(r.pedidos),delta=r.inicial==null||r.final==null?null:Number(r.inicial)-Number(r.final);
     const linhas=['*FECHAMENTO DE VENDAS | '+data(d.inicio)+'*',loja,'Última importação: '+horaImportacao(d),'','Faturamento: *'+dinheiro(n===0?0:r.valor_faturado)+'*','Pedidos faturados: '+numero(n)+' | A faturar: '+numero(p.pedidos),'Entregas: '+numero(r.entregas)+' | Retiradas: '+numero(r.retiradas),'Tíquete médio: '+dinheiro(n>r.sem_final&&r.valor_faturado!=null?r.valor_faturado/(n-r.sem_final):null),'','Valor inicial: '+dinheiro(r.inicial),'Valor final comparável: '+dinheiro(r.final),(delta!=null&&delta<0?'Acréscimo: ':'Redução: ')+dinheiro(delta==null?null:Math.abs(delta))+' ('+percentual(delta==null?null:Math.abs(delta),r.inicial)+')','Comparação: '+numero(r.comparaveis)+' de '+numero(n)+' pedidos'];
+    if(i?.volumes_faturados!=null){
+      linhas.push('Itens atendidos: '+numero(i.linhas_atendidas)+' | Volumes: '+numero(i.volumes_faturados));
+      if(Number(i.linhas_volume_indefinido)>0||Number(i.pedidos_sem_itens)>0)linhas.push('Atenção: itens e volumes parciais; confira dados ausentes.');
+    }
+    if(Number(p.pedidos)>0)linhas.push('Valor atual a faturar: '+dinheiro(p.valor)+(Number(p.sem_valor)>0?' (parcial)':''));
     if(i&&i.rupturas_integrais!=null){
       linhas.push('','*Rupturas de estoque (sem pedidos com cesta)*','Itens removidos por falta: '+numero(i.rupturas_integrais),'Pedidos afetados: '+numero(i.pedidos_afetados_ruptura),'Taxa de ruptura: '+percentual(i.rupturas_integrais,i.linhas_solicitadas_sem_cesta),'Valor original dos itens em falta: '+dinheiro(Number(i.rupturas_integrais)===0?0:i.valor_rupturas_integrais));
       if(Number(i.rupturas_sem_valor)>0)linhas.push('Rupturas sem valor: '+numero(i.rupturas_sem_valor));
