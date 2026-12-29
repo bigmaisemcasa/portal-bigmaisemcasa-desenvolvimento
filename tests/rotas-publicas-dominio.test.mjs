@@ -29,6 +29,9 @@ test('cache novo do coletor e tablet usa mesmo modulo, sem apagar dados offline'
     // Cada dependência tem versão própria; o SW deve pré-carregar a URL importada.
     const coletor = app.match(/coletor-ui\.mjs\?v=[\w.-]+/)?.[0];
     assert.ok(coletor && offline.includes(coletor) && sw.includes(coletor));
+    assert.ok(ler('producao/acougue-ui.mjs').includes(coletor));
+    const mapas = ler('producao/coletor-ui.mjs').match(/mapas-producao\.mjs\?v=[\w.-]+/)?.[0];
+    assert.ok(mapas && sw.includes(mapas));
     for (const nome of ['offline.mjs', 'acougue-ui.mjs']) {
       const ref = app.match(new RegExp(nome.replace('.', '\\.') + '\\?v=[\\w.-]+'))?.[0];
       assert.ok(ref && sw.includes(ref), 'dependência do cache: ' + nome);
