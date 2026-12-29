@@ -15,7 +15,7 @@ const ASSETS = [
   './acougue.css?v=v7.3.2-r11',
   '../producao/acougue-ui.mjs?v=dev-acougue-consultas-20261229',
   '../producao/acougue-periodo.mjs?v=2',
-  '../producao/mapas-producao.mjs?v=v7.3.2-r9',
+  '../producao/mapas-producao.mjs?v=v7.3.0-r9',
   '../producao/grupos-separacao.mjs?v=v7.0.0',
   '../global/assets/logo-bigmais.png',
   '../global/assets/icon.svg',
