@@ -384,3 +384,7 @@ Visão geral: todo o recorte usa data prevista de entrega ou retirada (data_prev
 
 ### Admin automático
 A conta administrativa ativa do tipo admin recebe automaticamente as nove permissões do Dashboard; os demais perfis continuam com habilitação individual e escopo por loja.
+
+
+### Rotina de abertura e fechamento — 29/12/2026
+Visão geral: pedidos habilitados ainda não faturados e seu valor atual aparecem junto aos faturados, sem somar ao faturamento. Atendimentos por turno: uma tabela pela data prevista; habilitados = faturados + a faturar. Comparação dos motoristas usa todos os canais; diferença não comprova erro. Conciliação confere matematicamente valor final das linhas + taxa − desconto total de produtos − cashback; não comprova pagamento. Resumo diário: selecione Abertura (previsão) ou Fechamento (resultado dos faturados pela data prevista). Ambos mostram a última importação concluída vinculada aos pedidos das lojas selecionadas, em horário de Brasília. Fechamento mostra valor inicial/final do mesmo conjunto, redução ou acréscimo, pedidos pendentes e rupturas integrais de produtos não encontrados, excluindo todo pedido com cesta; taxa = ocorrências / linhas originalmente solicitadas com quantidade positiva em pedidos sem cesta. Acesso a Produtos é necessário para visualizar rupturas; dados ausentes não viram zero. Fechamento parcial é sinalizado.
