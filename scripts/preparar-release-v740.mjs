@@ -62,7 +62,9 @@ export function montarOverlay(lerAtivo,lerCandidata){
  s=linha(s,a,rec);o[p]=s;
  p='index.html';s=o[p];a=lerAtivo(p);
  for(const re of [/^\s*<meta name="portal-comunicacao"[^\n]+$/m,/^\s*<title>[^\n]+$/m,/^\s*content="default-src 'self'; connect-src[^\n]+$/m,/^\s*<p class="coletor-acesso-endereco">[^\n]+$/m])s=linha(s,a,re);
- s=s.replace(/v7\.3\.4(?=["<])/g,'v7.4.0');o[p]=s;
+ const rotulos=s.match(/v7\.4\.0-rc1(?=["<])/g)||[];
+ if(rotulos.length!==4)throw Error('Identificação da candidata divergente');
+ s=s.replace(/v7\.4\.0-rc1(?=["<])/g,'v7.4.0');o[p]=s;
  p='coletor/app.mjs';s=o[p];a=lerAtivo(p);
  for(const re of [/^const BASE = .*,$/m,/^\s*KEY = .*,$/m,/^\s*!\[.*recuperar-senha\.html.*\.includes\(callback\.href\)$/m])s=linha(s,a,re);
  s=trocar(s,/\/functions\/v1\/bigmais-producao-dev/,'/functions/v1/bigmais-producao');o[p]=s;

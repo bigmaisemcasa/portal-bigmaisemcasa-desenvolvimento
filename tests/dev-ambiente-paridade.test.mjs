@@ -12,12 +12,18 @@ function arquivos(p){
  return fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>arquivos(path.join(p,e.name)));
 }
 const lista=[...publicos.flatMap(arquivos),...pastas.flatMap(arquivos)].filter(p=>exts.has(path.extname(p).toLowerCase()));
-test('aplicacao e PWA identificados como desenvolvimento 7.3.4',()=>{
+test('aplicacao e PWA identificados como desenvolvimento 7.4.0-rc1',()=>{
  const conf=fs.readFileSync('global/js/config.js','utf8');
  const versao=JSON.parse(fs.readFileSync('versao.json','utf8'));
  const site=fs.readFileSync('index.html','utf8');
  assert.match(conf,/AMBIENTE_PORTAL\s*=\s*["']desenvolvimento["']/);
- assert.equal(versao.versao,'v7.3.4');
+ assert.equal(versao.versao,'v7.4.0-rc1');
+ assert.match(conf,/VERSAO_PORTAL\s*=\s*"v7\.4\.0-rc1"/);
+ assert.match(site,/name="portal-versao" content="v7\.4\.0-rc1"/);
+ for(const classe of ['badge-versao-cabecalho','rodape-login','rodape-home']){
+  const linha=site.split('\n').find(l=>l.includes('class="'+classe+'"'));
+  assert.ok(linha&&linha.includes(versao.versao),classe+' versão divergente');
+ }
  assert.match(site,/content="desenvolvimento"/);
  assert.match(site,/lnvasplogizmwksncqhs\.supabase\.co/);
  assert.match(JSON.parse(fs.readFileSync('manifest.json','utf8')).name,/Desenvolvimento/);
