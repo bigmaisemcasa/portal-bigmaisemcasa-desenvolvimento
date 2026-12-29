@@ -368,3 +368,7 @@ Exemplo validado (01 a 29/12): 29 pedidos com cesta, R$ 14.981,35, sendo 28 pedi
 ### Homologação efetiva — preservação de hotfix oficial
 **Cancelamento posterior:** quando os arquivos oficiais informarem que um pedido anteriormente entregue foi cancelado, a importação aceita a mudança se houver motivo de cancelamento e a data original do pedido permanecer igual. O histórico é preservado. Reaberturas de pedidos finalizados e divergências de identidade continuam bloqueadas. Se a gravação não for confirmada, consulte o histórico, valide e reenvie os mesmos arquivos.
 Teste transacional DEV: bloqueio sem motivo, cancelamento com motivo e SEPARADORES preservado, reabertura bloqueada; rollback. Contrato oficial de importação revisado na base 77d22eb0169063c1dbd6780d416ff19c4a6d70c5.
+
+
+### Identificação da candidata 7.4.0-rc1
+Padronizados metadados, cabeçalho, rodapés e arquivo de versão do desenvolvimento. Apenas identificação visual e de release; nenhuma alteração funcional, de banco, sessão ou fila offline. O pacote oficial converte os quatro rótulos para v7.4.0 apenas na montagem seletiva.

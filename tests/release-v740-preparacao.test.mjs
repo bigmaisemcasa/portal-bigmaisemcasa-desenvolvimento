@@ -16,7 +16,7 @@ test('overlay preserva identidade oficial e inclui funcionalidades da candidata'
  'global/js/novidades-portal.js':'const PORTAL_COMUNICADO_ATUAL = '+JSON.stringify({id:'anterior',blocos:[['Anterior',['preservar']]]},null,2)+';\n    produtos:/produto|catálogo|cesta/i',
  };
  const o=montarOverlay(p=>{assert.ok(Object.hasOwn(official,p),p);return official[p]},ler);
- assert.equal(Object.keys(o).length,34);assert.match(o['index.html'],/portal-versao" content="v7\.4\.0/);
+ assert.equal(Object.keys(o).length,34);assert.match(o['index.html'],/portal-versao" content="v7\.4\.0"/);assert.doesNotMatch(o['index.html'],/v7\.4\.0-rc1/);
  assert.match(o['global/js/portal-supabase.js'],/sessao-oficial/);
  assert.match(o['coletor/offline.mjs'],/bigmais-coletor-prod-offline/);
  assert.match(o['coletor/offline.mjs'],/AbortSignal.timeout\(30000\)/);
