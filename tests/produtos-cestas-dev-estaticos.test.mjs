@@ -38,11 +38,11 @@ test('Impressão não salva seleção de marcas no banco',()=>{
   assert.match(manual,/somente para impressão/i);
 });
 
-test('Entrada rápida mantém páginas independentes; manual marcado como DEV',()=>{
+test('Entrada rápida mantém páginas independentes; manual integra Produtos à documentação vigente',()=>{
   for(const page of ['acompanhar/index.html','consulta-separacao/index.html',
     'coletor/index.html','coletor/acougue.html'])assert.ok(html.includes(page));
-  assert.match(manual,/Publicado exclusivamente no portal de desenvolvimento/);
-  assert.match(manual,/não descrevem recursos disponíveis no portal oficial/);
+  assert.match(manual,/## 17\. Produtos, cestas e etiquetas/);
+  assert.doesNotMatch(manual,/Publicado exclusivamente no portal de desenvolvimento/);
 });
 
 test('Produtos abre no painel nativo e não em dialog sobre a página inicial',()=>{
