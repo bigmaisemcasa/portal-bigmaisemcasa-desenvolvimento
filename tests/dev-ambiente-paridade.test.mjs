@@ -47,3 +47,13 @@ test('consulta e coletor mantem endpoints experimentais',()=>{
  assert.match(coletor,/bigmais-producao-dev/);
  assert.match(coletor,/lnvasplogizmwksncqhs\.supabase\.co/);
 });
+
+test('versão uniforme nos Apps e cache estático do coletor',()=>{
+ const v=JSON.parse(fs.readFileSync('versao.json','utf8')).versao;
+ for(const p of ["coletor/index.html","coletor/acougue.html","consulta-separacao/index.html","acompanhar/index.html","entregas/motorista/index.html","horas/index.html"]){
+  const html=fs.readFileSync(p,'utf8');assert.ok(html.includes('name="portal-versao" content="'+v+'"'),p);
+  if(!p.startsWith('horas/'))assert.ok(html.replace(/<meta[^>]+>/g,'').includes(v),p+' sem rótulo visível');
+  if(/^(horas|entregas\/motorista)\//.test(p))assert.ok(html.includes('config.js?v='+v),p+' cache config');
+ }
+ assert.ok(fs.readFileSync('coletor/sw.js','utf8').includes('bigmais-coletor-dev-static-'+v.slice(1)+'-'));
+});

@@ -1,4 +1,4 @@
-name: Validar e publicar portal de Desenvolvimento 7.3.4
+name: Validar e publicar portal de Desenvolvimento
 on:
   push:
     branches: [develop-v5.0.8, sync/paridade-candidata-v734-20261219]
