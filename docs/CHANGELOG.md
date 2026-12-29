@@ -380,3 +380,7 @@ Portal, Coletor, Açougue, Consulta de separação, Minhas Entregas, Cálculo de
 
 ### Visão geral — data de entrega ou retirada
 Visão geral: todo o recorte usa data prevista de entrega ou retirada (data_prevista), inclusive gráficos, movimentação, descontos e situação operacional. NF válida e status elegível continuam obrigatórios para faturamento; pedidos sem previsão não são atribuídos a um dia. Ex.: NF 28/12, entrega 29/12: contabilizado em 29/12. As demais abas preservam seus critérios atuais, identificados no aviso. O resumo WhatsApp continua sendo previsão de pedidos habilitados, inclusive sem NF. Consultas por base de data são reaproveitadas até nova consulta ou importação.
+
+
+### Admin automático
+A conta administrativa ativa do tipo admin recebe automaticamente as nove permissões do Dashboard; os demais perfis continuam com habilitação individual e escopo por loja.
