@@ -134,3 +134,23 @@
 #painelDashboard .dash-ruptura-stock{max-height:46vh;overflow:auto;border:1px solid #d6dee7;border-radius:8px;padding:10px;margin:10px 0}
 #painelDashboard .dash-ruptura-stock label{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px;align-items:center;padding:6px 4px;border-bottom:1px solid #dce2e8}
 #painelDashboard .dash-ruptura-stock input{min-width:0;width:100%;text-align:right}
+
+/* Relatório de rupturas: hierarquia, controles compactos e linhas responsivas. */
+#painelDashboard .dash-ruptura-modal{display:grid;gap:12px}
+#painelDashboard .dash-ruptura-modal h4{margin:12px 0 8px;font-size:15px}
+#painelDashboard .dash-ruptura-modal .dash-ruptura-filtros{margin:0;align-items:end;padding:12px;border:1px solid #d6dee7;border-radius:10px;background:#f5f7fa}
+#painelDashboard .dash-ruptura-modal .dash-ruptura-filtros input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;margin:0;accent-color:#bf173d}
+#painelDashboard .dash-ruptura-modal .dash-ruptura-check{display:flex;align-items:center;gap:9px;min-height:42px}
+#painelDashboard .dash-ruptura-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#painelDashboard .dash-ruptura-indicador{display:grid;gap:8px;padding:13px;border:1px solid #d6dee7;border-radius:10px;background:#f5f7fa}
+#painelDashboard .dash-ruptura-indicador span{font-size:12px;color:#475569}
+#painelDashboard .dash-ruptura-indicador strong{font-size:23px;font-variant-numeric:tabular-nums}
+#painelDashboard .dash-ruptura-grupo{margin:6px 0;border:1px solid #d6dee7;border-radius:8px;background:#f5f7fa}
+#painelDashboard .dash-ruptura-grupo summary{display:list-item;padding:10px 12px;cursor:pointer;font-weight:600}
+#painelDashboard .dash-ruptura-grupo summary strong{float:right;color:#a11937;font-variant-numeric:tabular-nums;margin-left:12px}
+#painelDashboard .dash-ruptura-lista{padding:0 12px 8px}
+#painelDashboard .dash-ruptura-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #dbe1e8;padding:8px 0;font-size:13px}
+#painelDashboard .dash-ruptura-linha strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+#painelDashboard .dash-ruptura-secao{padding:12px;border:1px solid #d6dee7;border-radius:10px}
+#painelDashboard .dash-ruptura-modal [hidden]{display:none!important}
+@media(max-width:600px){#painelDashboard .dash-ruptura-linha{align-items:flex-start;flex-direction:column;gap:4px}#painelDashboard .dash-ruptura-modal .dash-ruptura-filtros label{min-width:0;max-width:100%}}
