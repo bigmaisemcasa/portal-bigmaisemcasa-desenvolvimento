@@ -309,3 +309,7 @@ Manual geral PDF complementado com rotina diária e fórmulas, manual específic
 
 ### Coletor — preferência de substituição (29/12/2026)
 Exibição por pedido e na baixa; Cancelar item oculta novas sugestões e preserva registro anterior em correção. Uso de opcao_troca já importada; projeção adicional no retorno legado, snapshot preservado. Sem alterar baixas ou fila offline. Manual Markdown e ajuda atualizados; capítulo 9 do PDF a revisar. Homologação física e publicação em produção pendentes.
+
+
+### Dashboard — relatório executivo de rupturas e entregadores (29/12/2026)
+RPC por data NF e escopo autorizado; ranking de rupturas integrais sem composições, PDF nativo e estoque C5 manual opcional por loja/data. Entregadores por função, loja e data de lançamento. Valor médio por pedido; produtividade comercial ainda exige fonte confirmada. Manual HTML/Markdown, cálculos e ajuda atualizados; PDF geral pendente.

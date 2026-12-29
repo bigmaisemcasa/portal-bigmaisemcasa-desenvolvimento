@@ -15,7 +15,7 @@ O [Manual do Dashboard](MANUAL-DASHBOARD.md) consolida todos os indicadores, fó
 |---|---|---|
 | Pedidos | Contagem de pedidos habilitados | Data prevista e lojas autorizadas |
 | Venda prevista | SUM(pedidos.valor_origem) | Somente valores conhecidos; sem recálculo por itens |
-| Tíquete previsto | Venda prevista | Pedidos com valor atual informado |
+| Valor médio por pedido | Venda prevista | Pedidos com valor atual informado |
 | % entregas | Pedidos ENTREGA | Todos os habilitados x 100 |
 | % retiradas | Pedidos RETIRADA | Todos os habilitados x 100 |
 | Já faturados | Habilitados que atendem ao critério fiscal | NF de qualquer data |
@@ -138,3 +138,9 @@ Em Colaboradores, as permissões do grupo Dashboard são editáveis para perfis 
 
 ## Auditoria de 28/12/2026 — referência vigente
 Consulte [relatório técnico](DASHBOARD-AUDITORIA-20261228.md) e [manual operacional consolidado](MANUAL-DASHBOARD.md). As fases acima são histórico; as fórmulas vigentes são as do manual consolidado. Conciliação preserva fórmula original; valor residual em linha inativa fica pendente. Indicadores de vendas e inclusões exigem linha atendida. O tíquete médio geral usa todos os pedidos com valor final informado.
+
+
+## 13. Relatório executivo de rupturas e entregadores
+Na aba Produtos, abra Relatório de rupturas (PDF). Selecione o período pela data da nota fiscal e as lojas autorizadas; consulte e baixe o PDF. Panorama com total de rupturas, pedidos afetados, valor original removido, participação por departamento e cobertura do Top 10. Cada departamento mostra até dez SKUs por ocorrências, com desempate por valor original e SKU. Só itens originalmente pedidos e totalmente removidos (quantidade final zero, original positiva, flag cortado), motivo Não encontrado, excluindo todos os SKUs de composição cadastrados. Outros motivos e inconsistências são informados separadamente. Quantidade removida = soma da original, sem misturar UN/KG; unidade conflitante fica indisponível. % SKU = rupturas / linhas originais solicitadas do SKU e departamento; % depto = rupturas do SKU / total de rupturas do departamento; % Top 10 = rupturas dos dez SKUs / total do departamento. Exemplo: SKU em 20 linhas originais com 4 rupturas, em departamento com 40 rupturas: 20% do SKU e 10% do departamento. Valor original é demanda removida, não perda financeira confirmada.
+Para incluir estoque C5, selecione uma única loja, marque a opção, informe data e hora (Brasília) e preencha saldo por SKU na unidade indicada. Vazio = N/I; zero = saldo informado. Dados usados apenas no PDF, não gravados. Saldo atual positivo não comprova divergência histórica; conferir estoque da época e unidade. Não há consulta automática ao C5.
+Na aba Entregas, motoristas e ajudantes por loja, nome, dias distintos com lançamento, quantidade, média por dia (quantidade / dias com lançamento) e participação no total da mesma função. Exemplo: 60 entregas em 5 dias = 12 por dia; em total de 300, participação 20%. Não somar ajudantes a motoristas. Lançamentos incluem outros canais e não comprovam vínculo individual com pedidos importados. No resumo diário, Valor médio por pedido substitui Tíquete médio previsto, mantendo a fórmula.

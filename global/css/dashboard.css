@@ -128,3 +128,9 @@
 #painelDashboard .dash-tabela .dash-acao-fixa { min-width:105px; }
 #painelDashboard .dash-paginacao { margin-top:16px; }
 @media(max-width:600px){#painelDashboard .dash-participacao{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;min-height:42px;}#painelDashboard .dash-kpi{grid-template-rows:auto auto 1fr;} }
+
+#painelDashboard .dash-ruptura-filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}
+#painelDashboard .dash-ruptura-filtros label{display:grid;gap:5px;min-width:145px}
+#painelDashboard .dash-ruptura-stock{max-height:46vh;overflow:auto;border:1px solid #d6dee7;border-radius:8px;padding:10px;margin:10px 0}
+#painelDashboard .dash-ruptura-stock label{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px;align-items:center;padding:6px 4px;border-bottom:1px solid #dce2e8}
+#painelDashboard .dash-ruptura-stock input{min-width:0;width:100%;text-align:right}
