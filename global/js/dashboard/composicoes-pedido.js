@@ -9,7 +9,7 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
   let geracaoLista=0,geracaoDetalhe=0,offset=0;
   function renderResumo(d){
     const r=d.resumo,k=el('div',null,'dash-kpis');
-    k.append(cartao('Pedidos com composição',numero(r.pedidos)),cartao('Unidades removidas',numero(r.unidades_removidas)),cartao('Possíveis desmembramentos',numero(r.com_indicio),'Pedidos com remoção e inclusões'),cartao('Removidos sem inclusões',numero(r.sem_inclusoes),'Pedidos'),cartao('Valor original removido',dinheiro(r.valor_removido)));
+    k.append(cartao('Pedidos com composição',numero(r.pedidos)),cartao('Unidades removidas',numero(r.unidades_removidas)),cartao('Possíveis desmembramentos',numero(r.com_indicio),'Pedidos com remoção e inclusões'),cartao('Removidos sem inclusões',numero(r.sem_inclusoes),'Pedidos'),cartao('Valor original removido',dinheiro(r.valor_removido)),cartao('Faturamento direto das cestas',dinheiro(r.valor_comp_faturado),'Somente SKUs de composição ativos'),cartao('Valor de inclusões candidatas',dinheiro(r.valor_inclusoes_candidatas),'Pedidos com cesta removida; não é atribuição confirmada'),cartao('Faturamento dos pedidos com cestas',dinheiro(r.valor_total_pedidos),numero(r.pedidos_sem_valor)+' pedidos sem valor informado'));
     resumo.replaceChildren(k,el('p','As inclusões são candidatas, não componentes confirmados. O valor final de cada SKU composto é o valor faturado no próprio SKU; não atribui valores de outras linhas.','nota'),tabela('Composições por modelo',['SKU','Modelo','Pedidos','Unidades originais','Unidades faturadas no SKU','Unidades removidas','% removidas das originais','Valor original','Valor faturado no SKU'],d.modelos.map(x=>[x.sku,x.descricao,numero(x.pedidos),numero(x.unidades_originais),numero(x.unidades_faturadas),numero(x.unidades_removidas),percentual(x.unidades_removidas,x.unidades_originais),dinheiro(x.valor_original),dinheiro(x.valor_faturado_sku)])));
   }
   function receitasPorModelo(d){
@@ -39,7 +39,7 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
       if(d.total!==1||!Array.isArray(d.itens)||!Array.isArray(d.referencias))throw Error('Pedido indisponível');
       const x=d.pedidos?.[0],k=el('div',null,'dash-kpis');
       if(!x||x.pedido!==p.pedido||x.loja_id!==p.loja_id)throw Error('Pedido divergente');
-      k.append(cartao('Valor original de referência',dinheiro(x.valor_removido)),cartao('Valor dos produtos adicionados',dinheiro(x.valor_adicionado),'Valor faturado dos SKUs adicionados; pode incluir itens avulsos'),cartao('Variação em relação à referência',dinheiro(x.diferenca_indicativa),percentual(x.diferenca_indicativa,x.valor_removido)+' · Variação esperada, não é erro por si só'));
+      k.append(cartao('Valor faturado do pedido',dinheiro(x.valor_pedido)),cartao('Faturamento direto da composição',dinheiro(x.valor_comp_faturado)),cartao('Valor original de referência',dinheiro(x.valor_removido)),cartao('Valor dos produtos adicionados',dinheiro(x.valor_adicionado),'Valor faturado dos SKUs adicionados; pode incluir itens avulsos'),cartao('Variação em relação à referência',dinheiro(x.diferenca_indicativa),percentual(x.diferenca_indicativa,x.valor_removido)+' · Variação esperada, não é erro por si só'));
       const cab=['SKU','Produto','Unidade','Qtd. original','Qtd. final','Valor original','Valor final','Situação'];
       const linha=i=>[i.sku,i.descricao,i.unidade,numero(i.qtd_original),numero(i.qtd_origem),dinheiro(i.valor_original),dinheiro(i.valor_origem),i.cortado?'Removido':i.incluido?'Adicionado':'Original'];
       const fechar=el('button','Fechar pedido','sec');fechar.type='button';fechar.onclick=()=>{geracaoDetalhe++;detalhe.replaceChildren();};
@@ -71,9 +71,9 @@ function portalDashboardComposicoes({host,consultar,filtros,podeAcessar,el,tabel
         abrir.disabled=seletor.value==='';
       };
       abrir.onclick=()=>{if(seletor.value!=='')selecionar(Number(seletor.value),true);};
-      const linhas=d.pedidos.map(x=>[x.loja,x.pedido,data(x.data),numero(x.unidades_removidas),numero(x.linhas_adicionadas),dinheiro(x.valor_removido),dinheiro(x.valor_adicionado),dinheiro(x.diferenca_indicativa),percentual(x.diferenca_indicativa,x.valor_removido),rotulos[x.situacao]||'A conferir']);
+      const linhas=d.pedidos.map(x=>[x.loja,x.pedido,data(x.data),numero(x.unidades_removidas),numero(x.linhas_adicionadas),dinheiro(x.valor_comp_faturado),dinheiro(x.valor_pedido),dinheiro(x.valor_removido),dinheiro(x.valor_adicionado),dinheiro(x.diferenca_indicativa),percentual(x.diferenca_indicativa,x.valor_removido),rotulos[x.situacao]||'A conferir']);
       const indices=new Map(linhas.map((linha,i)=>[linha,i]));
-      const sec=tabela('Pedidos com composições',['Loja','Pedido','Data NF','Unidades removidas','Inclusões candidatas (linhas)','Valor removido','Valor de inclusões','Variação (R$)','Variação (%)','Situação'],linhas,linha=>{
+      const sec=tabela('Pedidos com composições',['Loja','Pedido','Data NF','Unidades removidas','Inclusões candidatas (linhas)','Faturado no SKU composto','Faturado no pedido','Valor removido','Valor de inclusões','Variação (R$)','Variação (%)','Situação'],linhas,linha=>{
         const indice=indices.get(linha),p=d.pedidos[indice];
         const b=el('button','Conferir','sec');b.type='button';
         b.setAttribute('aria-label','Conferir pedido '+p.pedido+' · '+p.loja);

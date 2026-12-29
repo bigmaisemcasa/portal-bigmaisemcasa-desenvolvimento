@@ -47,6 +47,7 @@
       ['Resultado','Confira as horas trabalhadas e eventuais diferenças; o cálculo é um auxiliar e não altera a folha.']
     ]},
     dashboard:{titulo:'Dashboard',passos:[
+      ['Separadores, turnos e comissões','Produtividade usa a coluna SEPARADORES de Rotas, por chapa e data NF, sem duplicar pedidos com múltiplos nomes. Entregas apresenta turno e comissões registradas quando autorizado. Composições distingue faturamento direto, inclusões candidatas e faturamento do pedido.'],
       ['Rupturas e entregadores','Em Produtos, Relatório de rupturas (PDF) gera Top 10 por departamento de faltas integrais, sem composições; estoque C5 manual opcional por loja. Em Entregas, consulte motoristas e ajudantes por loja, sem somar as funções.'],
       ['Rotina diária','Resumo diário: selecione a data prevista de entrega ou retirada (hoje por padrão) e a loja; copie a previsão para WhatsApp. Inclui pedidos habilitados, mesmo sem NF. Itens são linhas ativas; volumes são a soma das quantidades em UN e KG, com até três casas decimais. Não é faturamento efetivo. Importar pedidos abre a mesma rotina de Produção, apenas para quem possui autorização de importação. Selecione Completo e Rotas da mesma extração, valide, confirme e feche para atualizar os indicadores.'],
       ['Manual e bases de cálculo','Abra Manual do Dashboard no topo da janela para consultar fórmulas, exemplos, percentuais e regras por aba. Os cartões distinguem faturamento, comparação e cobertura; use Conciliação para investigar diferenças.'],

@@ -317,3 +317,12 @@ RPC por data NF e escopo autorizado; ranking de rupturas integrais sem composiç
 
 ### Complemento do manual e validação de cache (29/12/2026)
 Capítulo de rupturas e entregadores acrescentado ao PDF operacional. Atualizados testes de versão estática do coletor para a preferência de troca, preservando verificações de cache, identidade e fila offline. PDF executivo com geração local; estoque opcional não persistido.
+
+
+### Complemento — separadores, turnos, comissões e composições (29/12/2026)
+A coluna opcional SEPARADORES (Rotas) é importada como texto. O formato individual é CHAPA - NOME. Pedidos com vários responsáveis, formato não reconhecido ou sem informação ficam em categorias separadas, sem atribuir o mesmo pedido integralmente a mais de uma pessoa. Em Produtividade, pedidos, linhas ativas, UN, KG, valor final do pedido e participação por chapa/loja usam data NF; % = pedidos da linha / total faturado no escopo. Não mede horas trabalhadas nem comissão. A ausência da coluna em arquivo legado preserva a informação anterior; quando a coluna existe, o valor vazio pode limpar a informação em uma nova importação. Reenvio idêntico apenas completa dado ausente quando o pedido ainda pertence ao lote original. Para recuperar histórico, exporte e importe novamente os arquivos de origem, conferindo cobertura.
+Turno: TURNO_ENTREGA_RETIRADA de Rotas, agrupado por loja, modalidade e descrição de atendimento; remove prefixo técnico de código/loja/modalidade quando reconhecido, mantendo os demais valores. Exibe pedidos, faturamento e % sobre todos os faturados do período.
+Comissões: soma de valor_comissao dos lançamentos de motoristas e ajudantes, por data de lançamento e loja, separadas por função e total financeiro. Ausências sinalizadas; não confundir comissão registrada com pagamento. Exige Consultar Entregas além da permissão de Dashboard Entregas. Quantidade de entregas não é somada entre funções.
+Composições: faturamento direto = soma de valor_origem de linhas compostas ativas com quantidade positiva. Inclusões candidatas = valor dos demais SKUs incluídos em pedidos com composição removida, sem afirmar que integram a cesta. Faturamento dos pedidos com cestas = soma do valor final do pedido uma vez por pedido; inclui outros produtos e taxas/descontos da origem, não é venda exclusiva de cestas. Não somar estes três indicadores nem deduzir do faturamento geral. Valores incompletos sinalizados; não há atribuição confirmada de inclusões a cada cesta.
+
+Implementação no desenvolvimento; PDF geral a sincronizar. Produção não alterada.

@@ -21,7 +21,7 @@ BEGIN
     SELECT DISTINCT p.sku FROM bigmais_exp.produtos p JOIN bigmais_exp.cestas_composicoes_v1 c ON c.produto_id=p.id
     WHERE EXISTS(SELECT 1 FROM bigmais_exp.cestas_composicao_itens_v1 ci WHERE ci.cesta_id=c.id)
   ), pedidos AS MATERIALIZED (
-    SELECT p.id,p.loja_id,p.pedido_id,p.data_nota_fiscal,l.rotulo FROM bigmais_exp.pedidos p JOIN lojas l ON l.id=p.loja_id
+    SELECT p.id,p.loja_id,p.pedido_id,p.data_nota_fiscal,p.valor_origem valor_pedido,l.rotulo FROM bigmais_exp.pedidos p JOIN lojas l ON l.id=p.loja_id
     WHERE p.arquivado_em IS NULL AND p.status_origem IN ('ENTREGUE','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA')
       AND btrim(p.nota_fiscal) ~ '^[0-9]+$' AND btrim(p.nota_fiscal) !~ '^0+$'
       AND p.data_nota_fiscal BETWEEN p_inicio AND p_fim AND (p_pedido IS NULL OR p.pedido_id=p_pedido)
@@ -39,9 +39,12 @@ BEGIN
       count(*) FILTER(WHERE removido_comp) linhas_removidas,
       coalesce(sum(qtd_original) FILTER(WHERE removido_comp),0) unidades_removidas,
       CASE WHEN count(*) FILTER(WHERE removido_comp AND valor_original IS NULL)=0 THEN coalesce(sum(valor_original) FILTER(WHERE removido_comp),0) END valor_removido,
+      p.valor_pedido,
+      count(*) FILTER(WHERE composto AND NOT cortado AND qtd_origem>0) linhas_comp_faturadas,
+      CASE WHEN count(*) FILTER(WHERE composto AND NOT cortado AND qtd_origem>0 AND valor_origem IS NULL)=0 THEN coalesce(sum(valor_origem) FILTER(WHERE composto AND NOT cortado AND qtd_origem>0),0) END valor_comp_faturado,
       count(*) FILTER(WHERE candidato) linhas_adicionadas,
       CASE WHEN count(*) FILTER(WHERE candidato AND valor_origem IS NULL)=0 THEN coalesce(sum(valor_origem) FILTER(WHERE candidato),0) END valor_adicionado
-    FROM pedidos p JOIN itens i ON i.pedido_pk=p.id GROUP BY p.id,p.loja_id,p.rotulo,p.pedido_id,p.data_nota_fiscal
+    FROM pedidos p JOIN itens i ON i.pedido_pk=p.id GROUP BY p.id,p.loja_id,p.rotulo,p.pedido_id,p.data_nota_fiscal,p.valor_pedido
   ), classificados AS MATERIALIZED (
     SELECT x.*,
       CASE WHEN linhas_removidas=0 THEN 'SEM_REMOCAO_INTEGRAL'
@@ -55,15 +58,15 @@ BEGIN
   ), modelos AS (
     SELECT sku,max(descricao) descricao,count(DISTINCT pedido_pk) pedidos,
       sum(qtd_original) FILTER(WHERE NOT incluido) unidades_originais,
-      sum(qtd_origem) unidades_faturadas,
+      coalesce(sum(qtd_origem) FILTER(WHERE NOT cortado AND qtd_origem>0),0) unidades_faturadas,
       coalesce(sum(qtd_original) FILTER(WHERE removido_comp),0) unidades_removidas,
       CASE WHEN count(*) FILTER(WHERE NOT incluido AND valor_original IS NULL)=0 THEN sum(valor_original) FILTER(WHERE NOT incluido) END valor_original,
-      CASE WHEN count(*) FILTER(WHERE valor_origem IS NULL)=0 THEN sum(valor_origem) END valor_faturado_sku
+      CASE WHEN count(*) FILTER(WHERE NOT cortado AND qtd_origem>0 AND valor_origem IS NULL)=0 THEN coalesce(sum(valor_origem) FILTER(WHERE NOT cortado AND qtd_origem>0),0) END valor_faturado_sku
     FROM itens WHERE composto GROUP BY sku
   )
   SELECT jsonb_build_object(
     'total',(SELECT count(*) FROM classificados),
-    'resumo',(SELECT jsonb_build_object('pedidos',count(*),'com_remocao',count(*) FILTER(WHERE linhas_removidas>0),'com_indicio',count(*) FILTER(WHERE linhas_removidas>0 AND linhas_adicionadas>0),'sem_inclusoes',count(*) FILTER(WHERE linhas_removidas>0 AND linhas_adicionadas=0),'unidades_removidas',coalesce(sum(unidades_removidas),0),'valor_removido',CASE WHEN count(*) FILTER(WHERE valor_removido IS NULL)=0 THEN sum(valor_removido) END) FROM classificados),
+    'resumo',(SELECT jsonb_build_object('valor_comp_faturado',CASE WHEN count(*) FILTER(WHERE valor_comp_faturado IS NULL)=0 THEN sum(valor_comp_faturado) END,'valor_inclusoes_candidatas',CASE WHEN count(*) FILTER(WHERE linhas_removidas>0 AND valor_adicionado IS NULL)=0 THEN sum(valor_adicionado) FILTER(WHERE linhas_removidas>0) END,'valor_total_pedidos',sum(valor_pedido),'pedidos_sem_valor',count(*) FILTER(WHERE valor_pedido IS NULL),'pedidos',count(*),'com_remocao',count(*) FILTER(WHERE linhas_removidas>0),'com_indicio',count(*) FILTER(WHERE linhas_removidas>0 AND linhas_adicionadas>0),'sem_inclusoes',count(*) FILTER(WHERE linhas_removidas>0 AND linhas_adicionadas=0),'unidades_removidas',coalesce(sum(unidades_removidas),0),'valor_removido',CASE WHEN count(*) FILTER(WHERE valor_removido IS NULL)=0 THEN sum(valor_removido) END) FROM classificados),
     'modelos',coalesce((SELECT jsonb_agg(to_jsonb(m) ORDER BY m.sku) FROM modelos m),'[]'::jsonb),
     'pedidos',coalesce((SELECT jsonb_agg(to_jsonb(x)-'id' ORDER BY (x.linhas_removidas>0) DESC,x.data DESC,x.loja_id,x.pedido) FROM (SELECT * FROM classificados ORDER BY (linhas_removidas>0) DESC,data DESC,loja_id,pedido LIMIT 10 OFFSET p_offset) x),'[]'::jsonb),
     'itens',CASE WHEN p_pedido IS NOT NULL THEN coalesce((SELECT jsonb_agg(to_jsonb(i)-'pedido_pk'-'id' ORDER BY i.composto DESC,i.candidato DESC,i.cortado DESC,i.id) FROM itens i),'[]'::jsonb) ELSE '[]'::jsonb END,
