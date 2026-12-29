@@ -39,3 +39,7 @@ Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coleto
 - 13 de 18 relações referenciadas pelas SQLs comerciais já existem. As 5 faltantes são novas tabelas de equivalências (3) e grupos Dashboard (2), criadas pelas próprias migrações. Validar colunas, permissões e dados na aplicação de teste; não copiar dados DEV.
 - Ordem corrigida: frontend oficial retrocompatível primeiro (Dashboard oculto sem marcador), atualização dos clientes e encerramento de sessões antigas; migrações de catálogo sem concessão, separadores, equivalências, Dashboard e coletor; Edge oficial compatível; testes; liberar ações para usuários aprovados. Evitar troca de domínio e publicação em cascata do espelho sem controle. A concessão inicial fica explícita e não será feita em massa.
 - A primeira CI da branch isolada encontrou uma expectativa antiga de três colunas na Argox genérica. O teste agora exige o formato oficial de duas colunas e preserva SKU em etiqueta conferida. Validação física continua obrigatória.
+
+
+### Ajuste final do relatório de rupturas
+Usar dashboard-rupturas-v2.sql (data prevista de entrega/retirada) antes de publicar o frontend correspondente; conservar v1 para clientes antigos. Em DEV, consulta de 01 a 29/12 retornou 1.510 faturados, 4.046 rupturas e R$ 74.883,53. Exclusões em página própria; manual geral p. 31 atualizado. Revisar visualmente PDF e interface na homologação.

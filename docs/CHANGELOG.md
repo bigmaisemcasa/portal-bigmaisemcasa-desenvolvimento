@@ -342,3 +342,7 @@ Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coleto
 
 ### Candidata isolada de homologação — paridade Produtos
 Restaurados cadastro pendente, permissões por ação, cache leve e formato Argox do ativo; integradas Equivalências e tentativa densa de impressão. Dashboard somente com catálogo v1 habilitado. Manual Markdown e ajuda contextual alinhados; PDF operacional a revisar após a validação visual. Sem publicação no ativo.
+
+
+### Relatório de rupturas — data prevista e legibilidade (29/12/2026)
+RPC v2 por data prevista de entrega/retirada, sem alterar o contrato fiscal v1. Indicadores de exclusão em página exclusiva, taxas com denominador explícito e janela reorganizada. Manual HTML e Markdown revisados; página 31 do PDF operacional também revisada; validação visual pendente.
