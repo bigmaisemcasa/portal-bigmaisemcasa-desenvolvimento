@@ -372,3 +372,7 @@ Teste transacional DEV: bloqueio sem motivo, cancelamento com motivo e SEPARADOR
 
 ### Identificação da candidata 7.4.0-rc1
 Padronizados metadados, cabeçalho, rodapés e arquivo de versão do desenvolvimento. Apenas identificação visual e de release; nenhuma alteração funcional, de banco, sessão ou fila offline. O pacote oficial converte os quatro rótulos para v7.4.0 apenas na montagem seletiva.
+
+
+### Versionamento uniforme dos aplicativos
+Portal, Coletor, Açougue, Consulta de separação, Minhas Entregas, Cálculo de Horas e Acompanhamento exibem v7.4.0-rc1 no desenvolvimento. A promoção seletiva gera v7.4.0 nos mesmos pontos, preservando as páginas oficiais independentes. O cache estático do coletor muda de versão sem tocar IndexedDB, fila, autenticação ou dados. Se o coletor apresentar aviso de atualização, finalize a operação e use o botão de atualização existente. Os identificadores de cache de módulos não alterados permanecem intencionalmente independentes.

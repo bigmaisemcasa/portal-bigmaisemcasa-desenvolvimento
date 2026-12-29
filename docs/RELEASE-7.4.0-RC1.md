@@ -35,3 +35,9 @@ Regra definitiva (29/12): pedidos com cesta isolados integralmente; valor final 
 Base oficial 77d22eb0169063c1dbd6780d416ff19c4a6d70c5; hotfix de cancelamento posterior incorporado ao DEV e testado com rollback. Pré-verificação atualizada somente após verificar o contrato oficial e as cinco âncoras do importador de separadores. Na publicação não sobrescrever a função oficial: aplicar a migração de separadores sobre a função atual; hotfix idempotente já presente no ativo. A regra integral das cestas é a vigente. Manual PDF revisto nas páginas 22, 26, 31 e 32 e complementado quanto a cancelamento. Revisão visual e backup continuam necessários. Não há autorização de publicação nem alteração do ativo.
 
 Identificação de homologação: v7.4.0-rc1 em index.html, config.js e versao.json. O ativo permanece v7.3.8 até promoção autorizada. RC1 indica candidata, não publicação oficial.
+
+
+### Versionamento uniforme dos aplicativos
+Portal, Coletor, Açougue, Consulta de separação, Minhas Entregas, Cálculo de Horas e Acompanhamento exibem v7.4.0-rc1 no desenvolvimento. A promoção seletiva gera v7.4.0 nos mesmos pontos, preservando as páginas oficiais independentes. O cache estático do coletor muda de versão sem tocar IndexedDB, fila, autenticação ou dados. Se o coletor apresentar aviso de atualização, finalize a operação e use o botão de atualização existente. Os identificadores de cache de módulos não alterados permanecem intencionalmente independentes.
+
+Pacote seletivo atualizado para 38 arquivos. Teste antigo de versão 7.3.4 corrigido; a CI continua exigindo isolamento e integridade.

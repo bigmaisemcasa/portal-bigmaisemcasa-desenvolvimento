@@ -47,9 +47,30 @@ export const ESPECIAIS=[
   "coletor/acougue.html",
   "global/js/novidades-portal.js",
   "global/js/config.js",
-  "versao.json"
+  "versao.json",
+  "consulta-separacao/index.html",
+  "acompanhar/index.html",
+  "entregas/motorista/index.html",
+  "horas/index.html"
 ];
 const CACHE='v740-rc1-20261229';
+function identificarApp(s,p,versao){
+ const meta=/<meta name="portal-versao" content="[^"]+"\s*\/?>/;
+ if(meta.test(s))s=s.replace(meta, '<meta name="portal-versao" content="'+versao+'" />');
+ else {if(!s.includes('<head>'))throw Error('Head ausente: '+p);s=s.replace('<head>','<head><meta name="portal-versao" content="'+versao+'" />');}
+ s=s.replace(/(<span class="badge-versao-cabecalho">)[^<]+(<\/span>)/g,'$1'+versao+'$2');
+ s=s.replace(/(global\/js\/config\.js\?v=)[^"]+/g,'$1'+versao);
+ if(p==='consulta-separacao/index.html'){
+  if(!/<footer>Portal Bigmais em Casa(?: • v[0-9.]+(?:-rc[0-9]+)?)?<\/footer>/.test(s))throw Error('Rodapé consulta divergente');
+  s=s.replace(/<footer>Portal Bigmais em Casa(?: • v[0-9.]+(?:-rc[0-9]+)?)?<\/footer>/,'<footer>Portal Bigmais em Casa • '+versao+'</footer>');
+ }
+ if(p==='acompanhar/index.html'){
+  if(!s.includes('</footer>'))throw Error('Rodapé acompanhamento divergente');
+  s=s.replace(/\s*<div class="versao-app">Portal Bigmais em Casa • [^<]+<\/div>/,'');
+  s=s.replace('</footer>','<div class="versao-app">Portal Bigmais em Casa • '+versao+'</div>\n      </footer>');
+ }
+ return s;
+}
 function uma(s,re){const m=s.match(re);if(!m)throw Error('Contrato ausente: '+re);return m[0];}
 function trocar(s,re,v){if(!re.test(s))throw Error('Contrato ausente: '+re);return s.replace(re,()=>v);}
 const linha=(s,ativo,re)=>trocar(s,re,uma(ativo,re));
@@ -68,7 +89,12 @@ export function montarOverlay(lerAtivo,lerCandidata){
  p='coletor/app.mjs';s=o[p];a=lerAtivo(p);
  for(const re of [/^const BASE = .*,$/m,/^\s*KEY = .*,$/m,/^\s*!\[.*recuperar-senha\.html.*\.includes\(callback\.href\)$/m])s=linha(s,a,re);
  s=trocar(s,/\/functions\/v1\/bigmais-producao-dev/,'/functions/v1/bigmais-producao');o[p]=s;
- for(const p of ['coletor/index.html','coletor/acougue.html'])o[p]=linha(o[p],lerAtivo(p),/^\s*content="default-src 'self'; connect-src[^\n]+$/m);
+ for(const p of ['coletor/index.html','coletor/acougue.html']){
+  o[p]=linha(o[p],lerAtivo(p),/^\s*content="default-src 'self'; connect-src[^\n]+$/m);
+  o[p]=o[p].replace(/v7\.4\.0-rc1(?=["<])/g,'v7.4.0');
+ }
+ // Demais Apps: preservar integralmente o arquivo oficial, mudando apenas a identificação da versão.
+ for(const p of ["consulta-separacao/index.html","acompanhar/index.html","entregas/motorista/index.html","horas/index.html"])o[p]=identificarApp(lerAtivo(p),p,'v7.4.0');
  p='coletor/offline.mjs';s=o[p];a=lerAtivo(p);
  for(const re of [/^\s*const r = indexedDB\.open\(.*$/m,/^\s*locks\.request\(.*$/m])s=linha(s,a,re);
  o[p]=s;
