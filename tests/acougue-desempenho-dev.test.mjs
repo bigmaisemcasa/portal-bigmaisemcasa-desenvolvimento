@@ -100,3 +100,99 @@ test('tablet preserva consulta da fila e revalidação, separa o histórico e n�
   assert.match(offline, /reconciliar\(depois, e\) !== 'aplicado'/);
   assert.match(offline, /fila: s.fila.slice\(1\)/);
 });
+
+// Testa o ciclo real de criação e sincronização com adaptadores simulados.
+// Não substitui a validação de IndexedDB e da reconciliação física em aparelho.
+async function offlineSimulado({ somentePendencias, pendente = false, falhar = false, rede = true }) {
+  const timers = new Map(), listeners = new Map(), chamadas = [], gravacoes = [];
+  let timerId = 0, aplicado = false, liberado = false;
+  const navegador = { locks: {}, onLine: rede };
+  const entrada = { id: 'e1', op: 'coletor_baixar',
+    dados: { designacao_id: 'd1', item_id: 'i1', quantidade: '1' } };
+  const estado = { base: [], fila: pendente ? [entrada] : [], catalogo: {}, carregado: false };
+  const fonte = ler('coletor/offline.mjs');
+  const codigo = fonte.slice(fonte.indexOf('export async function criarOffline'))
+    .replace('export async function', 'async function');
+  const dependencias = {
+    navigator: navegador, globalThis: { indexedDB: {} },
+    AbortSignal: { timeout: () => ({}) },
+    window: {
+      addEventListener: (nome, fn) => listeners.set(nome, fn),
+      removeEventListener: nome => listeners.delete(nome),
+    },
+    setTimeout: (fn, ms) => { const id = ++timerId; timers.set(id, { fn, ms }); return id; },
+    clearTimeout: id => timers.delete(id),
+    adquirirBloqueioColetor: async () => () => { liberado = true; },
+    abrirDB: async () => ({ close() {} }), lerDB: async () => estado,
+    salvarDB: async (_, __, n) => gravacoes.push(n),
+    projetarFila: s => ({ itens: s.base, conflito: null }), projetar: s => s.base,
+    reconciliar: rs => rs[0]?.confirmado ? 'aplicado' : 'enviar',
+    falhaComunicacaoRetomavel: () => true,
+    navegadorListaInicialValida: () => false,
+  };
+  const criar = new Function(...Object.keys(dependencias), codigo + '\nreturn criarOffline;')
+    (...Object.values(dependencias));
+  const offline = await criar({
+    uid: 'u1', atual: () => true, notificar() {}, somentePendencias,
+    remoto: async op => {
+      chamadas.push(op);
+      if (op === 'coletor_listar') return { modo: 'DEPARTAMENTOS', itens: [{ confirmado: aplicado }] };
+      if (falhar) throw Error('Não confirmado');
+      aplicado = true;
+      return { modo: 'EXECUCAO', designacao_id: 'd1', item_id: 'i1' };
+    },
+  });
+  return { offline, chamadas, timers, gravacoes, listeners, navegador,
+    async rodar() { const job = timers.values().next().value; if (job) { timers.delete(timers.keys().next().value); await job.fn(); } },
+    async fechar() { offline.fechar(); await Promise.resolve(); assert.equal(liberado, true); }
+  };
+}
+test('tablet sem pendências não consulta fila convencional nem agenda polling após reconectar', async () => {
+  const f = await offlineSimulado({ somentePendencias: true });
+  assert.deepEqual(f.chamadas, []);
+  assert.equal(f.timers.size, 0);
+  f.listeners.get('online')();
+  assert.equal(f.timers.size, 0);
+  assert.equal(f.offline.pendentes(), 0);
+  await f.fechar();
+});
+test('coletor comum mantém consulta inicial e ciclo de atualização', async () => {
+  const f = await offlineSimulado({ somentePendencias: false });
+  assert.deepEqual(f.chamadas, ['coletor_listar']);
+  assert.equal(f.timers.values().next().value.ms, 30000);
+  await f.rodar();
+  assert.equal(f.chamadas.length, 2);
+  assert.equal(f.timers.values().next().value.ms, 30000);
+  await f.fechar();
+});
+test('tablet com pendência concilia, confirma, persiste e interrompe polling vazio', async () => {
+  const f = await offlineSimulado({ somentePendencias: true, pendente: true });
+  assert.equal(f.timers.values().next().value.ms, 0);
+  await f.rodar();
+  assert.deepEqual(f.chamadas, ['coletor_listar', 'coletor_baixar', 'coletor_listar']);
+  assert.equal(f.offline.pendentes(), 0);
+  assert.equal(f.gravacoes.at(-1).fila.length, 0);
+  assert.equal(f.timers.size, 0);
+  await f.fechar();
+});
+test('falha na conciliação preserva a pendência e a nova tentativa', async () => {
+  const f = await offlineSimulado({ somentePendencias: true, pendente: true, falhar: true });
+  await f.rodar();
+  assert.equal(f.offline.pendentes(), 1);
+  assert.equal(f.gravacoes.length, 0);
+  assert.equal(f.timers.values().next().value.ms, 10000);
+  await f.fechar();
+});
+test('sem internet mantém pendência sem consultar servidor e tenta novamente ao reconectar', async () => {
+  const f = await offlineSimulado({ somentePendencias: true, pendente: true, rede: false });
+  await f.rodar();
+  assert.deepEqual(f.chamadas, []);
+  assert.equal(f.offline.pendentes(), 1);
+  assert.equal(f.timers.values().next().value.ms, 10000);
+  f.navegador.onLine = true;
+  f.listeners.get('online')();
+  await f.rodar();
+  assert.equal(f.offline.pendentes(), 0);
+  assert.equal(f.timers.size, 0);
+  await f.fechar();
+});
