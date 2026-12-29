@@ -1,3 +1,4 @@
+import { textoPdf, validarPdf } from './helpers/manual-pdf.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -53,7 +54,7 @@ test('manual interno e PDF explicam máscara móvel e limites de escopo',()=>{
  assert.ok(manual.includes('vírgula se desloca a cada número digitado'));
  assert.ok(manual.includes('Devolução/Troca'));
  assert.ok(ajuda.includes('a vírgula acompanha a digitação'));
- assert.ok(pdf.includes('No peso da cesta'));
+ assert.match(textoPdf(pdf),/digitação somente com números é interpretada como gramas/);
  const xref=pdf.match(/startxref\n(\d+)\n%%EOF/);
  assert.ok(xref);
  assert.equal(pdf.slice(Number(xref[1]),Number(xref[1])+5),'xref\n');
