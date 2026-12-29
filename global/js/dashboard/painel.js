@@ -1,6 +1,6 @@
 'use strict';
 // Consulta real por demanda. Dados agregados e escopo definidos no servidor.
-function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarComposicoes, consultarAcompanhamento, podeImportar=()=>false, montarImportacao}) {
+function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarPrevisao, consultarComposicoes, consultarAcompanhamento, podeImportar=()=>false, montarImportacao}) {
   const root = document.getElementById('dashboardConteudo');
   let geracao=0, fecharJanela=null;
   const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -172,23 +172,15 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const partes=Object.fromEntries(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(agora).map(p=>[p.type,p.value]));
     return partes.year+'-'+partes.month+'-'+partes.day;
   }
-  function mensagemDiaria(d,loja,hoje=diaVigente()){
-    const r=d.resumo;
-    if(d.inicio!==d.fim||!r||!Number.isSafeInteger(Number(r.pedidos)))throw Error('Resumo diário inválido');
-    const n=Number(r.pedidos),faltam=Number(r.sem_final),comparaveis=Number(r.comparaveis),conhecidos=n-faltam;
-    const linhas=['*RESUMO DE VENDAS | '+data(d.inicio)+'*',loja];
-    if(d.inicio===hoje)linhas.push('Parcial do dia · conforme última importação');
-    if(!n)return [...linhas,'','Nenhum pedido faturado registrado nesta base. Confira a importação.'].join('\n');
-    linhas.push('','Faturamento: *'+dinheiro(r.valor_faturado)+'*','Pedidos faturados: '+numero(n),'Entregas: '+numero(r.entregas)+' ('+percentual(r.entregas,n)+') | Retiradas: '+numero(r.retiradas)+' ('+percentual(r.retiradas,n)+')','Tíquete médio: '+dinheiro(conhecidos>0&&r.valor_faturado!=null?Number(r.valor_faturado)/conhecidos:null));
-    const outros=n-Number(r.entregas)-Number(r.retiradas);
-    if(outros>0)linhas.push('Outras modalidades: '+numero(outros));
-    if(r.inicial!=null&&r.final!=null&&comparaveis>0){
-      const delta=Number(r.inicial)-Number(r.final);
-      linhas.push('Valor inicial: '+dinheiro(r.inicial)+(comparaveis!==n?' (comparável)':''),(delta<0?'Acréscimo':'Redução')+': '+dinheiro(Math.abs(delta))+' ('+percentual(Math.abs(delta),r.inicial)+')'+(comparaveis!==n?' | '+numero(comparaveis)+' comparáveis':''));
-      if(comparaveis!==conhecidos)linhas.push('Valor final comparável: '+dinheiro(r.final));
-    }else linhas.push('Comparação inicial/final: indisponível');
-    if(faltam>0)linhas.push('Atenção: '+numero(faltam)+' pedidos sem valor final; faturamento parcial.');
-    if(d.base_inicio&&d.inicio<d.base_inicio||d.base_fim&&d.fim>d.base_fim)linhas.push('Atenção: data fora da cobertura disponível.');
+  function mensagemDiaria(d,loja){
+    const r=d?.resumo,n=Number(r?.pedidos);
+    if(!d?.data||!r||!Number.isSafeInteger(n)||n<0)throw Error('Previsão inválida');
+    const entregas=Number(r.entregas),retiradas=Number(r.retiradas),faturados=Number(r.faturados),pendentes=Number(r.a_faturar),faltam=Number(r.sem_valor);
+    if(![entregas,retiradas,faturados,pendentes,faltam].every(v=>Number.isSafeInteger(v)&&v>=0)||entregas+retiradas!==n||faturados+pendentes!==n||faltam>n)throw Error('Totais inconsistentes');
+    const linhas=['*PREVISÃO DE VENDAS | '+data(d.data)+'*',loja,'Conforme última importação'];
+    if(!n)return [...linhas,'','Nenhum pedido habilitado para esta data na base. Confira a importação.'].join('\n');
+    linhas.push('','Venda prevista: *'+dinheiro(r.valor_previsto)+'*','Pedidos: '+numero(n),'Entregas: '+numero(entregas)+' ('+percentual(entregas,n)+')','Retiradas: '+numero(retiradas)+' ('+percentual(retiradas,n)+')','Tíquete médio previsto: '+dinheiro(n>faltam&&r.valor_previsto!=null?Number(r.valor_previsto)/(n-faltam):null),'Já faturados: '+numero(faturados)+' | A faturar: '+numero(pendentes));
+    if(faltam>0)linhas.push('Atenção: '+numero(faltam)+' pedidos sem valor informado; previsão parcial.');
     return linhas.join('\n');
   }
   function desenhar(){
@@ -314,8 +306,8 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       dia.type='date';dia.value=diaVigente();dia.required=true;
       lojaRel.append(...Array.from(loja.options,o=>new Option(o.text,o.value)));lojaRel.value=loja.value;
       gerar.type=copiar.type='button';copiar.disabled=true;texto.readOnly=true;texto.rows=10;texto.setAttribute('aria-label','Mensagem para WhatsApp');msg.setAttribute('role','status');
-      const filtros=el('div',null,'dash-filtros');filtros.append(campo('Data da NF',dia),campo('Loja',lojaRel),gerar);
-      j.corpo.append(el('p','Por padrão, hoje. A venda do dia é parcial até o fechamento e depende da última importação.','nota'),filtros,texto,copiar,msg);
+      const filtros=el('div',null,'dash-filtros');filtros.append(campo('Data prevista de atendimento',dia),campo('Loja',lojaRel),gerar);
+      j.corpo.append(el('p','Por padrão, hoje. Previsão por data de entrega ou retirada, incluindo pedidos habilitados ainda não faturados. Confira a última importação.','nota'),filtros,texto,copiar,msg);
       let seq=0;
       function invalidar(){seq++;texto.value='';copiar.disabled=true;gerar.disabled=false;msg.textContent='Gere o resumo com os filtros escolhidos.';}
       dia.onchange=lojaRel.onchange=invalidar;
@@ -323,9 +315,9 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
         if(!j.atual()||ocupado()||!dia.value)return;
         const n=++seq,dt=dia.value,lj=lojaRel.value||null,rotulo=lojaRel.selectedOptions[0]?.text||'Minhas lojas autorizadas';
         gerar.disabled=true;copiar.disabled=true;texto.value='';msg.textContent='Consultando dados reais…';
-        try{const d=await consultar({p_inicio:dt,p_fim:dt,p_loja:lj});
+        try{const d=await consultarPrevisao({p_data:dt,p_loja:lj});
           if(!j.atual()||n!==seq)return;
-          if(d?.inicio!==dt||d?.fim!==dt)throw Error('Período divergente');
+          if(d?.data!==dt)throw Error('Data divergente');
           texto.value=mensagemDiaria(d,rotulo);copiar.disabled=false;msg.textContent='Confira a mensagem e copie para enviar manualmente.';
         }catch{if(j.atual()&&n===seq)msg.textContent='Consulta indisponível. Tente novamente.';}
         finally{if(j.atual()&&n===seq)gerar.disabled=false;}

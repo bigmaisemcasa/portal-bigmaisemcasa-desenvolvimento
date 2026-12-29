@@ -289,3 +289,7 @@ Botão do manual padronizado; resumo de um dia por data NF com cópia manual par
 
 ### Dashboard — resumo do dia vigente
 Data padrão alterada para hoje no fuso America/Sao_Paulo; mensagem sinaliza parcial do dia conforme última importação. Mantidos filtros por data e loja e critério fiscal de faturamento.
+
+
+### Dashboard — previsão diária (29/12/2026)
+Resumo WhatsApp por data prevista de atendimento, status habilitados e valor atual informado. RPC própria, somente leitura, com autorização e escopo por loja. Indicadores fiscais permanecem inalterados. Manual HTML, Markdown e ajuda atualizados; revisão do PDF geral pendente.

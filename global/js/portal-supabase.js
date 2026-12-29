@@ -63,6 +63,7 @@ async function montarImportacaoDashboard({host,atual,aoConcluir}){
   return m.abrirPreviaProducao({autorizar,validarServidor,atual:vivo,host,delegado,pilotoReal:c.piloto_real===true,aoConcluir});
 }
 const gestaoDashboard = portalCriarDashboard({
+  consultarPrevisao: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_previsao_diaria_v1', filtros, true)).data,
   podeImportar:podeImportarDashboard,
   montarImportacao:montarImportacaoDashboard,
   consultarAcompanhamento: async (p_acao,p_dados) => (await post('/rest/v1/rpc/bigmais_exp_dashboard_acompanhamento_v1', {p_acao,p_dados}, true)).data,
