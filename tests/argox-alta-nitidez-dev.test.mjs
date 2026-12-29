@@ -1,3 +1,4 @@
+import { textoPdf, validarPdf } from './helpers/manual-pdf.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -37,7 +38,7 @@ test('Ajuda, manual e PDF explicam novo teste da Argox com 1 etiqueta',()=>{
  assert.ok(manual.includes('**escala 100%'));
  assert.ok(manual.includes('Se o rolo físico tiver outras medidas'));
  assert.ok(ajuda.includes('Imprima 1 página por folha'));
- assert.ok(pdf.includes('Evite 2 paginas por folha'));
+ assert.ok(textoPdf(pdf).includes('Evite 2 páginas por folha'));
  const paginas=(pdf.match(/\/Type \/Page \/Parent/g)||[]).length;
  assert.ok(paginas>=18,'Preservar os capítulos existentes');
  assert.equal(Number(pdf.match(/\/Type \/Pages \/Kids \[[^\]]+\] \/Count (\d+)/)[1]),paginas);
