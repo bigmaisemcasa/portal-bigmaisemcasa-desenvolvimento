@@ -24,3 +24,6 @@ Produção (somente leitura): main 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5. Des
 - EAN: testes locais e SQL DEV; validação física de etiqueta, conferência de sugestões RPC e fila real ainda obrigatórias. Catálogo offline é parcial.
 - C5: não há integração automática ou estoque histórico; preencher saldo por SKU/loja/data. PDF de rupturas gerado localmente, revisão visual real ainda obrigatória.
 - Não se declara candidata apta a produção sem homologação integral. Produção não alterada neste ciclo.
+
+
+Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coletor (33). Estrutura, sumário e paginação conferidos; revisão visual integral na homologação.
