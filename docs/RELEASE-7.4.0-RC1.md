@@ -25,3 +25,5 @@ O script lê o Git oficial no commit fixado e gera apenas o overlay e hashes de 
 Pendências: backup, validação efetiva do overlay na base oficial, conferência visual PDF, testes físicos e autorização. Nenhuma escrita em produção.
 
 Manual PDF da candidata: 34 páginas, complemento de Produtos/permissões/sincronização na p. 34; estrutura validada, renderização e edição oficial pendentes. O overlay de 34 arquivos ainda não inclui o PDF marcado como desenvolvimento. A montagem seletiva foi conferida contra os arquivos oficiais de configuração e identidade; não foi executada uma publicação.
+
+Correção adicional: nomenclaturas de produtos, quadro de qualidade e total potencial das cestas. Atualizar manual PDF, capítulo 18 (Produtos/Composições), na revisão visual. ATENÇÃO: main oficial passou a 77d22eb0169063c1dbd6780d416ff19c4a6d70c5; revalidar base, contratos e overlay antes da promoção. O script permanece bloqueado para base divergente.
