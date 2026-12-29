@@ -40,6 +40,7 @@ jobs:
           test -s docs/MANUAL-DO-USUARIO.pdf
           install -D -m 644 docs/MANUAL-DO-USUARIO.pdf _site/docs/MANUAL-DO-USUARIO.pdf
           install -D -m 644 docs/MANUAL-DASHBOARD.html _site/docs/MANUAL-DASHBOARD.html
+          install -D -m 644 docs/MANUAL-DASHBOARD.pdf _site/docs/MANUAL-DASHBOARD.pdf
           for diretorio in global producao coletor consulta-separacao solicitacoes entregas acompanhar horas home login admin; do
             if test -d "$diretorio"; then
               mkdir -p "_site/$diretorio"
@@ -69,7 +70,8 @@ jobs:
           test ! -d _site/supabase
           test -s _site/docs/MANUAL-DO-USUARIO.pdf
           test -s _site/docs/MANUAL-DASHBOARD.html
-          test "$(find _site/docs -type f | wc -l)" -eq 2
+          test -s _site/docs/MANUAL-DASHBOARD.pdf
+          test "$(find _site/docs -type f | wc -l)" -eq 3
           test -s _site/consulta-separacao/acesso-qr.svg
           test -s _site/coletor/acesso-qr.svg
       - uses: actions/configure-pages@v5
