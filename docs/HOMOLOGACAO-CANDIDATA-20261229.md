@@ -28,5 +28,28 @@ Produção (somente leitura): main 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5. Des
 
 Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coletor (33). Estrutura, sumário e paginação conferidos; revisão visual integral na homologação.
 
+## Preparação isolada (29/12)
+- Branch homologacao/20261229 a partir de 12c64230 (CI anterior aprovada, run 52508723382). Sem deploy automático: workflow novo só testa, sem permissões Pages.
+- Paridade de Produtos: base v7.3.8 preserva pendentes, autorização por ação, filtros com cache e impressão oficial; Equivalências integradas. RPCs de pendências existem em ambos os bancos; não reaplicar migração histórica. PDF geral deverá incorporar pendências e permissões com a revisão visual.
+- Catálogo Dashboard e concessão devem ser separados: o cliente ativo antigo rejeita ações desconhecidas; primeiro preparar cliente compatível (Dashboard oculto até marcador v1), atualizar sessões, depois catálogo/RPCs e concessão explícita aos perfis autorizados. Não executar UPDATE em massa do SQL DEV.
+- Branch de produção não foi criada; o commit do ativo não está acessível como objeto no repositório DEV, portanto portabilidade será por diffs seletivos. Todas as alterações permanecem no repositório DEV.
+
+## Pré-verificação do Supabase oficial — somente leitura
+- 6/6 assinaturas e hashes confirmados pelo script `supabase/homologacao/00-preflight-contratos-ativo.sql`. As 5 âncoras da migração de separadores, a de reenvio, as 2 da preferência e as 3 de identificação EAN em cada RPC foram localizadas exatamente uma vez. Isso comprova compatibilidade textual, não execução da migração.
+- 13 de 18 relações referenciadas pelas SQLs comerciais já existem. As 5 faltantes são novas tabelas de equivalências (3) e grupos Dashboard (2), criadas pelas próprias migrações. Validar colunas, permissões e dados na aplicação de teste; não copiar dados DEV.
+- Ordem corrigida: frontend oficial retrocompatível primeiro (Dashboard oculto sem marcador), atualização dos clientes e encerramento de sessões antigas; migrações de catálogo sem concessão, separadores, equivalências, Dashboard e coletor; Edge oficial compatível; testes; liberar ações para usuários aprovados. Evitar troca de domínio e publicação em cascata do espelho sem controle. A concessão inicial fica explícita e não será feita em massa.
+- A primeira CI da branch isolada encontrou uma expectativa antiga de três colunas na Argox genérica. O teste agora exige o formato oficial de duas colunas e preserva SKU em etiqueta conferida. Validação física continua obrigatória.
+
+
 ### Ajuste final do relatório de rupturas
 Usar dashboard-rupturas-v2.sql (data prevista de entrega/retirada) antes de publicar o frontend correspondente; conservar v1 para clientes antigos. Em DEV, consulta de 01 a 29/12 retornou 1.510 faturados, 4.046 rupturas e R$ 74.883,53. Exclusões em página própria; manual geral p. 31 atualizado. Revisar visualmente PDF e interface na homologação.
+
+## Fechamento da preparação técnica
+- CI anterior: 284 aprovados, 0 falhas, 2 ignorados; desenvolvimento e candidata aprovados (52513161887 e 52513154656). Pré-verificação oficial novamente 6/6; main permanece 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5.
+- Preservado hotfix de sincronização do ativo: timeout de 30 s e códigos HTTP explícitos; teste adicional simula 403/409/500/503 e falha de rede. Não alterar IndexedDB, fila, sessão ou domínio. Cache candidato atualizado.
+- Manifesto de triagem: `docs/HOMOLOGACAO-MANIFESTO-20261229.json`, com caminhos, hashes-base, classificação de diferenças, arquivos exclusivos a preservar e sequência SQL. Não é script de publicação. A lista de módulos de demonstração não constitui entrega de produção.
+- Reversão: main anterior 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5; Edge de produção bigmais-producao v22, JWT true. Preservar versão e código antes da intervenção; snapshot/backup do banco deve ser confirmado pelo responsável antes da janela. Não reverter dados de pedidos ou fila por cópia do ambiente DEV. Se o login ou importação falhar, bloquear concessões novas, interromper publicação e restaurar código/Edge compatíveis; alterações SQL devem ser analisadas caso a caso, sem apagar dados. Não há backup criado neste ciclo.
+- Pendente: portar seletivamente para a base oficial (sem escrita neste ciclo), conferir variantes de ambiente e testes reais, atualizar revisão PDF geral de Produtos e sincronização, homologar etiquetas, fila e relatório PDF; aprovação do responsável antes de liberar. Ordem operacional vigente: cliente retrocompatível e sessão, migrações/Edge, concessão explícita; não aplicar em operação aberta sem janela.
+
+## Homologação efetiva — atualização da base
+Main oficial 77d22eb0169063c1dbd6780d416ff19c4a6d70c5; mudança identificada: cancelamento posterior confirmado por motivo, mantendo data original. O contrato novo do importador é 93d63eacf9f4c6107144809cf574612e. Cinco âncoras de separadores conferidas. A correção foi aplicada ao DEV e passou em teste transacional com rollback. O roteiro anterior de base fica substituído pelo hash atual; a Edge oficial deve ser conferida novamente antes da promoção. Backup, validação física/visual e publicação permanecem bloqueados.

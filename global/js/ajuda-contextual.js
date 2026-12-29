@@ -21,6 +21,7 @@
     producao:{titulo:'Produção e separação',passos:[
       ['Pedidos','As consultas operacionais iniciam em Hoje; selecione Amanhã quando necessário.'],
       ['Designar','Confira rotas, grupos, pedidos e produtos antes de enviar uma designação. Uma designação já enviada não deve ser recalculada ao mudar um pedido comercial.'],
+      ['Sincronização do coletor','Uma resposta HTTP indica que o servidor respondeu, não necessariamente que confirmou o envio. Confira o código de erro e a fila; não apague os dados locais.'],
       ['Preferência de troca no coletor','Cada pedido exibe Cancelar item, Troca autorizada ou Entrar em contato, conforme Rotas. Cancelar item oculta a nova sugestão na falta; a quantidade e o motivo continuam disponíveis. Preferência ausente não significa autorização.'],
       ['Coletor e açougue','O coletor registra a execução física e o tablet do açougue acompanha o preparo. Etiquetas de balança também identificam produtos vendidos por unidade: em UN, conte unidades inteiras; em KG, informe o peso real. O campo variável da etiqueta não define quantidade.'],
       ['Impressão','Mapas e listas são auxiliares de conferência; o faturamento permanece no sistema comercial.']
@@ -65,6 +66,7 @@
       ['Conciliação','Veja pedidos conciliados, divergentes e pendentes. Trocas, devoluções e estornos são separados por data de solicitação e status atual, com valores de EST, vínculos e motivos. Não reduzem automaticamente o faturamento.']
     ]},
     produtos:{titulo:'Cadastro de Produtos e Cestas',passos:[
+      ['Pendentes de cadastro','Abra a guia para consultar produtos ausentes do catálogo. Use Buscar pendências para atualizar ou pesquisar; Limpar volta à lista completa. A consulta não é feita ao abrir a tela principal de Produtos.'],
       ['Consultar produtos','Pesquise por nome, SKU ou EAN; filtre por departamento e unidade. Os resultados são exibidos alfabeticamente, até 25 por página. Use Limpar para reiniciar os filtros.'], 
       ['Novo cadastro','Escolha Unidade ou Kg na lista. Selecione um departamento existente ou use + Novo departamento, ao lado de Cadastrar produto, para incluir outro (somente administrador).'],
       ['Editar produto','Em Consultar, encontre o produto e clique em Editar. Altere EAN, descrição, unidade ou departamento. O SKU permanece fixo para preservar vínculos.'],

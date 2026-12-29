@@ -16,7 +16,7 @@ test('Argox usa linhas próprias em vez de tabela com estilos globais do portal'
   assert.ok(js.includes('class="prod-etiqueta-itens"'));
   assert.ok(js.includes('class="prod-etiqueta-cabecalho"'));
   assert.ok(js.includes('prod-etiqueta-linha'));
-  assert.ok(js.includes("conferido?'13% 18% minmax(0,1fr)':'13% 9% minmax(0,1fr)'"));
+  assert.ok(js.includes("conferido?'14% 20% minmax(0,1fr)':'14% minmax(0,1fr)'"));
   assert.ok(js.includes("'display:grid!important;grid-template-columns:'+colunas+'!important;'"));
   assert.ok(js.includes('prod-etiqueta-cabecalho span'));
   assert.ok(js.includes('prod-etiqueta-linha span'));
@@ -64,5 +64,7 @@ test('Ajuda, manual e PDF registram regra de monocromia térmica',()=>{
   const m=pdf.match(/startxref\n(\d+)\n%%EOF/);
   assert.ok(m);
   assert.equal(pdf.slice(Number(m[1]),Number(m[1])+5),'xref\n');
-  assert.ok(html.includes('dev-argox-20-itens-20261221'));
+  assert.ok(html.includes('dev-paridade-homologacao-20261229'));
 });
+
+test('etiqueta genérica não reserva coluna SKU vazia e a conferida mantém o SKU',()=>{assert.ok(js.includes("(conferido?'<span>'+escapar(x.sku)+'</span>':'')"));assert.ok(js.includes("(conferido?'<span>SKU</span>':'')"));});

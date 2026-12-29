@@ -323,7 +323,7 @@ Capítulo de rupturas e entregadores acrescentado ao PDF operacional. Atualizado
 A coluna opcional SEPARADORES (Rotas) é importada como texto. O formato individual é CHAPA - NOME. Pedidos com vários responsáveis, formato não reconhecido ou sem informação ficam em categorias separadas, sem atribuir o mesmo pedido integralmente a mais de uma pessoa. Em Produtividade, pedidos, linhas ativas, UN, KG, valor final do pedido e participação por chapa/loja usam data NF; % = pedidos da linha / total faturado no escopo. Não mede horas trabalhadas nem comissão. A ausência da coluna em arquivo legado preserva a informação anterior; quando a coluna existe, o valor vazio pode limpar a informação em uma nova importação. Reenvio idêntico apenas completa dado ausente quando o pedido ainda pertence ao lote original. Para recuperar histórico, exporte e importe novamente os arquivos de origem, conferindo cobertura.
 Turno: TURNO_ENTREGA_RETIRADA de Rotas, agrupado por loja, modalidade e descrição de atendimento; remove prefixo técnico de código/loja/modalidade quando reconhecido, mantendo os demais valores. Exibe pedidos, faturamento e % sobre todos os faturados do período.
 Comissões: soma de valor_comissao dos lançamentos de motoristas e ajudantes, por data de lançamento e loja, separadas por função e total financeiro. Ausências sinalizadas; não confundir comissão registrada com pagamento. Exige Consultar Entregas além da permissão de Dashboard Entregas. Quantidade de entregas não é somada entre funções.
-Composições: valor efetivo é a soma do valor final dos pedidos com cesta, incluindo outros produtos. Cada pedido é contado uma vez; valores ausentes são sinalizados.
+Composições: faturamento direto = soma de valor_origem de linhas compostas ativas com quantidade positiva. Inclusões candidatas = valor dos demais SKUs incluídos em pedidos com composição removida, sem afirmar que integram a cesta. Faturamento dos pedidos com cestas = soma do valor final do pedido uma vez por pedido; inclui outros produtos e taxas/descontos da origem, não é venda exclusiva de cestas. Não somar estes três indicadores nem deduzir do faturamento geral. Valores incompletos sinalizados; não há atribuição confirmada de inclusões a cada cesta.
 
 Implementação no desenvolvimento; PDF geral a sincronizar. Produção não alterada.
 
@@ -340,13 +340,31 @@ Planejamento por turno: data prevista, apenas pedidos habilitados, valor atual e
 Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coletor (33). Estrutura, sumário e paginação conferidos; revisão visual integral na homologação.
 
 
+### Candidata isolada de homologação — paridade Produtos
+Restaurados cadastro pendente, permissões por ação, cache leve e formato Argox do ativo; integradas Equivalências e tentativa densa de impressão. Dashboard somente com catálogo v1 habilitado. Manual Markdown e ajuda contextual alinhados; PDF operacional a revisar após a validação visual. Sem publicação no ativo.
+
+
 ### Relatório de rupturas — data prevista e legibilidade (29/12/2026)
 RPC v2 por data prevista de entrega/retirada, sem alterar o contrato fiscal v1. Indicadores de exclusão em página exclusiva, taxas com denominador explícito e janela reorganizada. Manual HTML e Markdown revisados; página 31 do PDF operacional também revisada; validação visual pendente.
 
+### Sincronização do coletor — paridade com o ativo (29/12/2026)
+A candidata preserva o hotfix de produção: aguarda até 30 segundos por operação de comunicação e diferencia ausência de rede de resposta HTTP não confirmada, mostrando o código (por exemplo 403 ou 409). Se não houver confirmação, os registros locais são preservados; não limpar dados do navegador para resolver a falha. Conferir a fila e retomar a sincronização após corrigir a causa. O cadastro de sugestões e as regras de EAN e preferência continuam ativos; a chave de IndexedDB do ambiente não muda.
+
+
+### Preparação 7.4.0-rc1
+Pacote seletivo sem deploy e manual PDF de 34 páginas (Produtos, permissões, Argox e sincronização). Preservação de identidade oficial conferida; revisão visual e edição oficial do PDF pendentes.
+
 ### 29/12/2026 — leitura simplificada de Produtos e Cestas
-O resumo de Produtos separa movimentação (linhas), valores das alterações e qualidade dos dados. Uma linha é um registro de produto, não uma unidade. Inclusões atendidas são linhas adicionadas, não cortadas, com quantidade final positiva. As inclusões de pedidos com cesta são tratadas no grupo de cestas. O percentual das inclusões em pedidos sem cesta divide as linhas do SKU pelo total de linhas incluídas e atendidas dessa categoria, não pelo Top 20. Cortes de produtos comuns excluem todos os pedidos com cesta; faltas registradas são cortes classificados como Não encontrado e não equivalem necessariamente à regra mais restrita do PDF de rupturas.
-Todo pedido faturado que contém SKU de cesta cadastrada, mesmo removido ou incluído, integra o grupo de cestas. Valor efetivo = soma do valor final dos pedidos (valor_origem), cada pedido uma vez; inclui avulsos, taxas e descontos da origem. Um único modelo recebe o total do pedido; vários modelos ficam em grupo próprio. Não é necessário mapear componentes. Outros produtos originais e inclusões são exibidos nos detalhes, sem deduzir valores. Cortes, inclusões e variações por peso de pedidos com cesta são isolados dos rankings comuns. O PDF de rupturas considera pedidos sem cesta, por data prevista, com os demais cortes excluídos discriminados. Faturamento geral e vendas efetivas por SKU permanecem integrais, sem somar o grupo de cestas novamente.
+O resumo de Produtos separa movimentação (linhas), valores das alterações e qualidade dos dados. Uma linha é um registro de produto, não uma unidade. Inclusões atendidas são linhas adicionadas, não cortadas, com quantidade final positiva. As inclusões em pedidos com cesta removida são candidatas e podem incluir avulsos. O percentual das inclusões sem cesta removida divide as linhas do SKU pelo total de linhas incluídas e atendidas dessa categoria, não pelo Top 20. Cortes de produtos comuns excluem as composições pendentes; faltas registradas são cortes classificados como Não encontrado e não equivalem necessariamente à regra mais restrita do PDF de rupturas.
+Regra substituída pela apuração integral dos pedidos com cesta, descrita abaixo.
+
 
 ### 29/12/2026 — regra definitiva de pedidos com cesta
+
 Todo pedido faturado que contém SKU de cesta cadastrada, mesmo removido ou incluído, integra o grupo de cestas. Valor efetivo = soma do valor final dos pedidos (valor_origem), cada pedido uma vez; inclui avulsos, taxas e descontos da origem. Um único modelo recebe o total do pedido; vários modelos ficam em grupo próprio. Não é necessário mapear componentes. Outros produtos originais e inclusões são exibidos nos detalhes, sem deduzir valores. Cortes, inclusões e variações por peso de pedidos com cesta são isolados dos rankings comuns. O PDF de rupturas considera pedidos sem cesta, por data prevista, com os demais cortes excluídos discriminados. Faturamento geral e vendas efetivas por SKU permanecem integrais, sem somar o grupo de cestas novamente.
 Exemplo validado (01 a 29/12): 29 pedidos com cesta, R$ 14.981,35, sendo 28 pedidos de modelo único e um com vários modelos (R$ 2.292,20). 1.481 pedidos sem cesta; 4.046 rupturas elegíveis. Não há faturamento potencial. Campos de valor ausente são sinalizados, não substituídos por estimativas.
+
+
+### Homologação efetiva — preservação de hotfix oficial
+**Cancelamento posterior:** quando os arquivos oficiais informarem que um pedido anteriormente entregue foi cancelado, a importação aceita a mudança se houver motivo de cancelamento e a data original do pedido permanecer igual. O histórico é preservado. Reaberturas de pedidos finalizados e divergências de identidade continuam bloqueadas. Se a gravação não for confirmada, consulte o histórico, valide e reenvie os mesmos arquivos.
+Teste transacional DEV: bloqueio sem motivo, cancelamento com motivo e SEPARADORES preservado, reabertura bloqueada; rollback. Contrato oficial de importação revisado na base 77d22eb0169063c1dbd6780d416ff19c4a6d70c5.

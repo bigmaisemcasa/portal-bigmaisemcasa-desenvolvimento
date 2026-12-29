@@ -31,12 +31,12 @@ const $ = (id) => document.getElementById(id);
 const gestaoProdutos = portalCriarGestaoProdutos({
   post: (...args) => post(...args),
   contexto: () => permissions,
-  podeAcessar: () => !!token && temAcao('consultar'),
+  podeAcessar: () => !!token && temAcao('consultar_produtos'),
   ocupado: () => busy,
 });
 // Dashboard de desenvolvimento: autorização novamente validada no servidor.
 function podeAbrirDashboard() {
-  return !!token && !minMode && (permissions?.dashboard_catalogo === 'v1' ? temAcao('consultar_dashboard') : permissions?.perfil === 'admin' && ['consultar_pedidos_producao','consultar_entregas','consultar'].every(temAcao));
+  return !!token && !minMode && permissions?.dashboard_catalogo === 'v1' && temAcao('consultar_dashboard');
 }
 // Reutiliza o importador e o contrato de autorização da Produção, sem uma nova rota de gravação.
 function podeImportarDashboard(){
@@ -1206,8 +1206,7 @@ async function restaurarSessaoDev83() {
   } else if (v.modulo === 'agenda' && temAcao('consultar_agenda')) {
     setModule('agenda');
     gestaoAgendaReal.abrir('todos', v.navegacao);
-  } else if (v.modulo === 'produtos' && temAcao('consultar')
-    && ['admin','atendimento'].includes(permissions?.perfil)) setModule('produtos');
+  } else if (v.modulo === 'produtos' && temAcao('consultar_produtos')) setModule('produtos');
   else if (v.modulo === 'coletor') await abrirColetorDev();
 }
 $('filtros').addEventListener('submit', (e) => {
@@ -2525,7 +2524,7 @@ function syncEntControls() {
   $('semModulos48').hidden = !token || !!permissions?.acoes?.length || minDisponivel48;
   $('tabSolicitacoes').hidden = !temAcao('consultar');
   $('tabEntregas').hidden = !temAcao('consultar_entregas');
-  $('tabProdutos').hidden = !(temAcao('consultar') && ['admin','atendimento'].includes(permissions?.perfil));
+  $('tabProdutos').hidden = !temAcao('consultar_produtos');
   $('tabDashboard').hidden = !podeAbrirDashboard();
   if (!podeAbrirDashboard() && !$('painelDashboard').hidden) {
     $('painelDashboard').hidden = true;
@@ -2544,8 +2543,7 @@ function syncEntControls() {
 function setModule(deliveries) {
   moduloNovidadesAtual = deliveries === 'home' ? 'home' : deliveries === false ? 'solicitacoes' : deliveries === true ? 'entregas' : deliveries === 'ac' || deliveries === 'cad' ? 'acessos' : String(deliveries || 'home');
   novidadesPortal.atualizarEscopo();
-  const podeAbrirProdutos = deliveries === 'produtos' && temAcao('consultar')
-    && ['admin','atendimento'].includes(permissions?.perfil);
+  const podeAbrirProdutos = deliveries === 'produtos' && !!token && temAcao('consultar_produtos');
   const dashboardVisivel = deliveries === 'dashboard' && podeAbrirDashboard();
   $('painelDashboard').hidden = !dashboardVisivel;
   if (dashboardVisivel) gestaoDashboard.abrir();
@@ -8238,7 +8236,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=dev-coletor-ean-20261229');
+    const m = await import('../../producao/coletor-ui.mjs?v=dev-coletor-paridade-sync-20261229');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,
@@ -8281,7 +8279,7 @@ function renderHome54() {
   const producao = producaoAbasPermitidas().length > 0;
   const colaboradoresVisivel = temAcao('consultar_colaboradores');
   const agendaVisivel = temAcao('consultar_agenda');
-  const produtosVisivel = temAcao('consultar') && ['admin','atendimento'].includes(permissions?.perfil);
+  const produtosVisivel = temAcao('consultar_produtos');
   const assinatura = JSON.stringify([
     email,
     cards.map((c) => c[3]),
@@ -8387,8 +8385,7 @@ $('tabDashboard').addEventListener('click', () => {
   if (!busy && podeAbrirDashboard()) setModule('dashboard');
 });
 $('tabProdutos').addEventListener('click', () => {
-  if (!busy && token && temAcao('consultar')
-    && ['admin','atendimento'].includes(permissions?.perfil)) setModule('produtos');
+  if (!busy && token && temAcao('consultar_produtos')) setModule('produtos');
 });
 $('tabHome54').addEventListener('click', () => {
   if (token && !busy) {

@@ -1,0 +1,437 @@
+{
+  "ativo": "87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5",
+  "candidata_base": "368cdb7bd69032315866c75cd47e11575cc211da",
+  "ambiente": "homologacao",
+  "publicacao_autorizada": false,
+  "shared": [
+    {
+      "path": "README.md",
+      "acao": "REVISAR_DOCUMENTACAO",
+      "ativo": "507956ce2fe63d5d7200ccda92a52ff3d470d68e",
+      "candidata_base": "067820fa4f6877f27658635767511225a7740106"
+    },
+    {
+      "path": "acompanhar/consulta.mjs",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "de4e726c9942b8dd81182cd0be241326c13b7a66",
+      "candidata_base": "c6faaf372733d07fdc69f45fdba74827f7ea3492"
+    },
+    {
+      "path": "acompanhar/index.html",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "6185bd3ff95eee2df4551026f3bc7fc237d18054",
+      "candidata_base": "95eac3b32ab4e30324b895981f10c86debf88f9b"
+    },
+    {
+      "path": "coletor/acesso-acougue-qr.svg",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "b7bb6fe555d845a5e181c683f7396aece99ee740",
+      "candidata_base": "811c9c00a481bf794e12ff64c2ec2567d7d32f1d"
+    },
+    {
+      "path": "coletor/acesso-qr.svg",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "a23b5b487e3ed46c033ca2cb21f464fdda91f91e",
+      "candidata_base": "237208fa075f689d019b8c9f98e10e105f38a71f"
+    },
+    {
+      "path": "coletor/acougue.html",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "c03ae68466d7214e589a994b5cc4e81ba9e6fab8",
+      "candidata_base": "df086244508a2403331a6a206994fcd840000ba7"
+    },
+    {
+      "path": "coletor/app.mjs",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "be1090c10ba1236e573632e6d6b304cac9f4e21f",
+      "candidata_base": "b94849e45efa8f1163eb9fc18eb353ff5567123f"
+    },
+    {
+      "path": "coletor/estilo.css",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "1daca33494f8cfcf5d6a3b533337570a156f6f65",
+      "candidata_base": "f958bb903bc610b6409f8c42f01992432fb18d07"
+    },
+    {
+      "path": "coletor/index.html",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "48a8b7ee8b2a6f38566007d731259100013a19c9",
+      "candidata_base": "3830c59c7bbac8a6af4d86917d088504e676c7b7"
+    },
+    {
+      "path": "coletor/manifest-acougue.json",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "76ef8ca2b1731588af632679cbae8bc3e821a279",
+      "candidata_base": "49f16533ceecf0e4d0fe8f6bd56a8149eb15e7eb"
+    },
+    {
+      "path": "coletor/manifest.json",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "785c6df6d6b56b6b8e7eb37cc17c15e908920c70",
+      "candidata_base": "77933706c32c7e214b3622f59f7c15527be7b044"
+    },
+    {
+      "path": "coletor/offline.mjs",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "2e6522a0bfe0e1e34ca66a8d05bf5f52330cd560",
+      "candidata_base": "e21b3819542f2d7fb820a4a09d1391866902c0d9"
+    },
+    {
+      "path": "coletor/sw.js",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "d837a0d4d4af928d6fbb17dd026d44c5eca997dd",
+      "candidata_base": "cd6549dc50cb80db807e9ede57b9865091205542"
+    },
+    {
+      "path": "consulta-separacao/acesso-qr.svg",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "9fc6b27b3ab4347db81ea6d8d403bb2c43a1c236",
+      "candidata_base": "8322f835686448fcdb404588240bfa9e8e2f6a43"
+    },
+    {
+      "path": "consulta-separacao/consulta.js",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "534d6b5b916b663e2fbc53a684ef7c58836fabc3",
+      "candidata_base": "cdbcf03b759fd53ccc7bf352a13eb30252981596"
+    },
+    {
+      "path": "consulta-separacao/index.html",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "e7e6f88435ed03f5f293320653ea51e92b138584",
+      "candidata_base": "86fc9b5a697f4ba34ac9cf60b0d77ac262985bb7"
+    },
+    {
+      "path": "consulta-separacao/manifest.json",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "4725e8a32787465bca8f60eed572bb516fcc3cb3",
+      "candidata_base": "abd278d2d46b5dcb6f3d3fd496a8ee3ddd4f8317"
+    },
+    {
+      "path": "docs/ARQUITETURA-E-MAPA.md",
+      "acao": "REVISAR_DOCUMENTACAO",
+      "ativo": "f3661148f1c9a5309a68545062f2d94ffe2fb291",
+      "candidata_base": "3c5de61df5d08fc183b873d840a53dfb78e8b780"
+    },
+    {
+      "path": "docs/CATALOGO-DE-MODULOS-E-FLUXOS.md",
+      "acao": "REVISAR_DOCUMENTACAO",
+      "ativo": "5451c5f349f3daf348d27e252a762861b5cfec15",
+      "candidata_base": "1d88128896843d653ce3419fe012db4844e6db12"
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "acao": "REVISAR_DOCUMENTACAO",
+      "ativo": "6f9c700336bff1af68e84040a61c5ed74eeb4fa9",
+      "candidata_base": "b920ecd2e94d05fc42f862544f39c4c0425dbd33"
+    },
+    {
+      "path": "docs/MANUAL-DO-USUARIO.md",
+      "acao": "REVISAR_DOCUMENTACAO",
+      "ativo": "9a032d79139962e9782c34b6e1dba621e558d48a",
+      "candidata_base": "19fbc2aa6394103a6152fa2b9b28549a7e2ad93b"
+    },
+    {
+      "path": "docs/MANUAL-DO-USUARIO.pdf",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "8e7a0d2ed8f8140ebf64ebf6a9bc90e20c4cf8f4",
+      "candidata_base": "f84a30fea7b8163194e29dc0300288bf55080b75"
+    },
+    {
+      "path": "entregas/motorista/index.html",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "a4b30b53fc5b4051fccadc861fd05dc26c9cd3ce",
+      "candidata_base": "580dfd1d9d0b001cda0dba8e32a206556fe373b2"
+    },
+    {
+      "path": "entregas/motorista/manifest.json",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "a9f5188200fb36f1a66d021ce5593a46af9cc0b8",
+      "candidata_base": "d59a18c59259d3777a38c0335fc0725b7d761b3f"
+    },
+    {
+      "path": "entregas/motorista/motorista.js",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "83c875535e7e724a708dcb2117d9d1b604391a5c",
+      "candidata_base": "ae10a81155f5257ccef626743f7ca8206c4333af"
+    },
+    {
+      "path": "global/css/ajuda-contextual.css",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "777ffb48c9b16f845b53ea5515150bbf19bdff9a",
+      "candidata_base": "7c638ae6997fb6d8bb826131cc25210eccb2ad07"
+    },
+    {
+      "path": "global/js/administracao/formularios-acesso.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "1e9e624278a7af3671b4385c7ac28eae9fde7e73",
+      "candidata_base": "1700fe9580f85649e002d7a02dc845dd59fc980b"
+    },
+    {
+      "path": "global/js/administracao/regras-acesso.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "be712061a2a36e5ebb573f471b001be9d9227f5b",
+      "candidata_base": "300022655ad00171fa5eacd4a22a319299cc5a4a"
+    },
+    {
+      "path": "global/js/ajuda-contextual.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "9f9fc5b9f21a1dd93b6255856ab2ca7190c718a4",
+      "candidata_base": "241ac90fad222e75fdb6e8e912ecd29104b93faf"
+    },
+    {
+      "path": "global/js/auth-dev.js",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "e1154509195b35a62b3502e63263161f1ec4e4c3",
+      "candidata_base": "0b1196dc9d5a2061e2451c2f5474931caa02df16"
+    },
+    {
+      "path": "global/js/config.js",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "f88f1592571ae8eb53d4226dbfe29e67666dcd42",
+      "candidata_base": "8bcf658f5fea812ce7830579c11721a5da5f0289"
+    },
+    {
+      "path": "global/js/novidades-portal.js",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "111b72c216a4bda1fd72a27c338adac83644d417",
+      "candidata_base": "d11113fbe642bd6fafd23cf5b4a35f2522ac59c4"
+    },
+    {
+      "path": "global/js/portal-supabase.js",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "955ea37f0f649e2284c65c7c26b221445472ed76",
+      "candidata_base": "2aa69029dae1e82b98a204773bf3f5c15560a841"
+    },
+    {
+      "path": "global/js/produtos/gestao-catalogo.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "1287ce548ec37b916cd8c1cb280b457c73ef4f4c",
+      "candidata_base": "022c9af5f90b3bb172b5e2eb09d2b78e2a7580c1"
+    },
+    {
+      "path": "global/js/recuperar-senha-nativo.js",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "8605ca82f1b1ade6b834a4da4cc9c76d6e116a2a",
+      "candidata_base": "e27bdf097376a5be527d921e1c5d75d5f4495879"
+    },
+    {
+      "path": "global/js/servico-supabase.js",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "aaa2700b84a42ac8d7545beb4dd5e244214a5021",
+      "candidata_base": "f3a6ce2a09d4caa0b6f00124702a573cf95c0cdf"
+    },
+    {
+      "path": "horas/index.html",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "a356a72fb69ffd27d52520c12df945929b9e4dd3",
+      "candidata_base": "976bec44a2f44d6867551f6b7dc34ae842cec2fe"
+    },
+    {
+      "path": "index.html",
+      "acao": "MESCLAR_E_REVISAR",
+      "ativo": "762dfd270af133ee73d8357ab45f80a40061d152",
+      "candidata_base": "b6cfae87afd4a48d3bc89e2e974a6fcf4a7ed2f9"
+    },
+    {
+      "path": "manifest.json",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "c4d44c5caccb7a02d1deaf21430fb6986a6520b9",
+      "candidata_base": "06d21311c96bbf1cb30ae8b7d733ba6b68cb9286"
+    },
+    {
+      "path": "producao/coletor-ui.mjs",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "b97dbe425956f45a34e39fc1758d6943ca972e8d",
+      "candidata_base": "c7ee85b3d55c9e4a4b4453482eee9fbb488448a1"
+    },
+    {
+      "path": "producao/importador-csv.mjs",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "41b0f8b01b354586d4f244f3abd4235d32394a3b",
+      "candidata_base": "83a1de15d2ddb2e7efa459e6d044d14003810312"
+    },
+    {
+      "path": "producao/previa-ui.mjs",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "79dcc67484ddeecc10c839aa3b01e61b9258b0f4",
+      "candidata_base": "ba5526af0b4915a001b1ab30ff0b5693415e3933"
+    },
+    {
+      "path": "producao/producao.css",
+      "acao": "PORTAR_FUNCIONAL",
+      "ativo": "a4cd022f4212cfbd0cb17ff9baa81531ea77dafb",
+      "candidata_base": "bd6fc13f0be979a7d014177fc5ed1d9089f1ccd3"
+    },
+    {
+      "path": "recuperar-senha.html",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "9a39130eafd2afe5e1470a82e66aceca8f2879a7",
+      "candidata_base": "9862d0a8d29054263487ba6a57352c291e3a046d"
+    },
+    {
+      "path": "tests/acougue-integracao-v730.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "5a92ec9fb46e1a290e63a04c0b30919f0aae953a",
+      "candidata_base": "50584511c92942ee4da04c2f528120f3a375eb87"
+    },
+    {
+      "path": "tests/consulta-separacao-parcial.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "fb31c7845d96918fdc28c8ba402cbb168344985d",
+      "candidata_base": "4b519bcfedeb5bd65812e24779a82255448a718d"
+    },
+    {
+      "path": "tests/dominio-personalizado.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "6209eb48c2b68383b458ec8cbec54ded3ed3b479",
+      "candidata_base": "f1d8fb4b65cf8dd0f6e4c68fe717b7dd6edfc515"
+    },
+    {
+      "path": "tests/portal-evento-proprio-v732.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "20691d5a7af66de1622c2f8f73c58c4793da1b73",
+      "candidata_base": "ee062a63d6e4d560fe8d55daa63d8110849de19d"
+    },
+    {
+      "path": "tests/producao-admin-v4-integracao.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "6dca15a42e0d10f51703b318345da6a605fc6f57",
+      "candidata_base": "4b979ac1c01d7778cc79faf602805ec0baa6bcac"
+    },
+    {
+      "path": "tests/producao-designacao-pedidos.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "dc2c06b965bb4196002a036aa0b173f4929c77c3",
+      "candidata_base": "47edecff44cfbf748c6a4d3e59c290e4db19b711"
+    },
+    {
+      "path": "tests/producao-painel-filtros-hoje.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "439fb562e06da484bf60b0f78a621155192bfe6f",
+      "candidata_base": "ad0440be7bbed200e993213c13bde2971685d4d9"
+    },
+    {
+      "path": "tests/producao-periodo-operacional.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "20f25322f55a4cc7a9484fdbca42bf790e1c8852",
+      "candidata_base": "282eed431a129218b8731425c98a8bbabc7e2658"
+    },
+    {
+      "path": "tests/rotas-publicas-dominio.test.mjs",
+      "acao": "ADAPTAR_TESTES",
+      "ativo": "88725869261253d06c3582775b0b9ba7a5d192bc",
+      "candidata_base": "826decac8b3ea87006a351f02793ee127a2c5889"
+    },
+    {
+      "path": "versao.json",
+      "acao": "PRESERVAR_ATIVO",
+      "ativo": "fc91436afe6b52b416f58d213a714d8a07113e36",
+      "candidata_base": "22931f821c25176ebbc132f509716d61959f9482"
+    }
+  ],
+  "novos_funcionais": [
+    {
+      "path": "global/css/dashboard.css",
+      "acao": "PORTAR_FUNCIONAL",
+      "sha": "97bc1d9b1f071bf013c425d1a564fc2d39e47df8"
+    },
+    {
+      "path": "global/js/dashboard/acompanhamento.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "sha": "9dcf84998165c9f273e5ea6516623c5a1ad3fc5b"
+    },
+    {
+      "path": "global/js/dashboard/composicoes-pedido.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "sha": "9c07d8b4ead4d9590ea44c308cf5356c3aa7bb6e"
+    },
+    {
+      "path": "global/js/dashboard/demonstracao.mjs",
+      "acao": "REVISAR_USO_E_NAO_PUBLICAR_DEMO",
+      "sha": "8833afc2163ad992d711e5c41255e392a29ea89c"
+    },
+    {
+      "path": "global/js/dashboard/grupos-acompanhamento.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "sha": "48305a754a59d95f9da57021ad4ed567c516e8ff"
+    },
+    {
+      "path": "global/js/dashboard/indicadores.mjs",
+      "acao": "REVISAR_USO_E_NAO_PUBLICAR_DEMO",
+      "sha": "b02c29e1995ff3a695c460a3666ca2c6e6faaf27"
+    },
+    {
+      "path": "global/js/dashboard/painel.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "sha": "37f0e7f0564d1481c8b2025c1fb9fc579f857676"
+    },
+    {
+      "path": "global/js/dashboard/rupturas.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "sha": "12e1ec2b0df85306a9bc4aa8b1b302f5c4925643"
+    },
+    {
+      "path": "global/js/dashboard/visao-demonstracao.mjs",
+      "acao": "REVISAR_USO_E_NAO_PUBLICAR_DEMO",
+      "sha": "027fe1fd645d7222f8bb6009684d61d5d0ef9445"
+    },
+    {
+      "path": "global/js/produtos/equivalencias.js",
+      "acao": "PORTAR_FUNCIONAL",
+      "sha": "b7067250be7a54eb8f8273a25f712247f057ba3c"
+    }
+  ],
+  "preservar_exclusivos_ativo": [
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/workflows/atualizar-versao.yml",
+    ".github/workflows/sync-bigmais.yml",
+    ".github/workflows/validar-acougue-candidato.yml",
+    ".github/workflows/validar-agenda-coletor-v736.yml",
+    ".github/workflows/validar-consulta-parcial-un.yml",
+    ".github/workflows/validar-documentacao-funcional.yml",
+    ".github/workflows/validar-dominio-pages.yml",
+    ".github/workflows/validar-edicao-solicitacoes.yml",
+    ".github/workflows/validar-eventos-loja-v733.yml",
+    ".github/workflows/validar-hotfix-v731.yml",
+    ".github/workflows/validar-hotfix-v732.yml",
+    ".github/workflows/validar-janela-producao.yml",
+    ".github/workflows/validar-modularizacao-entregas-v734.yml",
+    ".github/workflows/validar-paridade-produtos-v737.yml",
+    ".github/workflows/validar-produtos-cestas-v735.yml",
+    ".github/workflows/validar-produtos-pendentes-v738.yml",
+    "docs/AUDITORIA-PARIDADE-PORTAIS-20261221.md",
+    "supabase/producao/agenda-criar-participantes-v1-20261220.sql",
+    "supabase/producao/agenda-participantes-recorrentes-v1-20261220.sql",
+    "supabase/producao/agenda-participantes-v1-20261220.sql",
+    "supabase/producao/catalogo-cestas-v1-20261220.sql",
+    "supabase/producao/catalogo-departamentos-v1-20261220.sql",
+    "supabase/producao/catalogo-filtros-alfabetico-v2-20261220.sql",
+    "supabase/producao/coletor-balanca-un-v736.sql",
+    "supabase/producao/produto-editar-excluir-v1-20261220.sql",
+    "supabase/producao/produtos-pendentes-permissoes-v738.sql",
+    "tests/agenda-coletor-manual-v736.test.mjs",
+    "tests/paridade-produtos-v737.test.mjs",
+    "tests/produtos-cestas-producao-v735.test.mjs",
+    "tests/produtos-pendentes-permissoes-v738.test.mjs"
+  ],
+  "sql_ordem": [
+    "00-preflight-contratos-ativo.sql (somente leitura)",
+    "01-dashboard-catalogo-sem-concessao.sql (após cliente compatível; sem UPDATE em massa)",
+    "importador-separadores-20261229.sql",
+    "composicao-equivalencias-v1.sql",
+    "dashboard-resumo-v1.sql",
+    "dashboard-composicoes-pedido-v1.sql",
+    "dashboard-acompanhamento-v1.sql",
+    "dashboard-previsao-diaria-v1.sql",
+    "dashboard-rupturas-v2.sql",
+    "coletor-preferencia-troca-20261229.sql",
+    "coletor-ean-curto-20261229.sql",
+    "02-dashboard-concessao-inicial.sql (somente consulta; liberar perfis explicitamente)"
+  ],
+  "edge_anterior": {
+    "slug": "bigmais-producao",
+    "version": 22,
+    "verify_jwt": true
+  },
+  "observacao": "Manifesto de triagem; hashes da candidata-base anteriores ao ajuste sync deste commit. Não é autorização de publicação nem script de migração."
+}
