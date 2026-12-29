@@ -1,5 +1,11 @@
 # Histórico de mudanças documentadas
 
+## 29/12/2026 — Otimização das consultas do Açougue (DEV)
+- Fila e sugestões mantidas a cada 20 segundos, com revalidação antes de baixar o item.
+- Resumo histórico separado, limitado a aproximadamente um minuto nas atualizações automáticas e atualizado após ações confirmadas ou comando manual; horário mostrado no tablet.
+- Tablet não consulta a fila convencional quando não existem registros locais pendentes; sincronização e conciliação preservadas. Coletor convencional mantém a rotina anterior.
+- Cache estático sincronizado, testes, manual operacional e ajuda atualizados. Sem mudança no banco de dados.
+
 ## 29/12/2026 — Revisão integral da documentação de 7.4.0
 - Manual operacional reorganizado em 18 capítulos, com Produtos, Coletor, permissões e Dashboard integrados aos assuntos correspondentes.
 - Manual técnico de cálculos consolidado em 13 capítulos, com bases de datas, conciliação, cestas, abertura, fechamento, turnos e rupturas.
