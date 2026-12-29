@@ -23,3 +23,5 @@ O script lê o Git oficial no commit fixado e gera apenas o overlay e hashes de 
 4. Homologar com equipamento físico e dados de teste; só promover com aprovação. Reversão: commit base, Edge v22, desabilitar concessões novas, sem apagar registros, snapshots ou fila.
 
 Pendências: backup, validação efetiva do overlay na base oficial, conferência visual PDF, testes físicos e autorização. Nenhuma escrita em produção.
+
+Manual PDF da candidata: 34 páginas, complemento de Produtos/permissões/sincronização na p. 34; estrutura validada, renderização e edição oficial pendentes. O overlay de 34 arquivos ainda não inclui o PDF marcado como desenvolvimento. A montagem seletiva foi conferida contra os arquivos oficiais de configuração e identidade; não foi executada uma publicação.
