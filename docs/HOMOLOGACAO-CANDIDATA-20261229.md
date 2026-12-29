@@ -43,3 +43,10 @@ Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coleto
 
 ### Ajuste final do relatório de rupturas
 Usar dashboard-rupturas-v2.sql (data prevista de entrega/retirada) antes de publicar o frontend correspondente; conservar v1 para clientes antigos. Em DEV, consulta de 01 a 29/12 retornou 1.510 faturados, 4.046 rupturas e R$ 74.883,53. Exclusões em página própria; manual geral p. 31 atualizado. Revisar visualmente PDF e interface na homologação.
+
+## Fechamento da preparação técnica
+- CI anterior: 284 aprovados, 0 falhas, 2 ignorados; desenvolvimento e candidata aprovados (52513161887 e 52513154656). Pré-verificação oficial novamente 6/6; main permanece 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5.
+- Preservado hotfix de sincronização do ativo: timeout de 30 s e códigos HTTP explícitos; teste adicional simula 403/409/500/503 e falha de rede. Não alterar IndexedDB, fila, sessão ou domínio. Cache candidato atualizado.
+- Manifesto de triagem: `docs/HOMOLOGACAO-MANIFESTO-20261229.json`, com caminhos, hashes-base, classificação de diferenças, arquivos exclusivos a preservar e sequência SQL. Não é script de publicação. A lista de módulos de demonstração não constitui entrega de produção.
+- Reversão: main anterior 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5; Edge de produção bigmais-producao v22, JWT true. Preservar versão e código antes da intervenção; snapshot/backup do banco deve ser confirmado pelo responsável antes da janela. Não reverter dados de pedidos ou fila por cópia do ambiente DEV. Se o login ou importação falhar, bloquear concessões novas, interromper publicação e restaurar código/Edge compatíveis; alterações SQL devem ser analisadas caso a caso, sem apagar dados. Não há backup criado neste ciclo.
+- Pendente: portar seletivamente para a base oficial (sem escrita neste ciclo), conferir variantes de ambiente e testes reais, atualizar revisão PDF geral de Produtos e sincronização, homologar etiquetas, fila e relatório PDF; aprovação do responsável antes de liberar. Ordem operacional vigente: cliente retrocompatível e sessão, migrações/Edge, concessão explícita; não aplicar em operação aberta sem janela.

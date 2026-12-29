@@ -632,3 +632,6 @@ Para qualquer ação adicional, a permissão **Consultar produtos** também é n
 
 ### Equivalências e homologação
 Equivalências exige perfil admin e permissões Consultar produtos e Gerenciar cestas. Os cadastros de equivalência não alteram pedidos. A etiqueta Argox mantém o formato oficial, sem coluna SKU vazia em cesta genérica, e tenta um perfil adicional compacto de 9 pt somente se necessário; validar fisicamente a cesta de 20 itens antes da promoção.
+
+### Sincronização do coletor — paridade com o ativo (29/12/2026)
+A candidata preserva o hotfix de produção: aguarda até 30 segundos por operação de comunicação e diferencia ausência de rede de resposta HTTP não confirmada, mostrando o código (por exemplo 403 ou 409). Se não houver confirmação, os registros locais são preservados; não limpar dados do navegador para resolver a falha. Conferir a fila e retomar a sincronização após corrigir a causa. O cadastro de sugestões e as regras de EAN e preferência continuam ativos; a chave de IndexedDB do ambiente não muda.

@@ -346,3 +346,6 @@ Restaurados cadastro pendente, permissões por ação, cache leve e formato Argo
 
 ### Relatório de rupturas — data prevista e legibilidade (29/12/2026)
 RPC v2 por data prevista de entrega/retirada, sem alterar o contrato fiscal v1. Indicadores de exclusão em página exclusiva, taxas com denominador explícito e janela reorganizada. Manual HTML e Markdown revisados; página 31 do PDF operacional também revisada; validação visual pendente.
+
+### Sincronização do coletor — paridade com o ativo (29/12/2026)
+A candidata preserva o hotfix de produção: aguarda até 30 segundos por operação de comunicação e diferencia ausência de rede de resposta HTTP não confirmada, mostrando o código (por exemplo 403 ou 409). Se não houver confirmação, os registros locais são preservados; não limpar dados do navegador para resolver a falha. Conferir a fila e retomar a sincronização após corrigir a causa. O cadastro de sugestões e as regras de EAN e preferência continuam ativos; a chave de IndexedDB do ambiente não muda.
