@@ -525,7 +525,7 @@ Variação KG: linhas de peso não cortadas e não incluídas. Comparar apenas p
 Resumo separa linhas originais, inclusões/cortes da origem, candidatos de composição, exceções e valores. Não some categorias que se sobrepõem. Linhas inativas com valor residual ou atendidas sem valor requerem conferir a origem.
 
 ### 5. Produtividade
-A aba informa que o separador comercial do pedido ainda não tem persistência validada. Não há ranking de produtividade comercial ativo. Designações de Produção e Coletor são etapas auxiliares e não identificam necessariamente quem concluiu a venda. Não atribuir volumes, rupturas ou desempenho a colaboradores com essa base incompleta.
+A aba utiliza a coluna SEPARADORES de Rotas, por chapa e loja. Pedidos antigos precisam de nova importação para completar a cobertura; sem identificação ou com múltiplos responsáveis, permanecem em categorias próprias. Designações de Produção e Coletor não substituem a separação comercial.
 
 ### 6. Entregas
 Taxas e valores faturados por modalidade usam pedidos elegíveis pela data da NF. Rotas: % pedidos = pedidos faturados de entrega da rota ÷ todos os pedidos faturados de entrega; % valor = valor da rota ÷ faturamento de entrega. Sem rota permanece categoria. A taxa informada deve ser interpretada junto aos descontos de frete, sem deduzi-los novamente.
@@ -598,3 +598,5 @@ Composições: faturamento direto = soma de valor_origem de linhas compostas ati
 
 ### Leitura de EAN curto e etiqueta de balança — candidata
 EANs numéricos de 1 a 14 dígitos são comparados pelo conteúdo significativo, preservando SKU literal e bloqueando códigos zerados. Ex.: EAN 0000000000604 corresponde a EAN cadastrado 604, não ao SKU 604. Se o código curto digitado também for SKU de outro produto, não selecionar automaticamente. Etiquetas válidas de balança aceitam identificação curta preenchida com zeros, mantendo UN/KG do cadastro. Sugestões online usam o catálogo autorizado; offline usa somente produtos já conhecidos, com bloqueio de colisões identificáveis. Confirmação grava o SKU escolhido, não o EAN. Confira etiquetas físicas reais e sincronização antes de homologar; não apague fila ou dados offline.
+
+Planejamento por turno: data prevista, apenas pedidos habilitados, valor atual e participação sobre todos os habilitados do recorte; o quadro fiscal usa data NF. Na guia Produtos, rankings de remoções e inclusões também apresentam faturamento do mesmo SKU/unidade no recorte fiscal; valores já contidos no faturamento geral, sem somar os rankings entre si. Não confundir corte com faturamento.

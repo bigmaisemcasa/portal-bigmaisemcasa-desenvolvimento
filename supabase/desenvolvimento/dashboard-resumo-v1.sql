@@ -144,6 +144,16 @@ BEGIN
       coalesce(nullif(btrim(regexp_replace(turno,'^[0-9]+[[:space:]]*-[[:space:]]*LOJA[[:space:]]+[0-9]+[[:space:]]*-[[:space:]]*(ENTREGA|RETIRADA)[[:space:]]*-[[:space:]]*','','i')),''),'NÃO INFORMADO') turno,
       count(*) pedidos,sum(valor_origem) valor,count(*) FILTER(WHERE valor_origem IS NULL) sem_valor
     FROM validos WHERE c->'acoes' ? 'consultar_dashboard_entregas' GROUP BY 1,2,3
+  ), turnos_previstos AS (
+    SELECT l.rotulo loja,p.modalidade,
+      coalesce(nullif(btrim(regexp_replace(p.turno,'^[0-9]+[[:space:]]*-[[:space:]]*LOJA[[:space:]]+[0-9]+[[:space:]]*-[[:space:]]*(ENTREGA|RETIRADA)[[:space:]]*-[[:space:]]*','','i')),''),'NÃO INFORMADO') turno,
+      count(*) pedidos,sum(p.valor_origem) valor,count(*) FILTER(WHERE p.valor_origem IS NULL) sem_valor,
+      count(*) FILTER(WHERE p.status_origem='ENTREGUE') concluidos
+    FROM bigmais_exp.pedidos p JOIN lojas l ON l.id=p.loja_id
+    WHERE c->'acoes' ? 'consultar_dashboard_entregas' AND p.arquivado_em IS NULL AND p.data_prevista BETWEEN ini AND fim
+      AND p.modalidade IN ('ENTREGA','RETIRADA')
+      AND p.status_origem IN ('PAGAMENTO AUTORIZADO','EM SEPARACAO','EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE')
+    GROUP BY 1,2,3
   ), sep_ped AS MATERIALIZED (
     SELECT v.id,v.rotulo loja,v.data_nota_fiscal,v.valor_origem,
       CASE WHEN btrim(d.separadores) ~ '^[0-9]{1,20}[[:space:]]*-[[:space:]]*[^,;|/]+$'
@@ -245,6 +255,7 @@ BEGIN
     'entregadores',coalesce((SELECT jsonb_agg(to_jsonb(m)-'entregador_id' ORDER BY m.funcao,m.quantidade DESC NULLS LAST,m.nome,m.loja) FROM motoristas m),'[]'::jsonb),
     'comissoes_autorizadas',c->'acoes' ? 'consultar_entregas',
     'turnos',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.loja,t.modalidade,t.turno) FROM turnos t),'[]'::jsonb),
+    'turnos_previstos',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.loja,t.modalidade,t.turno) FROM turnos_previstos t),'[]'::jsonb),
     'separadores',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.pedidos DESC,t.loja,t.nome) FROM separadores t),'[]'::jsonb),
     'cobertura_entregas',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.loja) FROM (SELECT l.rotulo loja,max(e.data) ultima_data FROM lojas l LEFT JOIN bigmais_exp.lancamentos_entregas e ON l.rotulo=e.loja AND upper(btrim(e.funcao))='MOTORISTA' GROUP BY 1) x),'[]'::jsonb),
     'solicitacoes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.tipo,s.status) FROM sol s),'[]'::jsonb),
@@ -275,7 +286,7 @@ BEGIN
     resultado:=resultado-ARRAY['composicoes_pendentes','equivalencias'];
   END IF;
   IF NOT (c->'acoes' ? 'consultar_dashboard_entregas') THEN
-    resultado:=resultado-ARRAY['rotas','entregas','cobertura_entregas','entregadores','turnos','comissoes_autorizadas'];
+    resultado:=resultado-ARRAY['rotas','entregas','cobertura_entregas','entregadores','turnos','turnos_previstos','comissoes_autorizadas'];
   END IF;
   IF NOT (c->'acoes' ? 'consultar_dashboard_conciliacao') THEN
     resultado:=resultado-ARRAY['solicitacoes','posvenda','motivos_posvenda','conciliacao','divergencias'];

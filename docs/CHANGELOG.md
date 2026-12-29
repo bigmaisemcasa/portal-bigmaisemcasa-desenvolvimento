@@ -332,3 +332,6 @@ Implementação no desenvolvimento; PDF geral a sincronizar. Produção não alt
 EANs numéricos de 1 a 14 dígitos são comparados pelo conteúdo significativo, preservando SKU literal e bloqueando códigos zerados. Ex.: EAN 0000000000604 corresponde a EAN cadastrado 604, não ao SKU 604. Se o código curto digitado também for SKU de outro produto, não selecionar automaticamente. Etiquetas válidas de balança aceitam identificação curta preenchida com zeros, mantendo UN/KG do cadastro. Sugestões online usam o catálogo autorizado; offline usa somente produtos já conhecidos, com bloqueio de colisões identificáveis. Confirmação grava o SKU escolhido, não o EAN. Confira etiquetas físicas reais e sincronização antes de homologar; não apague fila ou dados offline.
 
 Correção candidata EAN curto, SQL guardado por contrato, cache estático atualizado; sem intervenção em produção.
+
+
+Planejamento por turno: data prevista, apenas pedidos habilitados, valor atual e participação sobre todos os habilitados do recorte; o quadro fiscal usa data NF. Na guia Produtos, rankings de remoções e inclusões também apresentam faturamento do mesmo SKU/unidade no recorte fiscal; valores já contidos no faturamento geral, sem somar os rankings entre si. Não confundir corte com faturamento.
