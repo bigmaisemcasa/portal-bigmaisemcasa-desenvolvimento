@@ -21,9 +21,9 @@ test('aviso explícito de configuração Argox foi removido do conteúdo de cest
  assert.ok(js.includes('id="prodArgox"'));
 });
 
-test('gestão de produtos é exclusiva do administrador e integrada na consulta',()=>{
- assert.ok(js.includes("const podeEditar=()=>podeLer()&&contexto()?.perfil==='admin'"));
- assert.ok(js.includes("...(podeEditar()?['Ações']:[])"));
+test('gestão de produtos exige permissões explícitas e integrada na consulta',()=>{
+ assert.ok(js.includes("const podeEditar=()=>autorizado('editar_produtos')"));assert.ok(js.includes("const podeExcluir=()=>autorizado('excluir_produtos')"));
+ assert.ok(js.includes("...((podeEditar()||podeExcluir())?['Ações']:[])"));
  assert.ok(js.includes("const editar=el('button','Editar','sec')"));
  assert.ok(js.includes("const excluir=el('button','Excluir','sec prod-perigo-link')"));
  assert.ok(js.includes('id="prodGestaoProduto"'));

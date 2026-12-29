@@ -64,6 +64,7 @@
       ['Conciliação','Veja pedidos conciliados, divergentes e pendentes. Trocas, devoluções e estornos são separados por data de solicitação e status atual, com valores de EST, vínculos e motivos. Não reduzem automaticamente o faturamento.']
     ]},
     produtos:{titulo:'Cadastro de Produtos e Cestas',passos:[
+      ['Pendentes de cadastro','Abra a guia para consultar produtos ausentes do catálogo. Use Buscar pendências para atualizar ou pesquisar; Limpar volta à lista completa. A consulta não é feita ao abrir a tela principal de Produtos.'],
       ['Consultar produtos','Pesquise por nome, SKU ou EAN; filtre por departamento e unidade. Os resultados são exibidos alfabeticamente, até 25 por página. Use Limpar para reiniciar os filtros.'], 
       ['Novo cadastro','Escolha Unidade ou Kg na lista. Selecione um departamento existente ou use + Novo departamento, ao lado de Cadastrar produto, para incluir outro (somente administrador).'],
       ['Editar produto','Em Consultar, encontre o produto e clique em Editar. Altere EAN, descrição, unidade ou departamento. O SKU permanece fixo para preservar vínculos.'],

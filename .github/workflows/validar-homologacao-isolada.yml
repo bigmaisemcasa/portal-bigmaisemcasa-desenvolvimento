@@ -1,0 +1,26 @@
+name: Validação isolada da candidata de homologação
+on:
+  push:
+    branches: ['homologacao/20261229']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testes de regressão
+        run: node --test tests/*.test.mjs
+      - name: Sintaxe JavaScript
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' arquivo; do node --check "$arquivo"; done < <(find global producao coletor consulta-separacao entregas acompanhar -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+      - name: Isolamento
+        run: |
+          test ! -f CNAME
+          grep -Fq 'const AMBIENTE_PORTAL = "desenvolvimento"' global/js/config.js
+          grep -Fq 'lnvasplogizmwksncqhs.supabase.co' index.html

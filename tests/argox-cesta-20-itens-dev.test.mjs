@@ -9,16 +9,16 @@ const manual=ler('docs/MANUAL-DO-USUARIO.md');
 
 test('Argox ajusta densidade sem baixar a fonte de produtos de 9 pt',()=>{
   assert.match(js,/const perfis=argox\?\[/);
-  assert.ok(js.includes('{fonte:sortidos.length<=16?10.5:10,compacto:false}'));
+  assert.ok(js.includes('{fonte:sortidos.length<=16?11.2:10.5,compacto:false}'));
   assert.ok(js.includes('{fonte:9.6,compacto:true}'));
   assert.ok(js.includes('{fonte:9,compacto:true}'));
-  assert.ok(js.includes("const paddingLinha=compacto?'0.16mm':'0.75mm'"));
-  assert.ok(js.includes("const espacamentoLinha=compacto?'1.14':'1.23'"));
+  assert.ok(js.includes("const paddingLinha=perfil.denso?'0.16mm':compacto?'0.42mm':'0.65mm'"));
+  assert.ok(js.includes("const espacamentoLinha=perfil.denso?'1.14':compacto?'1.20':'1.24'"));
   assert.ok(js.includes("compacto?'3mm 4mm':'3.6mm 4mm'"));
 });
 
 test('Argox usa largura extra quando SKU genérico fica vazio, mas preserva coluna quando tem marcas',()=>{
-  assert.ok(js.includes("const colunas=conferido?'13% 18% minmax(0,1fr)':'13% 9% minmax(0,1fr)'"));
+  assert.ok(js.includes("const colunas=conferido?'14% 20% minmax(0,1fr)':'14% minmax(0,1fr)'"));
   assert.ok(js.includes("sku:conferido?marcas.get(i).sku:''"));
   assert.ok(js.includes("const linhasTermicas=argox?sortidos.map"));
   assert.ok(js.includes("contagem.embalagens"));

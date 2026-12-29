@@ -27,3 +27,9 @@ Produção (somente leitura): main 87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5. Des
 
 
 Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coletor (33). Estrutura, sumário e paginação conferidos; revisão visual integral na homologação.
+
+## Preparação isolada (29/12)
+- Branch homologacao/20261229 a partir de 12c64230 (CI anterior aprovada, run 52508723382). Sem deploy automático: workflow novo só testa, sem permissões Pages.
+- Paridade de Produtos: base v7.3.8 preserva pendentes, autorização por ação, filtros com cache e impressão oficial; Equivalências integradas. RPCs de pendências existem em ambos os bancos; não reaplicar migração histórica. PDF geral deverá incorporar pendências e permissões com a revisão visual.
+- Catálogo Dashboard e concessão devem ser separados: o cliente ativo antigo rejeita ações desconhecidas; primeiro preparar cliente compatível (Dashboard oculto até marcador v1), atualizar sessões, depois catálogo/RPCs e concessão explícita aos perfis autorizados. Não executar UPDATE em massa do SQL DEV.
+- Branch de produção não foi criada; o commit do ativo não está acessível como objeto no repositório DEV, portanto portabilidade será por diffs seletivos. Todas as alterações permanecem no repositório DEV.

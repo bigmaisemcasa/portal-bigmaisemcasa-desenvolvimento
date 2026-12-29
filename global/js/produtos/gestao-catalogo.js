@@ -1,12 +1,22 @@
 'use strict';
-/** Cadastro de produtos do DEV: nenhuma composição altera pedidos ou itens faturados.
+/** Cadastro de produtos do desenvolvimento: nenhuma composição altera pedidos ou itens faturados.
  * Seleção de produtos com marca existe apenas na memória até a janela ser fechada. */
 function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
   let dialog,corpo,aviso,aba='consulta',cesta=null,itens=[],marcas=new Map(),csv=[],executando=false,abertura=0;
+  // Metadados leves reutilizados somente nesta abertura e por até um minuto.
+  // Catálogo e pendências continuam consultados no servidor quando solicitados.
+  let cacheFiltros=null;
+  const invalidarFiltros=()=>{cacheFiltros=null;};
   const $=s=>dialog?.querySelector(s);
   const el=(tag,text,classe)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(classe)n.className=classe;return n;};
   const rpc=async(nome,dados)=>{
-    try{return (await post('/rest/v1/rpc/'+nome,dados,true)).data;}
+    try{
+      const resultado=(await post('/rest/v1/rpc/'+nome,dados,true)).data;
+      if(['bigmais_exp_produtos_cadastrar_v1','bigmais_exp_produto_atualizar_v1',
+        'bigmais_exp_produto_excluir_v1','bigmais_exp_catalogo_departamento_criar_v1',
+        'bigmais_exp_produto_pendente_concluir_v1'].includes(nome))invalidarFiltros();
+      return resultado;
+    }
     catch(e){
       if(e?.status===400||/HTTP 400/i.test(e?.message||'')){
         if(/consultar_catalogo|catalogo_filtros/.test(nome))
@@ -18,9 +28,37 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
       throw e;
     }
   };
-  const podeLer=()=>podeAcessar()&&['admin','atendimento'].includes(contexto()?.perfil)&&contexto()?.acoes?.includes('consultar');
-  const podeEditar=()=>podeLer()&&contexto()?.perfil==='admin';
-  const podeEquivalencias=()=>podeEditar()&&['consultar_produtos','gerenciar_cestas'].every(a=>contexto()?.acoes?.includes(a));
+  // Cada ação segue a Administração > Acessos; Supabase também valida a autorização.
+  const autorizado=acao=>!!podeAcessar()&&!!contexto()?.acoes?.includes('consultar_produtos')&&
+    !!contexto()?.acoes?.includes(acao);
+  const podeLer=()=>autorizado('consultar_produtos');
+  async function carregarFiltrosCatalogo(){
+    if(!podeLer())throw Error('Consulta de produtos não autorizada.');
+    if(cacheFiltros&&cacheFiltros.abertura===abertura&&Date.now()-cacheFiltros.em<60000)
+      return cacheFiltros.dados;
+    const tokenAbertura=abertura;
+    const dados=await rpc('bigmais_exp_catalogo_filtros_v1',{});
+    if(tokenAbertura===abertura&&podeLer()&&
+      Array.isArray(dados?.departamentos)&&Array.isArray(dados?.unidades))
+      cacheFiltros={abertura:tokenAbertura,em:Date.now(),dados};
+    return dados;
+  }
+  const podeCadastrar=()=>autorizado('cadastrar_produtos');
+  const podeEditar=()=>autorizado('editar_produtos');
+  const podeExcluir=()=>autorizado('excluir_produtos');
+  const podeDept=()=>autorizado('gerenciar_departamentos');
+  const podeCestas=()=>autorizado('gerenciar_cestas');
+  // Equivalências conservam o contrato RPC: admin com leitura e gestão de cestas.
+  const podeEquivalencias=()=>podeCestas()&&contexto()?.perfil==='admin';
+  const podeImprimir=()=>autorizado('imprimir_cestas');
+  const permissoesResumo=()=>{
+    const lista=[['cadastrar_produtos','Cadastrar/importar'],['editar_produtos','Editar'],
+      ['excluir_produtos','Excluir'],['gerenciar_departamentos','Departamentos'],
+      ['gerenciar_cestas','Composições'],['imprimir_cestas','Impressão']]
+      .filter(([acao])=>autorizado(acao)).map(([,nome])=>nome);
+    return 'Consulta habilitada'+(lista.length?' · '+lista.join(' · '):' (somente leitura)')+
+      '. Acesse Administração > Permissões para configurar.';
+  };
   const msg=(s,erro=false)=>{if(aviso){aviso.textContent=s;aviso.dataset.erro=String(erro);}};
   const trim=x=>String(x??'').trim();
   // O campo de peso utiliza milésimos de quilo (gramas).
@@ -48,15 +86,18 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     dialog=document.getElementById('gestaoProdutosDialog');
     if(!dialog)throw Error('Área de Produtos não encontrada no portal.');
     dialog.setAttribute('aria-labelledby','prodTitulo');
-    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button><button class="sec" type="button" data-prod-aba="equivalencias">Equivalências</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
+    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p><p id="prodPermissoesResumo" class="nota"></p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="pendentes">Pendentes de cadastro</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button><button class="sec" type="button" data-prod-aba="equivalencias">Equivalências</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
     corpo=$('#prodCorpo');aviso=$('#prodAviso');
+    $('#prodPermissoesResumo').textContent=permissoesResumo();
     dialog.querySelectorAll('[data-prod-aba]').forEach(b=>b.onclick=()=>selecionar(b.dataset.prodAba));
   }
   function selecionar(tipo) {
-    if(!podeLer())return;if((tipo==='novo'&&!podeEditar())||(tipo==='equivalencias'&&!podeEquivalencias()))tipo='consulta';
+    if(!podeLer())return;if((tipo==='novo'&&!podeCadastrar())||(tipo==='equivalencias'&&!podeEquivalencias()))tipo='consulta';
     aba=tipo;msg('');corpo.replaceChildren();
-    dialog.querySelectorAll('[data-prod-aba]').forEach(b=>{b.hidden=(b.dataset.prodAba==='novo'&&!podeEditar())||(b.dataset.prodAba==='equivalencias'&&!podeEquivalencias());b.setAttribute('aria-pressed',String(b.dataset.prodAba===tipo));});
+    atualizarIndicadorPendentes(null);
+    dialog.querySelectorAll('[data-prod-aba]').forEach(b=>{b.hidden=(b.dataset.prodAba==='novo'&&!podeCadastrar())||(b.dataset.prodAba==='equivalencias'&&!podeEquivalencias());b.setAttribute('aria-pressed',String(b.dataset.prodAba===tipo));});
     if(tipo==='consulta')consulta();
+    if(tipo==='pendentes')pendentes();
     if(tipo==='novo')cadastro();
     if(tipo==='cestas')composicoes();
     if(tipo==='equivalencias')portalEquivalencias({corpo,rpc,executar,msg,podeAcessar:()=>podeEquivalencias()&&aba==='equivalencias'});
@@ -67,7 +108,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     const form=$('#prodConsultaForm'),resumo=$('#prodResumo'),resultado=$('#prodResultado'),proximo=$('#prodProximo'),gestao=$('#prodGestaoProduto');
     const fecharGestao=()=>{gestao.hidden=true;$('#prodEditarForm').hidden=true;$('#prodExcluirArea').hidden=true;$('#prodExcluirConfirmacao').value='';};
     async function abrirGestaoProduto(id,acao){
-      if(!podeEditar()||!id||!gestao.isConnected||aba!=='consulta')return;
+      if(!(acao==='editar'?podeEditar():podeExcluir())||!id||!gestao.isConnected||aba!=='consulta')return;
       const r=await rpc('bigmais_exp_produto_detalhar_v1',{p_id:id});
       if(!r||!r.produto||!gestao.isConnected||aba!=='consulta')throw Error('Não foi possível abrir o cadastro atualizado.');
       const atual=r.produto;
@@ -82,7 +123,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         $('#prodEditarDescricao').value=atual.descricao||'';
         $('#prodEditarUnidade').value=/^(PESO|KG)$/i.test(atual.unidade||'')?'PESO':'UNIDADE';
         const dep=$('#prodEditarDepartamento');
-        const op=await rpc('bigmais_exp_catalogo_filtros_v1',{});
+        const op=await carregarFiltrosCatalogo();
         if(!f.isConnected||aba!=='consulta')return;
         const deps=[...new Set([...(Array.isArray(op?.departamentos)?op.departamentos:[]),atual.departamento]
           .filter(Boolean).map(x=>trim(x).toLocaleUpperCase('pt-BR')))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -96,7 +137,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
           try{dados=validarProduto({sku:atual.sku,ean:$('#prodEditarEan').value,
             descricao:$('#prodEditarDescricao').value,unidade:$('#prodEditarUnidade').value,
             departamento:dep.value});}catch(err){return msg(err.message,true);}
-          if(!confirm('Salvar alterações no cadastro do SKU '+atual.sku+' no desenvolvimento?'))return;
+          if(!confirm('Salvar alterações no cadastro do SKU '+atual.sku+' no portal ativo?'))return;
           executar(async()=>{
             const salvo=await rpc('bigmais_exp_produto_atualizar_v1',{p_id:atual.id,p_original:atual,p_novos:dados});
             if(!salvo?.sucesso)throw Error('A alteração não foi confirmada.');
@@ -110,21 +151,21 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         const campo=$('#prodExcluirConfirmacao'),botao=$('#prodExcluirConfirmar');
         const seguro=!!r.pode_excluir&&bloq.length===0;
         $('#prodExcluirBloqueios').textContent=seguro?
-          'Exclusão permanente do cadastro experimental. Não há vínculos conhecidos. Esta ação será registrada na auditoria.':
+          'Exclusão permanente do cadastro oficial. Não há vínculos conhecidos. Esta ação será registrada na auditoria.':
           'Exclusão indisponível: produto vinculado a '+(bloq.join(', ')||'registros operacionais')+'. Os vínculos precisam ser preservados.';
         campo.disabled=!seguro;campo.maxLength=80;
         campo.value='';botao.disabled=true;
         campo.oninput=()=>{botao.disabled=!seguro||trim(campo.value)!==atual.sku;};
         $('#prodExcluirCancelar').onclick=fecharGestao;
         botao.onclick=()=>{
-          if(!podeEditar()||!seguro||trim(campo.value)!==atual.sku)return;
+          if(!podeExcluir()||!seguro||trim(campo.value)!==atual.sku)return;
           if(!confirm('EXCLUSÃO DEFINITIVA do SKU '+atual.sku+' no banco de desenvolvimento. Confirmar?'))return;
           executar(async()=>{
             const salvo=await rpc('bigmais_exp_produto_excluir_v1',{
               p_id:atual.id,p_original:atual,p_sku_confirmacao:trim(campo.value)
             });
             if(!salvo?.sucesso)throw Error('Exclusão não confirmada.');
-            fecharGestao();msg('Produto '+atual.sku+' excluído do cadastro experimental. Auditoria registrada.');
+            fecharGestao();msg('Produto '+atual.sku+' excluído do cadastro oficial. Auditoria registrada.');
             setTimeout(()=>{if(form.isConnected&&aba==='consulta')carregar();},0);
           });
         };
@@ -154,7 +195,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         proximo.disabled=!cursor;
         resumo.textContent=r.total+' produto(s) encontrados · exibição alfabética · até 25 por página';
         const t=el('table'),h=t.createTHead().insertRow(),body=t.createTBody();
-        for(const c of ['SKU','EAN','Descrição','Unidade','Departamento','Composição',...(podeEditar()?['Ações']:[])])h.append(el('th',c));
+        for(const c of ['SKU','EAN','Descrição','Unidade','Departamento','Composição',...((podeEditar()||podeExcluir())?['Ações']:[])])h.append(el('th',c));
         for(const item of r.registros) {
           const tr=body.insertRow();
           for(const c of ['sku','ean','descricao','unidade','departamento'])tr.insertCell().textContent=item[c]||'—';
@@ -163,17 +204,22 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
             const b=el('button','Compor','sec');
             b.type='button';b.onclick=()=>executar(()=>carregarCesta(item.id));td.append(b);
           } else td.textContent='—';
-          if(podeEditar()){
+          if(podeEditar()||podeExcluir()){
             const acoes=tr.insertCell();acoes.className='prod-lista-acoes';
-            const editar=el('button','Editar','sec');
-            editar.type='button';editar.onclick=()=>executar(()=>abrirGestaoProduto(item.id,'editar'));
-            const excluir=el('button','Excluir','sec prod-perigo-link');
-            excluir.type='button';excluir.onclick=()=>executar(()=>abrirGestaoProduto(item.id,'excluir'));
-            acoes.append(editar,excluir);
+            if(podeEditar()){
+              const editar=el('button','Editar','sec');
+              editar.type='button';editar.onclick=()=>executar(()=>abrirGestaoProduto(item.id,'editar'));
+              acoes.append(editar);
+            }
+            if(podeExcluir()){
+              const excluir=el('button','Excluir','sec prod-perigo-link');
+              excluir.type='button';excluir.onclick=()=>executar(()=>abrirGestaoProduto(item.id,'excluir'));
+              acoes.append(excluir);
+            }
           }
         }
         if(!r.registros.length) {
-          const tr=body.insertRow();const td=tr.insertCell();td.colSpan=podeEditar()?7:6;td.textContent='Nenhum produto encontrado com esses filtros.';
+          const tr=body.insertRow();const td=tr.insertCell();td.colSpan=(podeEditar()||podeExcluir())?7:6;td.textContent='Nenhum produto encontrado com esses filtros.';
         }
         resultado.replaceChildren(t);
         msg('');
@@ -193,7 +239,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     proximo.onclick=()=>carregar(true);
     // Não envie modo SKU sem termo: a RPC rejeita essa combinação com HTTP 400.
     carregar().then(()=>executar(async()=>{
-      const opcoes=await rpc('bigmais_exp_catalogo_filtros_v1',{});
+      const opcoes=await carregarFiltrosCatalogo();
       if(!form.isConnected||aba!=='consulta'||!opcoes||!Array.isArray(opcoes.departamentos)||!Array.isArray(opcoes.unidades))return;
       for(const [id,valores] of [['prodDepartamento',opcoes.departamentos],['prodUnidade',opcoes.unidades]]) {
         const select=$('#'+id);
@@ -242,7 +288,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     return regs;
   }
   function cadastro() {
-    if(!podeEditar())return;
+    if(!podeCadastrar())return;
     corpo.innerHTML='<p class="nota">O modelo do banco não muda: SKU, EAN, descrição, unidade e departamento. Nenhum produto existente será sobrescrito. Todo lote é confirmado por inteiro ou rejeitado por inteiro.</p><h3>Cadastro individual</h3><form id="prodNovo" class="prod-filtros"><label>SKU *<input name="sku" required maxlength="80"></label><label>EAN<input name="ean" maxlength="80" inputmode="numeric" pattern="[0-9]*" title="EAN numérico; zeros à esquerda são preservados"></label><label class="prod-largo">Descrição *<input name="descricao" required maxlength="240"></label><label>Unidade *<select id="prodUnidadeCadastro" name="unidade" required><option value="">Selecione a unidade</option><option value="UNIDADE">Unidade</option><option value="PESO">Kg</option></select></label><label>Departamento *<select id="prodDepartamentoCadastro" name="departamento" required disabled><option value="">Carregando departamentos…</option></select></label><div class="prod-cadastro-acoes"><button type="button" class="sec" id="prodDepartamentoNovoBtn">+ Novo departamento</button><button type="submit">Cadastrar produto</button></div><div class="prod-departamento-criar" id="prodDepartamentoCriar" hidden><label>Novo departamento<input id="prodDepartamentoNome" maxlength="120" autocomplete="off" placeholder="Nome do departamento"></label><button type="button" id="prodDepartamentoSalvar">Adicionar departamento</button><button type="button" class="sec" id="prodDepartamentoCancelar">Cancelar</button></div></form><h3>Cadastro em lote</h3><p class="nota">CSV UTF-8: sku;ean;descricao;unidade;departamento. Máximo de 100 linhas por envio. Confira a prévia antes de confirmar.</p><div class="prod-filtros"><button type="button" class="sec" id="prodModelo">Modelo CSV vazio</button><label>Selecionar arquivo<input type="file" id="prodArquivo" accept=".csv,text/csv"></label></div><div class="prod-tabela tableWrap" id="prodPrevia"></div><div class="prod-rodape"><button type="button" id="prodImportar" disabled>Confirmar importação</button></div>';
     const selecaoDepartamento=$('#prodDepartamentoCadastro');
     const areaNovo=$('#prodDepartamentoCriar');
@@ -257,19 +303,21 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     }
     let departamentosDisponiveis=[];
     executar(async()=>{
-      const ambiente=abertura,lista=await rpc('bigmais_exp_catalogo_filtros_v1',{});
+      const ambiente=abertura,lista=await carregarFiltrosCatalogo();
       if(ambiente!==abertura||aba!=='novo'||!selecaoDepartamento.isConnected)return;
       if(!Array.isArray(lista?.departamentos))throw Error('Não foi possível carregar os departamentos disponíveis.');
       departamentosDisponiveis=lista.departamentos;
       preencherDepartamentos(departamentosDisponiveis);
     });
-    $('#prodDepartamentoNovoBtn').onclick=()=>{
+    $('#prodDepartamentoNovoBtn').hidden=!podeDept();
+    $('#prodDepartamentoNovoBtn').onclick=()=>{if(!podeDept())return;
       areaNovo.hidden=!areaNovo.hidden;
       if(!areaNovo.hidden)entradaNome.focus();
     };
     $('#prodDepartamentoCancelar').onclick=()=>{areaNovo.hidden=true;entradaNome.value='';};
     $('#prodDepartamentoSalvar').onclick=()=>{
       const nome=trim(entradaNome.value).replace(/\s+/g,' ').toLocaleUpperCase('pt-BR');
+      if(!podeDept())return msg('Sem permissão para criar departamentos.',true);
       if(nome.length<2||nome.length>120)return msg('Informe de 2 a 120 caracteres para o departamento.',true);
       executar(async()=>{
         const r=await rpc('bigmais_exp_catalogo_departamento_criar_v1',{p_nome:nome});
@@ -282,9 +330,9 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     };
     $('#prodNovo').onsubmit=e=>{e.preventDefault();let p;
       try{p=validarProduto(Object.fromEntries(new FormData(e.currentTarget).entries()));}catch(err){return msg(err.message,true);}
-      if(!confirm('Cadastrar SKU '+p.sku+' no desenvolvimento?'))return;
+      if(!confirm('Cadastrar SKU '+p.sku+' no portal ativo?'))return;
       executar(async()=>{const r=await rpc('bigmais_exp_produtos_cadastrar_v1',{p_registros:[p]});
-        if(r?.inseridos!==1)throw Error('Gravação não confirmada.');$('#prodNovo').reset();msg('Produto cadastrado no banco experimental.');});
+        if(r?.inseridos!==1)throw Error('Gravação não confirmada.');$('#prodNovo').reset();msg('Produto cadastrado no banco oficial.');});
     };
     $('#prodModelo').onclick=()=>{const u=URL.createObjectURL(new Blob(['\uFEFFsku;ean;descricao;unidade;departamento\r\n'],{type:'text/csv;charset=utf-8'}));
       const a=el('a');a.href=u;a.download='modelo-produtos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
@@ -297,13 +345,156 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         $('#prodPrevia').append(t);$('#prodImportar').disabled=false;msg(csv.length+' registro(s) validados localmente, ainda não salvos.');
       }catch(err){msg(err.message,true);}
     };
-    $('#prodImportar').onclick=()=>{if(!podeEditar()||!csv.length)return;
-      if(!confirm('Cadastrar '+csv.length+' produtos no ambiente experimental?'))return;
+    $('#prodImportar').onclick=()=>{if(!podeCadastrar()||!csv.length)return;
+      if(!confirm('Cadastrar '+csv.length+' produtos no portal ativo?'))return;
       executar(async()=>{const n=csv.length,r=await rpc('bigmais_exp_produtos_cadastrar_v1',{p_registros:csv});
         if(r?.inseridos!==n)throw Error('Resultado diferente do lote enviado.');
         csv=[];$('#prodArquivo').value='';$('#prodPrevia').replaceChildren();$('#prodImportar').disabled=true;msg(n+' produto(s) cadastrados.');});
     };
   }
+
+  // Os pedidos são a origem somente para SUGESTÃO. Não há cadastro incompleto salvo
+  // na tabela oficial até a confirmação por usuário com cadastrar_produtos.
+  // Indicador passivo: reaproveita o total da listagem sem disparar outra RPC.
+  function atualizarIndicadorPendentes(total){
+    const botao=dialog?.querySelector('[data-prod-aba="pendentes"]');
+    if(!botao||!podeLer())return;
+    botao.textContent='Pendentes de cadastro'+
+      (Number.isFinite(total)&&total>0?' ('+total+')':'');
+  }
+  function pendentes(){
+    corpo.innerHTML='<h3>Produtos pendentes de cadastro</h3>'+
+      '<p class="nota">SKUs encontrados em pedidos dos últimos 90 dias e dos próximos 30 dias, mas ausentes do catálogo oficial. '+
+      'Os dados dos pedidos são sugestões para conferência, não cadastros já salvos. Pedidos e designações permanecem inalterados.</p>'+
+      '<form id="prodPendentesBusca" class="prod-filtros"><label class="prod-largo">Buscar SKU, EAN ou nome'+
+      '<input name="busca" maxlength="120" autocomplete="off" placeholder="Digite um código ou nome"></label>'+
+      '<button type="submit">Buscar pendências</button><button type="button" class="sec" id="prodPendentesLimpar">Limpar</button></form>'+
+      '<p id="prodPendentesResumo" class="nota" aria-live="polite">Consultando pedidos…</p>'+
+      '<div id="prodPendentesTabela" class="prod-tabela tableWrap"></div>'+
+      '<div class="prod-rodape"><button id="prodPendentesAnterior" type="button" class="sec" disabled>Página anterior</button>'+
+      '<button id="prodPendentesProximo" type="button" class="sec" disabled>Próxima página</button></div>'+
+      '<section id="prodPendenteEditor" class="prod-gestao-registro" hidden aria-label="Completar cadastro"></section>';
+    const form=$('#prodPendentesBusca'),resumo=$('#prodPendentesResumo'),
+      tabela=$('#prodPendentesTabela'),editor=$('#prodPendenteEditor');
+    let pagina=0,sequencia=0,total=0;
+    async function consultar(){
+      const tokenAbertura=abertura,seq=++sequencia;
+      await executar(async()=>{
+        const termo=trim(new FormData(form).get('busca'));
+        const r=await rpc('bigmais_exp_produtos_pendentes_v1',{
+          p_busca:termo||null,p_limite:25,p_pagina:pagina
+        });
+        if(tokenAbertura!==abertura||seq!==sequencia||aba!=='pendentes'||!form.isConnected)return;
+        if(!r||!Array.isArray(r.registros)||!Number.isFinite(Number(r.total)))
+          throw Error('Consulta de pendências indisponível.');
+        total=Number(r.total);
+        resumo.textContent=total?total+' produto(s) pendente(s) de cadastro · página '+(pagina+1)+
+          ' · até 25 por página.':'Nenhum produto pendente encontrado para os filtros.';
+        const t=el('table'),h=t.createTHead().insertRow(),body=t.createTBody();
+        for(const coluna of ['SKU','EAN','Descrição do pedido','Unidade','Departamento','Pedidos','Situação','Ação'])
+          h.append(el('th',coluna));
+        for(const item of r.registros){
+          const tr=body.insertRow();
+          for(const v of [item.sku,item.ean,item.descricao,
+            item.unidade==='KG'?'Kg':item.unidade==='UN'?'Unidade':(item.unidade||'—'),
+            item.departamento||'Não informado',String(item.ocorrencias||1)])
+            tr.insertCell().textContent=v||'—';
+          tr.insertCell().textContent='Incompleto · não catalogado';
+          const td=tr.insertCell();
+          if(podeCadastrar()){
+            const b=el('button','Completar cadastro','sec');b.type='button';
+            b.onclick=()=>abrirPendencia(item);td.append(b);
+          }else td.textContent='Aguardando responsável autorizado';
+        }
+        tabela.replaceChildren(t);
+        $('#prodPendentesAnterior').disabled=pagina<=0;
+        $('#prodPendentesProximo').disabled=(pagina+1)*25>=total;
+        atualizarIndicadorPendentes(termo?null:total);
+        msg('');
+      });
+    }
+    async function abrirPendencia(item){
+      if(!podeCadastrar()||aba!=='pendentes')return;
+      editor.hidden=false;
+      editor.innerHTML='<h4>Completar cadastro — SKU <span id="prodPendenteTituloSku"></span></h4>'+
+        '<p class="nota">Dados sugeridos pelo pedido. Confira EAN, descrição, unidade e departamento antes de incluir no catálogo.</p>'+
+        '<form id="prodPendenteCompletar" class="prod-filtros">'+
+        '<label>SKU (fixo)<input name="sku" id="prodPendenteSku" readonly></label>'+
+        '<label>EAN<input name="ean" maxlength="80" inputmode="numeric" pattern="[0-9]*"></label>'+
+        '<label class="prod-largo">Descrição *<input name="descricao" maxlength="240" required></label>'+
+        '<label>Unidade *<select name="unidade" required><option value="">Selecione</option>'+
+        '<option value="UNIDADE">Unidade</option><option value="PESO">Kg</option></select></label>'+
+        '<label>Departamento *<select name="departamento" id="prodPendenteDepartamento" required>'+
+        '<option value="">Carregando departamentos…</option></select></label>'+
+        '<div class="prod-cadastro-acoes"><button type="submit">Confirmar e cadastrar</button>'+
+        '<button type="button" class="sec" id="prodPendenteCancelar">Cancelar</button>'+
+        '<button type="button" class="sec" id="prodPendenteCriarDept">+ Novo departamento</button></div>'+
+        '<div id="prodPendenteNovoDeptArea" hidden class="prod-departamento-criar">'+
+        '<label>Novo departamento<input id="prodPendenteNovoDept" maxlength="120"></label>'+
+        '<button type="button" id="prodPendenteSalvarDept">Adicionar departamento</button></div></form>';
+      const f=$('#prodPendenteCompletar'),sel=$('#prodPendenteDepartamento'),
+        novaArea=$('#prodPendenteNovoDeptArea');
+      $('#prodPendenteTituloSku').textContent=item.sku;
+      f.elements.sku.value=item.sku;
+      f.elements.ean.value=/^\d{1,80}$/.test(trim(item.ean))?trim(item.ean):'';
+      f.elements.descricao.value=trim(item.descricao);
+      f.elements.unidade.value=item.unidade==='KG'||item.unidade==='PESO'?'PESO':
+        item.unidade==='UN'||item.unidade==='UNIDADE'?'UNIDADE':'';
+      $('#prodPendenteCancelar').onclick=()=>{editor.hidden=true;editor.replaceChildren();};
+      $('#prodPendenteCriarDept').hidden=!podeDept();
+      $('#prodPendenteCriarDept').onclick=()=>{if(podeDept())novaArea.hidden=!novaArea.hidden;};
+      $('#prodPendenteSalvarDept').onclick=()=>{
+        if(!podeDept())return msg('Não possui permissão para criar departamento.',true);
+        const nome=trim($('#prodPendenteNovoDept').value).toLocaleUpperCase('pt-BR');
+        if(nome.length<2||nome.length>120)return msg('Informe um departamento válido.',true);
+        executar(async()=>{
+          const dado=await rpc('bigmais_exp_catalogo_departamento_criar_v1',{p_nome:nome});
+          if(!dado?.departamento)throw Error('Departamento não confirmado.');
+          sel.add(new Option(dado.departamento,dado.departamento));
+          sel.value=dado.departamento;
+          novaArea.hidden=true;msg('Departamento incluído. Conclua o cadastro do produto.');
+        });
+      };
+      f.onsubmit=e=>{
+        e.preventDefault();if(!podeCadastrar())return;
+        let dados;try{dados=validarProduto(Object.fromEntries(new FormData(f).entries()));}
+        catch(err){return msg(err.message,true);}
+        if(dados.sku!==item.sku)return msg('O SKU de origem não pode ser alterado.',true);
+        if(!confirm('Cadastrar definitivamente o SKU '+dados.sku+' no catálogo oficial? Os pedidos existentes não serão alterados.'))return;
+        executar(async()=>{
+          const resultado=await rpc('bigmais_exp_produto_pendente_concluir_v1',{
+            p_sku:dados.sku,p_ean:dados.ean,p_descricao:dados.descricao,
+            p_unidade:dados.unidade,p_departamento:dados.departamento
+          });
+          if(!resultado?.sucesso||resultado.inseridos!==1)throw Error('Inclusão não confirmada.');
+          editor.hidden=true;
+          msg('SKU '+dados.sku+' cadastrado. A pendência será removida da lista.');
+          setTimeout(()=>{if(aba==='pendentes'&&form.isConnected)consultar();},0);
+        });
+      };
+      await executar(async()=>{
+        const tokenAbertura=abertura;
+        const dado=await carregarFiltrosCatalogo();
+        if(tokenAbertura!==abertura||!editor.isConnected||editor.hidden||!f.isConnected)return;
+        if(!Array.isArray(dado?.departamentos))throw Error('Departamentos indisponíveis.');
+        sel.replaceChildren(new Option('Selecione o departamento',''));
+        for(const dep of dado.departamentos)
+          if(typeof dep==='string'&&dep.length>=2&&dep.length<=120)
+            sel.add(new Option(dep,dep));
+        const sugerido=trim(item.departamento).toLocaleUpperCase('pt-BR');
+        if(sugerido&&[...sel.options].some(x=>x.value===sugerido))
+          sel.value=sugerido;
+        if(!sel.value)msg('Departamento ausente ou não reconhecido. Selecione o correto antes de salvar.');
+      });
+      editor.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }
+    form.onsubmit=e=>{e.preventDefault();pagina=0;editor.hidden=true;consultar();};
+    $('#prodPendentesLimpar').onclick=()=>{form.reset();pagina=0;editor.hidden=true;consultar();};
+    $('#prodPendentesAnterior').onclick=()=>{if(pagina>0){pagina--;editor.hidden=true;consultar();}};
+    $('#prodPendentesProximo').onclick=()=>{if((pagina+1)*25<total){pagina++;editor.hidden=true;consultar();}};
+    consultar();
+  }
+
   async function carregarCesta(id) {
     const r=await rpc('bigmais_exp_cestas_consultar_v1',{p_produto_id:id});
     if(!r||!Array.isArray(r.itens))throw Error('Cesta indisponível.');
@@ -357,7 +548,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
       const tr=body.insertRow();
       if(capaFardo(x.descricao_generica)){tr.classList.add('prod-item-embalagem');tr.title='Embalagem: não conta como item nem volume';}
       for(const [c,type] of [['descricao_generica','text'],['quantidade','number'],['peso_individual_kg','text'],['volumes_por_unidade','number']]){
-        const input=el('input');input.type=type;input.disabled=!podeEditar();
+        const input=el('input');input.type=type;input.disabled=!podeCestas();
         input.value=c==='peso_individual_kg'?(kg(x[c])>0?pt(x[c]):''):x[c];
         if(type==='number'){input.min='1';input.step='1';input.max=c==='quantidade'?'1000':'100';input.inputMode='numeric';}
         if(c==='peso_individual_kg'){
@@ -408,7 +599,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         tr.insertCell().append(input);
       }
       const peso=tr.insertCell();peso.className='prod-peso';peso.textContent=pt((Number(x.quantidade)||0)*(kg(x.peso_individual_kg)||0));
-      const td=tr.insertCell();if(podeEditar()){const excluir=el('button','Remover','sec');excluir.type='button';excluir.onclick=()=>{itens.splice(i,1);marcas.clear();desenhoItens();};td.append(excluir);}
+      const td=tr.insertCell();if(podeCestas()){const excluir=el('button','Remover','sec');excluir.type='button';excluir.onclick=()=>{itens.splice(i,1);marcas.clear();desenhoItens();};td.append(excluir);}
     });
     host.replaceChildren(t);tot.textContent=totais();
     desenhoMarcas();
@@ -440,10 +631,10 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         });
         if(!r||!Array.isArray(r.registros))throw Error('Busca de cestas indisponível.');
         // Não confundir um produto comum com uma cesta: composição só para cesta, kit ou combo.
-        const candidatos=r.registros.filter(p=>/\b(cesta|kit|combo)\b/i.test(p.descricao||''));
+        const candidatos=r.registros.filter(p=>/\b(cestas?|kits?|combos?)\b/i.test(p.descricao||''));
         resultados.replaceChildren();
         if(!candidatos.length){
-          resultados.append(el('p','Nenhuma cesta encontrada. Pesquise por parte do nome ou pelo SKU exato.','nota'));
+          resultados.append(el('p','Nenhuma cesta encontrada. Pesquise por cesta, cestas, kit, combo ou pelo SKU exato.','nota'));
           msg('A busca por cesta também aceita nomes, não apenas números de SKU.');return;
         }
         const lista=el('div',null,'prod-cesta-resultados');
@@ -468,7 +659,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         const d=await rpc('bigmais_exp_cestas_listar_v1',{p_busca:null});
         if(!Array.isArray(d))throw Error('Não foi possível consultar as composições cadastradas.');
         const box=$('#prodCestasLista');if(!box)return;
-        box.replaceChildren(el('p',d.length?'Composições já cadastradas:':'Ainda não existem composições cadastradas.','nota'));
+        box.replaceChildren(el('p',d.length?'Composições já cadastradas:':'Ainda não existem composições cadastradas. Busque uma cesta acima para criar a primeira.','nota'));
         for(const item of d.slice(0,60)){
           const b=el('button',item.sku+' · '+item.descricao,'sec');
           b.type='button';b.onclick=()=>executar(()=>carregarCesta(item.produto_id));
@@ -481,7 +672,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     const detalhe=$('#prodDetalhe');
     detalhe.innerHTML='<p class="prod-cesta-nome" id="prodNomeCesta"></p><p class="prod-totais" id="prodTotais"></p><p class="prod-alerta-composicao" id="prodRotuloDivergente" role="status"></p><div class="prod-tabela tableWrap" id="prodItens"></div><div class="prod-acoes"><button class="sec" type="button" id="prodAdicionar">+ Adicionar item</button><button type="button" id="prodSalvar">Salvar composição</button></div><h3>Etiquetas — produtos com marca apenas para impressão</h3><p class="nota">Após montar fisicamente as cestas, informe e confira o SKU da marca utilizada para cada componente. Esses SKUs não serão salvos na composição.</p><div class="prod-impressao" id="prodMarcas"></div><div class="prod-etiquetas-acoes"><label class="prod-qtd-etiquetas">Quantidade de cestas / etiquetas<input type="number" min="1" max="100" step="1" value="1" id="prodQtd"></label><label class="prod-modo-etiqueta">Conteúdo da impressão<select id="prodTipoImpressao"><option value="generica">Composição genérica — sem marcas</option><option value="marcas">Produtos efetivos — com marcas</option></select></label><div class="prod-etiquetas-botoes"><button type="button" id="prodConferir">Conferir SKUs</button><button type="button" class="sec" id="prodA4">Imprimir A4</button><button type="button" class="sec" id="prodArgox">Etiquetas Argox</button></div></div>';
     $('#prodNomeCesta').textContent=cesta.descricao+' · SKU '+cesta.sku+' · versão '+cesta.versao;
-    $('#prodAdicionar').hidden=!podeEditar();$('#prodSalvar').hidden=!podeEditar();
+    $('#prodAdicionar').hidden=!podeCestas();$('#prodSalvar').hidden=!podeCestas();
     $('#prodAdicionar').onclick=()=>{itens.push({descricao_generica:'',quantidade:1,peso_individual_kg:0,volumes_por_unidade:1});marcas.clear();desenhoItens();};
     $('#prodSalvar').onclick=()=>{
       let dados;try{dados=validarItens();}catch(err){return msg(err.message,true);}
@@ -495,6 +686,8 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         msg('Composição salva: '+resumo.itens+' itens · '+resumo.volumes+' volumes · '+pt(resumo.peso)+' kg. A capa-fardo é embalagem, não contabilizada.');
       });
     };
+    $('#prodConferir').hidden=!podeImprimir();
+    $('#prodA4').hidden=!podeImprimir();$('#prodArgox').hidden=!podeImprimir();
     $('#prodConferir').onclick=()=>executar(async()=>{
       const campos=[...$('#prodMarcas').querySelectorAll('input')],novos=new Map();
       if(!itens.length||campos.some(x=>!trim(x.value)))throw Error('Informe o SKU real de todos os itens.');
@@ -511,6 +704,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     desenhoItens();
   }
   function imprimir(argox) {
+    if(!podeImprimir())return msg('Impressão não autorizada para este perfil.',true);
     let validos;try{validos=validarItens();}catch(e){return msg(e.message,true);}
     const quantidade=Number($('#prodQtd')?.value),modo=$('#prodTipoImpressao')?.value||'generica';
     if(!Number.isInteger(quantidade)||quantidade<1||quantidade>100)return msg('Informe de 1 a 100 cestas.',true);
@@ -533,7 +727,8 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     // não interferem no desenho monocromático nem repetem o cabeçalho.
     const linhasTermicas=argox?sortidos.map(x=>
       '<div class="prod-etiqueta-linha'+(x.embalagem?' prod-etiqueta-embalagem':'')+'">'+
-      '<span>'+x.quantidade+'×</span><span>'+escapar(x.sku)+'</span><span>'+escapar(x.descricao)+'</span></div>'
+      '<span>'+x.quantidade+'×</span>'+(conferido?'<span>'+escapar(x.sku)+'</span>':'')+
+      '<span>'+escapar(x.descricao)+'</span></div>'
     ).join(''):'';
     const celulas=argox?'':sortidos.map(x=>
       '<tr'+(x.embalagem?' class="embalagem"':'')+'><td>'+x.quantidade+'×</td><td>'+
@@ -542,7 +737,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     ).join('');
     const tabela=argox?
       '<div class="prod-etiqueta-itens"><div class="prod-etiqueta-cabecalho">'+
-      '<span>Qtd.</span><span>SKU</span><span>Produto</span></div>'+linhasTermicas+'</div>':
+      '<span>Qtd.</span>'+(conferido?'<span>SKU</span>':'')+'<span>Produto</span></div>'+linhasTermicas+'</div>':
       '<table class="tabela-a4"><thead><tr><th>Por cesta</th><th>Total do lote</th><th>SKU</th><th>Produto</th>'+
       '</tr></thead><tbody>'+celulas+'</tbody></table>';
     const etiqueta=n=>'<section class="prod-folha-cesta"><h1>'+modelo+'</h1><p class="prod-print-sub">'+
@@ -559,19 +754,21 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     // A fonte do nome do produto nunca desce abaixo de 9pt.
     // O perfil é escolhido pela altura REAL renderizada, não pelo tamanho do texto.
     const perfis=argox?[
-      {fonte:sortidos.length<=16?10.5:10,compacto:false},
+      {fonte:sortidos.length<=16?11.2:10.5,compacto:false},
+      {fonte:10,compacto:true},
       {fonte:9.6,compacto:true},
-      {fonte:9,compacto:true}
+      {fonte:9,compacto:true},
+      {fonte:9,compacto:true,denso:true}
     ]:[{fonte:9.5,compacto:false}];
     function estiloDeImpressao(perfil){
       const fontePontos=perfil.fonte,fonte=fontePontos+'pt',compacto=perfil.compacto;
-      const paddingLinha=compacto?'0.16mm':'0.75mm';
-      const espacamentoLinha=compacto?'1.14':'1.23';
-      const fonteTitulo=compacto?'11.5':'13';
+      const paddingLinha=perfil.denso?'0.16mm':compacto?'0.42mm':'0.65mm';
+      const espacamentoLinha=perfil.denso?'1.14':compacto?'1.20':'1.24';
+      const fonteTitulo=compacto?'12':'13';
       const fonteSub=compacto?'8.2':'9';
       const fonteResumo=compacto?'8.2':'9';
       const fonteNota=compacto?'7.5':'8';
-      const colunas=conferido?'13% 18% minmax(0,1fr)':'13% 9% minmax(0,1fr)';
+      const colunas=conferido?'14% 20% minmax(0,1fr)':'14% minmax(0,1fr)';
       return '@media screen{#prodAreaImprimir{display:none!important}}'+
         '@media print{@page{size:'+tamanho+';margin:0}html,body{background:white!important;padding:0!important;margin:0!important}'+
         'body> :not(#prodAreaImprimir){display:none!important}#prodAreaImprimir{display:block!important;width:'+(argox?'104.1mm':'100%')+'!important;color:#000;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
@@ -604,11 +801,11 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
           '#prodAreaImprimir .prod-etiqueta-cabecalho{font-size:'+(compacto?'9':'9.5')+'pt!important;font-weight:800!important;'+
           'line-height:1.16!important;border:0!important;border-bottom:0.28mm solid #000!important;padding:0 0 '+(compacto?'0.35mm':'1mm')+'!important}'+
           '#prodAreaImprimir .prod-etiqueta-linha{font-size:'+fonte+'!important;line-height:'+espacamentoLinha+'!important;'+
-          'font-weight:650!important;padding:'+paddingLinha+' 0!important;border:0!important;border-bottom:0.18mm solid #000!important}'+
+          'font-weight:700!important;padding:'+paddingLinha+' 0!important;border:0!important;border-bottom:0.18mm solid #000!important}'+
           '#prodAreaImprimir .prod-etiqueta-cabecalho span,#prodAreaImprimir .prod-etiqueta-linha span{'+
           'display:block!important;min-width:0!important;max-width:100%!important;overflow-wrap:break-word!important;'+
           'white-space:normal!important;padding:0 0.8mm 0 0!important;margin:0!important;border:0!important}'+
-          '#prodAreaImprimir .prod-etiqueta-linha span:first-child,#prodAreaImprimir .prod-etiqueta-linha span:nth-child(2){'+
+          '#prodAreaImprimir .prod-etiqueta-linha span:first-child'+(conferido?',#prodAreaImprimir .prod-etiqueta-linha span:nth-child(2)':'')+'{'+
           'font-weight:800!important}'+
           '#prodAreaImprimir .prod-folha-cesta{background:#fff!important;border:0!important}'+
           '#prodAreaImprimir .prod-print-nota{font-size:'+fonteNota+'pt!important;font-weight:600!important;color:#000!important;'+
@@ -678,15 +875,17 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
   return {abrir(){
     if(!podeLer()||ocupado()||document.getElementById('painelProdutos')?.hidden)return false;
     if(!dialog)prepararPainel();
+    // Recalcular o aviso se uma nova pessoa entrar no mesmo navegador.
+    $('#prodPermissoesResumo').textContent=permissoesResumo();
     if(dialog.dataset.prodAtivo==='true')return true;
-    abertura++;cesta=null;itens=[];marcas.clear();csv=[];
+    abertura++;invalidarFiltros();cesta=null;itens=[];marcas.clear();csv=[];
     dialog.dataset.prodAtivo='true';
     selecionar('consulta');
     return true;
   },fechar(){
     if(!dialog||dialog.dataset.prodAtivo!=='true')return;
     // Invalida buscas antigas ao sair do módulo ou encerrar a sessão.
-    abertura++;dialog.dataset.prodAtivo='false';
+    abertura++;invalidarFiltros();dialog.dataset.prodAtivo='false';
     cesta=null;itens=[];marcas.clear();csv=[];
     if(corpo)corpo.replaceChildren();
     msg('');

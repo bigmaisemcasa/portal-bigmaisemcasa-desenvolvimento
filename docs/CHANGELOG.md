@@ -338,3 +338,7 @@ Planejamento por turno: data prevista, apenas pedidos habilitados, valor atual e
 
 
 Manual PDF atualizado para 33 páginas: indicadores (32) e complemento do coletor (33). Estrutura, sumário e paginação conferidos; revisão visual integral na homologação.
+
+
+### Candidata isolada de homologação — paridade Produtos
+Restaurados cadastro pendente, permissões por ação, cache leve e formato Argox do ativo; integradas Equivalências e tentativa densa de impressão. Dashboard somente com catálogo v1 habilitado. Manual Markdown e ajuda contextual alinhados; PDF operacional a revisar após a validação visual. Sem publicação no ativo.

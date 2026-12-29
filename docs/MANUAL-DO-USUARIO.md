@@ -600,3 +600,35 @@ Composições: faturamento direto = soma de valor_origem de linhas compostas ati
 EANs numéricos de 1 a 14 dígitos são comparados pelo conteúdo significativo, preservando SKU literal e bloqueando códigos zerados. Ex.: EAN 0000000000604 corresponde a EAN cadastrado 604, não ao SKU 604. Se o código curto digitado também for SKU de outro produto, não selecionar automaticamente. Etiquetas válidas de balança aceitam identificação curta preenchida com zeros, mantendo UN/KG do cadastro. Sugestões online usam o catálogo autorizado; offline usa somente produtos já conhecidos, com bloqueio de colisões identificáveis. Confirmação grava o SKU escolhido, não o EAN. Confira etiquetas físicas reais e sincronização antes de homologar; não apague fila ou dados offline.
 
 Planejamento por turno: data prevista, apenas pedidos habilitados, valor atual e participação sobre todos os habilitados do recorte; o quadro fiscal usa data NF. Na guia Produtos, rankings de remoções e inclusões também apresentam faturamento do mesmo SKU/unidade no recorte fiscal; valores já contidos no faturamento geral, sem somar os rankings entre si. Não confundir corte com faturamento.
+
+
+## 20. Permissões editáveis e produtos pendentes (7.3.8)
+
+### Configurar as permissões de Produtos
+
+Acesse **Administração > Acessos**, escolha o usuário ou modelo de perfil e configure o grupo **Produtos**. Ele segue a mesma interface e procedimento das demais áreas. Marque as funções desejadas e salve:
+
+- **Consultar produtos:** consultar catálogo, cestas e SKUs pendentes.
+- **Cadastrar produtos:** cadastro individual, importação por CSV e conclusão de produtos pendentes identificados em pedidos.
+- **Editar produtos:** alterar EAN, descrição, unidade e departamento de um produto existente, sem alterar seu SKU.
+- **Excluir produtos:** excluir com confirmação de SKU; produtos com vínculos não podem ser apagados.
+- **Gerenciar departamentos:** cadastrar novos departamentos de produtos.
+- **Gerenciar cestas:** editar e salvar composições genéricas.
+- **Imprimir cestas:** conferir SKUs para impressão com marca e emitir etiquetas Argox ou folhas A4.
+
+Para qualquer ação adicional, a permissão **Consultar produtos** também é necessária. A configuração inicial preserva o acesso anterior: **Administrador** recebe todas as ações; **Atendimento** recebe consulta e impressão; outras contas não são habilitadas automaticamente. O Supabase valida novamente cada ação, mesmo que alguém tente acessar uma função diretamente. As permissões podem ser editadas individualmente ou por modelos do portal.
+
+### Consultar SKUs pendentes de cadastro
+
+1. Entre em **Produtos > Pendentes de cadastro** para consultar os SKUs ausentes do catálogo. A busca só é realizada ao abrir essa guia, ao pesquisar, mudar de página ou após confirmar um cadastro; a contagem da lista é reaproveitada sem uma segunda consulta. Para atualizar, use **Buscar pendências** (ou **Limpar** para voltar à lista completa).
+2. A tela considera pedidos com previsão nos últimos **90 dias** e nos próximos **30 dias**. Pesquise por SKU, EAN ou nome. A listagem informa o EAN, descrição, unidade e departamento **conforme o pedido**, quantidade de ocorrências e situação **Incompleto — não catalogado**.
+3. Se sua conta tem **Cadastrar produtos**, clique em **Completar cadastro**. O SKU é fixo; revise EAN, nome e unidade e escolha um departamento válido. Nem todos os pedidos contêm departamento. Com **Gerenciar departamentos**, também é possível criar um novo.
+4. Clique em **Confirmar e cadastrar** e confira a operação. Após gravar, a pendência deixa de aparecer e o produto passa a integrar o catálogo. Outro colaborador não pode criar novamente o mesmo SKU.
+
+**Atenção:** os dados do pedido são sugestões que precisam de conferência. O portal **não cria cadastros automaticamente** nem grava registros incompletos na tabela de Produtos. O sistema comercial continua sendo a origem dos pedidos; não há alteração nas quantidades, nos pedidos, nas designações já concluídas ou nas leituras do Coletor. O produto só é incluído no catálogo quando um usuário autorizado confirma todos os campos.
+
+**Nota de versão:** a tabela de perfis na seção 19 é o padrão inicialmente preservado; na 7.3.8 o acesso definitivo passa a ser controlado pelas ações editáveis descritas nesta seção.
+
+
+### Equivalências e homologação
+Equivalências exige perfil admin e permissões Consultar produtos e Gerenciar cestas. Os cadastros de equivalência não alteram pedidos. A etiqueta Argox mantém o formato oficial, sem coluna SKU vazia em cesta genérica, e tenta um perfil adicional compacto de 9 pt somente se necessário; validar fisicamente a cesta de 20 itens antes da promoção.
