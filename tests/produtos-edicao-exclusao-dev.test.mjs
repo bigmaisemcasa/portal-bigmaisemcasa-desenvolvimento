@@ -1,3 +1,4 @@
+import { textoPdf, validarPdf } from './helpers/manual-pdf.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -77,7 +78,7 @@ test('manual Markdown e PDF permanecem sincronizados para gestão',()=>{
  assert.ok(manual.includes('### Editar ou excluir produtos cadastrados'));
  assert.ok(manual.includes('SKU exato'));
  assert.ok(manual.includes('exclusão é **bloqueada**'));
- assert.ok(pdf.includes('Complemento: editar e excluir produtos'));
+ assert.match(textoPdf(pdf),/Editar ou excluir produtos cadastrados/);
  const paginas=(pdf.match(/\/Type \/Page \/Parent/g)||[]).length;
  assert.ok(paginas>=18,'Preservar os capítulos existentes');
  assert.equal(Number(pdf.match(/\/Type \/Pages \/Kids \[[^\]]+\] \/Count (\d+)/)[1]),paginas);
