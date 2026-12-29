@@ -305,3 +305,7 @@ Previsão diária: volumes = soma de quantidades em UN e KG, preservando decimai
 
 ### Documentação consolidada — Dashboard (29/12/2026)
 Manual geral PDF complementado com rotina diária e fórmulas, manual específico HTML/Markdown e manual técnico de cálculos atualizados. Corrigida a distinção entre volume operacional UN + KG e quantidade física de embalagens; histórico preservado. Nenhuma alteração de regras, código da aplicação ou banco nesta revisão.
+
+
+### Coletor — preferência de substituição (29/12/2026)
+Exibição por pedido e na baixa; Cancelar item oculta novas sugestões e preserva registro anterior em correção. Uso de opcao_troca já importada; projeção adicional no retorno legado, snapshot preservado. Sem alterar baixas ou fila offline. Manual Markdown e ajuda atualizados; capítulo 9 do PDF a revisar. Homologação física e publicação em produção pendentes.

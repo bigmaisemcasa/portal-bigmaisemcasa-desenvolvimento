@@ -260,6 +260,9 @@ O **coletor** é a interface usada pela pessoa responsável pela atividade desig
 9. Verifique sugestões apresentadas, usando a identificação por código e descrição.
 10. Ao concluir, confira o estado da atividade e se todos os registros foram sincronizados.
 
+### Preferência de substituição por pedido (desenvolvimento)
+Na lista de produtos, cada linha de pedido mostra a preferência de troca importada da coluna OPCAO_TROCA_PRODUTO de Rotas: CANCELAR = Cancelar item, TROCAR = Troca autorizada, LIGAR = Entrar em contato. Ao selecionar o pedido na janela de baixa, a mesma orientação fica destacada. Em Cancelar item, registre a quantidade efetivamente separada ou a falta e o motivo, sem nova sugestão: os controles de busca de substituto ficam ocultos. Uma sugestão previamente registrada é preservada ao corrigir uma divergência, sem nova busca. Em Troca autorizada ou Entrar em contato, a sugestão permanece opcional; entrar em contato não autoriza a substituição. Preferência ausente ou desconhecida deve ser conferida com o atendimento. A orientação vem da cópia do envio quando disponível; no fluxo legado, vem do pedido importado. No modo offline, vale a última lista recebida. Não cancela o pedido nem altera seu conteúdo comercial automaticamente; não altera o fluxo de sincronização. PDF: atualizar capítulo 9 na próxima revisão da documentação.
+
 ### Conexão e atualização
 O coletor possui mecanismos de operação offline. Se a internet cair, não limpe dados do navegador, não desinstale o aplicativo nem troque de equipamento sem conferir pendências de envio. Uma ação feita offline pode precisar de sincronização para ser visível aos demais.
 
