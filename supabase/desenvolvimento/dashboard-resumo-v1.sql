@@ -32,41 +32,15 @@ BEGIN
   ), skus_composicao AS (
     SELECT DISTINCT p.sku FROM bigmais_exp.cestas_composicoes_v1 c
     JOIN bigmais_exp.produtos p ON p.id=c.produto_id
-    WHERE EXISTS(SELECT 1 FROM bigmais_exp.cestas_composicao_itens_v1 ci WHERE ci.cesta_id=c.id)
-  ), pedidos_com_inclusoes AS (
-    SELECT DISTINCT i.pedido_pk FROM itens i
-    WHERE i.item_incluido AND NOT coalesce(i.item_cortado,false) AND i.qtd_origem>0
-      AND NOT EXISTS(SELECT 1 FROM skus_composicao s WHERE s.sku=i.sku)
   ), composicoes_candidatas AS MATERIALIZED (
-    -- Evidência de possível desmembramento; não comprova atendimento.
+    -- Cesta removida integralmente; o pedido inteiro é isolado mesmo sem inclusões.
     SELECT i.id,i.pedido_pk,i.sku,i.descricao,i.qtd_original,i.valor_original,i.motivo_corte
-    FROM itens i JOIN skus_composicao s ON s.sku=i.sku JOIN pedidos_com_inclusoes p ON p.pedido_pk=i.pedido_pk
+    FROM itens i JOIN skus_composicao s ON s.sku=i.sku
     WHERE i.item_cortado AND NOT coalesce(i.item_incluido,false) AND i.qtd_original>0 AND i.qtd_origem=0
   ), pedidos_com_composicao AS (
-    SELECT DISTINCT pedido_pk FROM composicoes_candidatas
-  ), necessidades AS MATERIALIZED (
-    SELECT c.pedido_pk,ci.descricao_generica,eq.grupo,
-      sum(c.qtd_original*ci.quantidade*eq.conteudo) necessario,
-      sum(c.qtd_original*ci.quantidade) unidades_previstas
-    FROM composicoes_candidatas c JOIN bigmais_exp.produtos p ON p.sku=c.sku
-    JOIN bigmais_exp.cestas_composicoes_v1 co ON co.produto_id=p.id
-    JOIN bigmais_exp.cestas_composicao_itens_v1 ci ON ci.cesta_id=co.id
-    LEFT JOIN bigmais_exp.composicao_equivalencias_v1 eq ON eq.tipo='COMPONENTE' AND eq.chave=ci.descricao_generica AND eq.ativo
-    GROUP BY 1,2,3
-  ), demanda_grupo AS (
-    SELECT pedido_pk,grupo,sum(necessario) necessario FROM necessidades WHERE grupo IS NOT NULL GROUP BY 1,2
-  ), oferta_grupo AS (
-    SELECT i.pedido_pk,e.grupo,sum(i.qtd_origem*e.conteudo) fornecido
-    FROM itens i JOIN pedidos_com_composicao p ON p.pedido_pk=i.pedido_pk
-    JOIN bigmais_exp.composicao_equivalencias_v1 e ON e.tipo='SKU' AND e.chave=i.sku AND e.ativo
-    WHERE i.item_incluido AND NOT coalesce(i.item_cortado,false) AND i.qtd_origem>0 AND upper(btrim(i.unidade)) IN ('UN','UNIDADE')
-    GROUP BY 1,2
-  ), conferencias AS (
-    SELECT d.pedido_pk,d.grupo,g.unidade,d.necessario,coalesce(o.fornecido,0) fornecido
-    FROM demanda_grupo d JOIN bigmais_exp.composicao_equivalencias_grupos_v1 g ON g.nome=d.grupo
-    LEFT JOIN oferta_grupo o USING(pedido_pk,grupo)
+    SELECT DISTINCT i.pedido_pk FROM itens i JOIN skus_composicao s ON s.sku=i.sku
   ), itens_classificados AS MATERIALIZED (
-    SELECT i.*, c.id IS NOT NULL composicao_pendente,
+    SELECT i.*, c.id IS NOT NULL composicao_pendente,p.pedido_pk IS NOT NULL pedido_com_cesta,
       (p.pedido_pk IS NOT NULL AND coalesce(i.item_incluido,false)) inclusao_pendente
     FROM itens i LEFT JOIN composicoes_candidatas c ON c.id=i.id
     LEFT JOIN pedidos_com_composicao p ON p.pedido_pk=i.pedido_pk
@@ -100,13 +74,16 @@ BEGIN
       count(*) FILTER(WHERE qtd_origem>0 AND NOT coalesce(item_cortado,false) AND valor_origem IS NULL) linhas_atendidas_sem_valor,
       count(*) FILTER(WHERE (coalesce(item_cortado,false) OR qtd_origem<=0 OR qtd_origem IS NULL) AND coalesce(valor_origem,0)<>0) linhas_inativas_com_valor,
       count(*) FILTER(WHERE item_incluido AND (coalesce(item_cortado,false) OR qtd_origem<=0 OR qtd_origem IS NULL)) inclusoes_nao_atendidas,
-      count(*) FILTER(WHERE item_incluido AND NOT inclusao_pendente AND qtd_origem>0 AND NOT coalesce(item_cortado,false)) incluidos,count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente) cortados,
-      count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) rupturas,
-      sum(valor_origem) FILTER(WHERE item_incluido AND NOT inclusao_pendente AND qtd_origem>0 AND NOT coalesce(item_cortado,false)) valor_incluido,sum(valor_original) FILTER(WHERE item_cortado AND NOT composicao_pendente) valor_cortado,
-      sum(valor_origem-valor_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_kg,
+      count(*) FILTER(WHERE item_incluido AND NOT inclusao_pendente AND qtd_origem>0 AND NOT coalesce(item_cortado,false)) incluidos,count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente AND NOT pedido_com_cesta) cortados,
+      count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente AND NOT pedido_com_cesta AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) rupturas,
+      sum(valor_origem) FILTER(WHERE item_incluido AND NOT inclusao_pendente AND qtd_origem>0 AND NOT coalesce(item_cortado,false)) valor_incluido,sum(valor_original) FILTER(WHERE item_cortado AND NOT composicao_pendente AND NOT pedido_com_cesta) valor_cortado,
+      sum(valor_origem-valor_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT pedido_com_cesta AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_kg,
       sum(qtd_origem) FILTER(WHERE upper(btrim(unidade)) IN ('UN','UNIDADE')) un,
       sum(qtd_origem) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO')) kg
       ,count(*) FILTER(WHERE item_cortado) cortes_origem
+      ,count(*) FILTER(WHERE item_cortado AND pedido_com_cesta) cortes_pedidos_com_cesta
+      ,count(*) FILTER(WHERE item_cortado AND pedido_com_cesta AND NOT composicao_pendente) outros_cortes_pedidos_com_cesta
+      ,count(DISTINCT pedido_pk) FILTER(WHERE pedido_com_cesta) pedidos_com_cesta
       ,count(*) FILTER(WHERE item_incluido) inclusoes_origem
       ,count(*) FILTER(WHERE composicao_pendente) composicoes_pendentes
       ,count(*) FILTER(WHERE composicao_pendente AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) rupturas_composicao_pendentes
@@ -117,15 +94,15 @@ BEGIN
   ), prod AS (
     SELECT sku,max(descricao) descricao,CASE upper(btrim(unidade)) WHEN 'UNIDADE' THEN 'UN' WHEN 'PESO' THEN 'KG' ELSE coalesce(nullif(upper(btrim(unidade)),''),'NÃO INFORMADA') END unidade,
       coalesce(sum(qtd_origem) FILTER(WHERE qtd_origem>0 AND NOT coalesce(item_cortado,false)),0) quantidade,sum(valor_origem) FILTER(WHERE qtd_origem>0 AND NOT coalesce(item_cortado,false)) valor,
-      count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente) cortes,sum(qtd_original) FILTER(WHERE item_cortado AND NOT composicao_pendente) qtd_cortada,sum(valor_original) FILTER(WHERE item_cortado AND NOT composicao_pendente) valor_cortado,
+      count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente AND NOT pedido_com_cesta) cortes,sum(qtd_original) FILTER(WHERE item_cortado AND NOT composicao_pendente AND NOT pedido_com_cesta) qtd_cortada,sum(valor_original) FILTER(WHERE item_cortado AND NOT composicao_pendente AND NOT pedido_com_cesta) valor_cortado,
       count(*) FILTER(WHERE item_incluido AND NOT inclusao_pendente AND qtd_origem>0 AND NOT coalesce(item_cortado,false)) inclusoes,sum(qtd_origem) FILTER(WHERE item_incluido AND NOT inclusao_pendente AND qtd_origem>0 AND NOT coalesce(item_cortado,false)) qtd_incluida,sum(valor_origem) FILTER(WHERE item_incluido AND NOT inclusao_pendente AND qtd_origem>0 AND NOT coalesce(item_cortado,false)) valor_incluido,
-      sum(qtd_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND qtd_original IS NOT NULL AND qtd_origem IS NOT NULL) peso_inicial,
-      sum(qtd_origem) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND qtd_original IS NOT NULL AND qtd_origem IS NOT NULL) peso_final,
-      sum(valor_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_inicial,
-      sum(valor_origem) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_final,
-      sum(qtd_origem-qtd_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_qtd,
-      sum(valor_origem-valor_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_valor,
-      count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) rupturas
+      sum(qtd_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT pedido_com_cesta AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND qtd_original IS NOT NULL AND qtd_origem IS NOT NULL) peso_inicial,
+      sum(qtd_origem) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT pedido_com_cesta AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND qtd_original IS NOT NULL AND qtd_origem IS NOT NULL) peso_final,
+      sum(valor_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT pedido_com_cesta AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_inicial,
+      sum(valor_origem) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT pedido_com_cesta AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false) AND valor_original IS NOT NULL AND valor_origem IS NOT NULL) peso_valor_final,
+      sum(qtd_origem-qtd_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT pedido_com_cesta AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_qtd,
+      sum(valor_origem-valor_original) FILTER(WHERE upper(btrim(unidade)) IN ('KG','PESO') AND NOT pedido_com_cesta AND NOT coalesce(item_cortado,false) AND NOT coalesce(item_incluido,false)) variacao_valor,
+      count(*) FILTER(WHERE item_cortado AND NOT composicao_pendente AND NOT pedido_com_cesta AND lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) rupturas
     FROM itens_classificados GROUP BY sku,3
   ), cli AS (
     SELECT v.id,v.valor_origem, nullif(upper(btrim(c.dados->>'bairro')),'') bairro,
@@ -237,17 +214,7 @@ BEGIN
         count(*) FILTER(WHERE lower(btrim(motivo_corte)) IN ('nao encontrado','não encontrado')) rupturas_origem
       FROM composicoes_candidatas GROUP BY sku
     ) s),'[]'::jsonb),
-    'equivalencias',jsonb_build_object(
-      'grupos',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.grupo) FROM (
-        SELECT grupo,unidade,count(*) pedidos,sum(necessario) necessario,sum(fornecido) fornecido,
-          sum(greatest(necessario-fornecido,0)) faltante,sum(greatest(fornecido-necessario,0)) excedente,
-          count(*) FILTER(WHERE fornecido>=necessario) pedidos_com_quantidade_suficiente
-        FROM conferencias GROUP BY 1,2
-      ) x),'[]'::jsonb),
-      'sem_mapeamento',coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.descricao_generica) FROM (
-        SELECT descricao_generica,count(DISTINCT pedido_pk) pedidos,sum(unidades_previstas) unidades_previstas
-        FROM necessidades WHERE grupo IS NULL GROUP BY 1
-      ) x),'[]'::jsonb)),
+    'equivalencias',jsonb_build_object('grupos','[]'::jsonb,'sem_mapeamento','[]'::jsonb),
     'cortes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.valor_cortado DESC NULLS LAST) FROM (SELECT * FROM prod WHERE cortes>0 ORDER BY valor_cortado DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'inclusoes',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.valor_incluido DESC NULLS LAST) FROM (SELECT * FROM prod WHERE inclusoes>0 ORDER BY valor_incluido DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),
     'peso',coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY abs(s.variacao_valor) DESC NULLS LAST) FROM (SELECT * FROM prod WHERE variacao_valor<>0 ORDER BY abs(variacao_valor) DESC NULLS LAST LIMIT 20) s),'[]'::jsonb),

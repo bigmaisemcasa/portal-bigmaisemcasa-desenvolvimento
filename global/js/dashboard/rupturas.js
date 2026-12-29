@@ -32,7 +32,7 @@ function portalRupturasPDF(d,estoque=null){
   const grupos=[];for(let i=0;i<deps.length;i+=13)grupos.push(deps.slice(i,i+13));if(!grupos.length)grupos.push([]);
   for(const [ix,g] of grupos.entries()){
     let s=base('Visão executiva'+(grupos.length>1?' | '+(ix+1)+' de '+grupos.length:''));
-    [['Rupturas integrais',n(d.total_rupturas)],['Pedidos afetados / faturados',n(d.pedidos_afetados)+' / '+n(d.pedidos_faturados)],['Valor original removido',money(d.valor_total)]].forEach((k,i)=>{let x=M+i*260;s+=rect(x,H-207,250,51,'0.95 0.96 0.97')+text(k[0],x+10,H-172,9,false,gray)+text(k[1],x+10,H-194,16,true);});
+    [['Rupturas integrais',n(d.total_rupturas)],['Pedidos afetados / sem cesta',n(d.pedidos_afetados)+' / '+n(d.pedidos_faturados)],['Valor original removido',money(d.valor_total)]].forEach((k,i)=>{let x=M+i*260;s+=rect(x,H-207,250,51,'0.95 0.96 0.97')+text(k[0],x+10,H-172,9,false,gray)+text(k[1],x+10,H-194,16,true);});
     const cols=[['Departamento',250],['Rupturas',95],['Part. total',95],['SKUs afetados',105],['Valor original',130],['Top 10 / total',94.89]];
     let y=H-218;s+=header(cols,y);y-=22;
     for(const [i,a] of g.entries()){s+=row(cols,[a.departamento,n(a.rupturas),pct(a.rupturas,d.total_rupturas),n(a.produtos),money(a.valor),pct(a.rupturas_top,a.rupturas)],y,22,i);y-=22;}
@@ -45,17 +45,18 @@ function portalRupturasPDF(d,estoque=null){
     ['Cortes integrais de composições',d.composicoes_excluidas,'SKUs de cestas/composições cadastradas, totalmente removidos. Não prova desmembramento.'],
     ['Outros motivos de remoção',d.outros_cortes,'Remoção integral de produto comum sem motivo Não encontrado, inclusive motivo ausente.'],
     ['Cortes fora do critério',d.cortes_inconsistentes,'Produtos comuns sinalizados como cortados, mas sem cumprir a condição de remoção integral original.'],
-    ['Outros cortes de composição',d.cortes_composicao_nao_integrais,'SKUs de composição cortados sem cumprir a condição de remoção integral original.']
+    ['Outros cortes de composição',d.cortes_composicao_nao_integrais,'SKUs de composição cortados sem cumprir a condição de remoção integral original.'],
+    ['Outros cortes em pedidos com cesta',d.outros_cortes_pedidos_com_cesta??0,'Pedidos com cesta são analisados separadamente; confira os demais produtos nos detalhes do pedido.']
   ];
   const excCols=[['Categoria',251],['Ocorrências',93],['Interpretação',425.89]];
   let ey=H-165;ex+=header(excCols,ey);ey-=22;
-  excl.forEach((x,i)=>{ex+=row(excCols,[x[0],n(x[1]),x[2]],ey,43,i);ey-=43;});
+  excl.forEach((x,i)=>{ex+=row(excCols,[x[0],n(x[1]),x[2]],ey,34,i);ey-=34;});
   ex+=text('Total de cortes excluídos: '+n(excl.reduce((a,x)=>a+Number(x[1]||0),0)),M,ey-22,13,true);
   ex+=rect(M,ey-92,R-M,49,'0.97 0.94 0.88')+text('Qualidade da informação (não é exclusão)',M+10,ey-61,10,true)+text(n(d.sem_valor)+' rupturas elegíveis sem valor original. Permanecem no ranking; o valor conhecido pode ser parcial.',M+10,ey-78,10);
   pages.push(ex);
   let met=base('Como interpretar os indicadores'),yy=H-170;
   const notes=[
-    'Critério: item totalmente removido (qtd final zero), originalmente pedido e motivo Não encontrado. Todos os SKUs cadastrados como composição são excluídos.',
+    'Critério: item totalmente removido (qtd final zero), originalmente pedido e motivo Não encontrado. Todos os pedidos com cesta cadastrada são excluídos do ranking e analisados separadamente.',
     'Período: data prevista de entrega ou retirada. Apenas pedidos faturados com NF e data informadas e situação elegível, inclusive prontos para atendimento. Não inclui pedidos em separação nem cancelados.',
     'Ranking: até dez SKUs por departamento, por ocorrências; desempate por valor original decrescente e SKU. Taxa de falta = faltas / linhas originalmente solicitadas do SKU no departamento. Ex.: 27 faltas em 100 linhas = 27%. Participação no departamento = faltas do SKU / faltas totais do departamento. Ex.: 27 de 90 = 30%.',
     'Quantidade removida é a original, em UN ou KG. Unidade conflitante = N/I. Valor original representa demanda removida, não prejuízo confirmado.',
@@ -99,20 +100,20 @@ function portalDashboardRupturas({host,consultar,atual,filtros,lojas}){
   const controles=el('div',null,'dash-ruptura-filtros');controles.append(campo('Loja',loja),campo('Entrega prevista de',ini),campo('Até',fim),btn,baixar);
   const opcao=el('div',null,'dash-ruptura-filtros dash-ruptura-opcao');const check=el('label',null,'dash-ruptura-check');check.append(stock,el('span','Incluir estoque da C5'));opcao.append(check,campo('Data e hora da consulta C5',dataStock));
   const painelC5=el('section',null,'dash-ruptura-secao');painelC5.append(el('h4','Estoque C5 (opcional)'),opcao,el('p','Selecione uma única loja. Informe os saldos na unidade do produto; vazio = não informado, zero = saldo real. Dados usados apenas no PDF.','nota'),stocks);
-  host.append(el('p','Top 10 por departamento · faltas integrais em pedidos faturados, pela data prevista de entrega ou retirada.','nota'),controles,msg,preview,painelC5);
+  host.append(el('p','Top 10 por departamento · faltas integrais em pedidos faturados sem cesta, pela data prevista de entrega ou retirada.','nota'),controles,msg,preview,painelC5);
   let d=null,seq=0,inputs=new Map();
   function invalidar(){seq++;d=null;btn.disabled=false;baixar.disabled=true;preview.replaceChildren();stocks.replaceChildren();stocks.hidden=true;inputs=new Map();stock.checked=false;stock.disabled=true;dataStock.disabled=true;dataStock.value='';msg.textContent='Consulte o período e loja selecionados.';}
   ini.onchange=fim.onchange=loja.onchange=invalidar;stock.disabled=true;
   stock.onchange=()=>{stocks.hidden=!stock.checked;dataStock.disabled=!stock.checked;};
   function preencher(){
     preview.replaceChildren();stocks.replaceChildren();inputs=new Map();
-    const cards=el('div',null,'dash-ruptura-cards');for(const [rotulo,valor] of [['Faltas integrais',num(d.total_rupturas)],['Pedidos afetados',num(d.pedidos_afetados)],['Departamentos',num(d.departamentos.length)],['Pedidos faturados',num(d.pedidos_faturados)]]){const c=el('div',null,'dash-ruptura-indicador');c.append(el('span',rotulo),el('strong',valor));cards.append(c);}preview.append(cards,el('h4','Ranking por departamento'),el('p','Abra um departamento para conferir as faltas, as solicitações e a taxa de falta.','nota'));
+    const cards=el('div',null,'dash-ruptura-cards');for(const [rotulo,valor] of [['Faltas integrais',num(d.total_rupturas)],['Pedidos afetados',num(d.pedidos_afetados)],['Departamentos',num(d.departamentos.length)],['Pedidos faturados sem cesta',num(d.pedidos_faturados)]]){const c=el('div',null,'dash-ruptura-indicador');c.append(el('span',rotulo),el('strong',valor));cards.append(c);}preview.append(cards,el('h4','Ranking por departamento'),el('p','Abra um departamento para conferir as faltas, as solicitações e a taxa de falta.','nota'));
     for(const a of d.departamentos){
       const grupo=el('details',null,'dash-ruptura-grupo');const summary=el('summary');summary.append(el('span',a.departamento),el('strong',num(a.rupturas)+' faltas'));grupo.append(summary);const lista=el('div',null,'dash-ruptura-lista');for(const x of a.itens){const linha=el('div',null,'dash-ruptura-linha');linha.append(el('span',x.posicao+'. '+x.sku+' — '+x.descricao),el('strong',num(x.rupturas)+' / '+num(x.solicitadas)+' · '+taxa(x.rupturas,x.solicitadas)));lista.append(linha);}grupo.append(lista);preview.append(grupo);
       for(const x of a.itens){const key=x.sku+'|'+x.unidade;if(inputs.has(key)||!['UN','KG'].includes(x.unidade))continue;
         const i=el('input');i.type='text';i.inputMode='decimal';i.placeholder='N/I';i.maxLength=18;inputs.set(key,i);stocks.append(campo(x.sku+' — '+x.descricao+' ('+x.unidade+')',i));}
     }
-    const exclusoes=el('details',null,'dash-ruptura-grupo');exclusoes.append(el('summary','Registros excluídos do ranking e qualidade dos dados'));const lista=el('div',null,'dash-ruptura-lista');for(const [nome,n] of [['Cortes integrais de composição',d.composicoes_excluidas],['Outros motivos',d.outros_cortes],['Cortes fora do critério',d.cortes_inconsistentes],['Outros cortes de composição',d.cortes_composicao_nao_integrais],['Rupturas sem valor (não excluídas)',d.sem_valor]]){const linha=el('div',null,'dash-ruptura-linha');linha.append(el('span',nome),el('strong',num(n)));lista.append(linha);}exclusoes.append(lista);preview.append(exclusoes);
+    const exclusoes=el('details',null,'dash-ruptura-grupo');exclusoes.append(el('summary','Registros excluídos do ranking e qualidade dos dados'));const lista=el('div',null,'dash-ruptura-lista');for(const [nome,n] of [['Cortes integrais de composição',d.composicoes_excluidas],['Outros motivos',d.outros_cortes],['Cortes fora do critério',d.cortes_inconsistentes],['Outros cortes de composição',d.cortes_composicao_nao_integrais],['Outros cortes em pedidos com cesta',d.outros_cortes_pedidos_com_cesta??0],['Pedidos com cesta (análise separada)',d.pedidos_com_cesta??0],['Rupturas sem valor (não excluídas)',d.sem_valor]]){const linha=el('div',null,'dash-ruptura-linha');linha.append(el('span',nome),el('strong',num(n)));lista.append(linha);}exclusoes.append(lista);preview.append(exclusoes);
     stock.disabled=!d.loja_id||!d.departamentos.length;baixar.disabled=false;
   }
   btn.onclick=async()=>{

@@ -26,6 +26,8 @@ BEGIN
  ), composicoes AS (
    SELECT DISTINCT p.sku FROM bigmais_exp.cestas_composicoes_v1 c
    JOIN bigmais_exp.produtos p ON p.id=c.produto_id
+ ), pedidos_com_cesta AS MATERIALIZED (
+   SELECT DISTINCT i.pedido_pk FROM bigmais_exp.pedidos_itens i JOIN pedidos p ON p.id=i.pedido_pk JOIN composicoes c ON c.sku=i.sku
  ), linhas AS MATERIALIZED (
    SELECT i.pedido_pk,i.sku,i.descricao,
     coalesce(nullif(upper(btrim(i.departamento)),''),'SEM DEPARTAMENTO') departamento,
@@ -34,8 +36,8 @@ BEGIN
     coalesce(i.item_cortado,false) cortado,coalesce(i.item_incluido,false) incluido,
     coalesce(i.item_cortado AND i.qtd_origem=0 AND i.qtd_original>0 AND NOT coalesce(i.item_incluido,false),false) removido,
     coalesce(lower(btrim(i.motivo_corte)) IN ('nao encontrado','não encontrado'),false) falta,
-    co.sku IS NOT NULL composicao
-   FROM bigmais_exp.pedidos_itens i JOIN pedidos p ON p.id=i.pedido_pk LEFT JOIN composicoes co ON co.sku=i.sku
+    co.sku IS NOT NULL composicao,pc.pedido_pk IS NOT NULL pedido_com_cesta
+   FROM bigmais_exp.pedidos_itens i JOIN pedidos p ON p.id=i.pedido_pk LEFT JOIN composicoes co ON co.sku=i.sku LEFT JOIN pedidos_com_cesta pc ON pc.pedido_pk=i.pedido_pk
  ), agrupados AS (
    SELECT departamento,sku,max(descricao) descricao,
     count(*) FILTER(WHERE NOT incluido AND qtd_original>0) solicitadas,
@@ -45,7 +47,7 @@ BEGIN
     CASE WHEN count(DISTINCT unidade) FILTER(WHERE removido AND falta)=1 THEN sum(qtd_original) FILTER(WHERE removido AND falta) END quantidade,
     sum(valor_original) FILTER(WHERE removido AND falta) valor,
     count(*) FILTER(WHERE removido AND falta AND valor_original IS NULL) sem_valor
-   FROM linhas WHERE NOT composicao GROUP BY departamento,sku
+   FROM linhas WHERE NOT composicao AND NOT pedido_com_cesta GROUP BY departamento,sku
  ), ranking AS (
    SELECT a.*,row_number() OVER(PARTITION BY departamento ORDER BY rupturas DESC,valor DESC NULLS LAST,sku) posicao
    FROM agrupados a WHERE rupturas>0
@@ -58,14 +60,16 @@ BEGIN
  SELECT jsonb_build_object('base_data','data_prevista','inicio',p_inicio,'fim',p_fim,'loja_id',p_loja,
    'lojas',(SELECT coalesce(jsonb_agg(rotulo ORDER BY rotulo),'[]'::jsonb) FROM lojas),
    'ultima_importacao',(SELECT max(atualizado_em) FROM pedidos),
-   'pedidos_faturados',(SELECT count(*) FROM pedidos),
-   'pedidos_afetados',(SELECT count(DISTINCT pedido_pk) FROM linhas WHERE removido AND falta AND NOT composicao),
-   'total_rupturas',(SELECT count(*) FROM linhas WHERE removido AND falta AND NOT composicao),
-   'valor_total',(SELECT sum(valor_original) FROM linhas WHERE removido AND falta AND NOT composicao),
-   'sem_valor',(SELECT count(*) FROM linhas WHERE removido AND falta AND NOT composicao AND valor_original IS NULL),
+   'pedidos_faturados',(SELECT count(*) FROM pedidos p WHERE NOT EXISTS(SELECT 1 FROM pedidos_com_cesta c WHERE c.pedido_pk=p.id)),
+   'pedidos_com_cesta',(SELECT count(*) FROM pedidos_com_cesta),
+   'outros_cortes_pedidos_com_cesta',(SELECT count(*) FROM linhas WHERE cortado AND NOT composicao AND pedido_com_cesta),
+   'pedidos_afetados',(SELECT count(DISTINCT pedido_pk) FROM linhas WHERE removido AND falta AND NOT composicao AND NOT pedido_com_cesta),
+   'total_rupturas',(SELECT count(*) FROM linhas WHERE removido AND falta AND NOT composicao AND NOT pedido_com_cesta),
+   'valor_total',(SELECT sum(valor_original) FROM linhas WHERE removido AND falta AND NOT composicao AND NOT pedido_com_cesta),
+   'sem_valor',(SELECT count(*) FROM linhas WHERE removido AND falta AND NOT composicao AND NOT pedido_com_cesta AND valor_original IS NULL),
    'composicoes_excluidas',(SELECT count(*) FROM linhas WHERE removido AND composicao),
-   'outros_cortes',(SELECT count(*) FROM linhas WHERE removido AND NOT falta AND NOT composicao),
-   'cortes_inconsistentes',(SELECT count(*) FROM linhas WHERE cortado AND NOT removido AND NOT composicao),
+   'outros_cortes',(SELECT count(*) FROM linhas WHERE removido AND NOT falta AND NOT composicao AND NOT pedido_com_cesta),
+   'cortes_inconsistentes',(SELECT count(*) FROM linhas WHERE cortado AND NOT removido AND NOT composicao AND NOT pedido_com_cesta),
    'cortes_composicao_nao_integrais',(SELECT count(*) FROM linhas WHERE cortado AND NOT removido AND composicao),
    'departamentos',(SELECT coalesce(jsonb_agg(to_jsonb(d) ORDER BY rupturas DESC,departamento),'[]'::jsonb) FROM departamentos d))
  INTO resultado;
