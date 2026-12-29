@@ -301,3 +301,7 @@ Contagem de linhas ativas e unidades inteiras; um volume estimado por linha KG, 
 
 ### Dashboard — volume operacional por peso (29/12/2026)
 Previsão diária: volumes = soma de quantidades em UN e KG, preservando decimais; 2,5 KG correspondem a 2,5 volumes. Sem mudança de população, itens, permissões ou cálculo financeiro. Manual HTML, Markdown e ajuda atualizados. PDF geral pendente.
+
+
+### Documentação consolidada — Dashboard (29/12/2026)
+Manual geral PDF complementado com rotina diária e fórmulas, manual específico HTML/Markdown e manual técnico de cálculos atualizados. Corrigida a distinção entre volume operacional UN + KG e quantidade física de embalagens; histórico preservado. Nenhuma alteração de regras, código da aplicação ou banco nesta revisão.

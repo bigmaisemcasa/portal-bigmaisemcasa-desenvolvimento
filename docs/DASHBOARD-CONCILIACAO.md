@@ -1,4 +1,44 @@
-# Dashboard — fase 1 (candidata de desenvolvimento)
+# Dashboard — manual de cálculos e histórico técnico
+
+## Referência vigente — 29/12/2026
+
+O [Manual do Dashboard](MANUAL-DASHBOARD.md) consolida todos os indicadores, fórmulas, exemplos e permissões. O [manual geral em PDF](MANUAL-DO-USUARIO.pdf) contém o capítulo 18 completo, com a rotina diária e os cálculos nas páginas 29–30. As fases e anotações mais antigas abaixo são histórico, não instruções vigentes.
+
+### Populações e datas
+- Demanda operacional recebida: `data_pedido`, status conforme indicador.
+- Previsão de vendas: `data_prevista`, pedido não arquivado, modalidade ENTREGA ou RETIRADA e status PAGAMENTO AUTORIZADO, EM SEPARACAO, EM FATURAMENTO, PRONTO PARA ENTREGA, DISPONIVEL PARA RETIRADA ou ENTREGUE. Não exige NF. Outras situações não entram.
+- Faturamento efetivo: `data_nota_fiscal`, status ENTREGUE, PRONTO PARA ENTREGA ou DISPONIVEL PARA RETIRADA, NF numérica não zerada e data informada. Este é o critério da importação, não confirmação de pagamento ou validade fiscal externa.
+- A previsão é uma consulta independente, somente leitura: `public.bigmais_exp_dashboard_previsao_diaria_v1(p_data,p_loja)` chama a função interna `bigmais_exp.dashboard_previsao_diaria_v1`. Sessão ativa, consultar_dashboard e escopo por loja são verificados no servidor. A visão financeira permanece na RPC de resumo.
+
+### Fórmulas da previsão diária
+| Indicador | Numerador / valor | Denominador ou regra |
+|---|---|---|
+| Pedidos | Contagem de pedidos habilitados | Data prevista e lojas autorizadas |
+| Venda prevista | SUM(pedidos.valor_origem) | Somente valores conhecidos; sem recálculo por itens |
+| Tíquete previsto | Venda prevista | Pedidos com valor atual informado |
+| % entregas | Pedidos ENTREGA | Todos os habilitados x 100 |
+| % retiradas | Pedidos RETIRADA | Todos os habilitados x 100 |
+| Já faturados | Habilitados que atendem ao critério fiscal | NF de qualquer data |
+| A faturar | Total habilitado menos já faturados | Mesma população da previsão |
+| Itens | COUNT de linhas não cortadas com qtd_origem > 0 | Join por pedido_pk = pedidos.id; cada linha, não SKU distinto |
+| Volumes | SUM(qtd_origem das linhas válidas UN) + SUM(qtd_origem das linhas válidas KG) | UN/UNIDADE inteira; KG/PESO fracionária; até 3 casas na apresentação |
+
+Quantidades em UN e KG são somadas **somente neste indicador operacional convencionado**; não alteram as quantidades por unidade dos rankings, pesos físicos ou cálculos financeiros. Não expandir cestas: SKU ativo conta sua quantidade; componentes desmembrados contam pelas linhas reais. Linhas cortadas ou zeradas não entram. Quantidade nula/negativa, unidade desconhecida ou UN fracionária e pedidos sem linhas sinalizam carga parcial. Uma linha positiva não cortada conta como item mesmo quando sua unidade não é válida para volumes. Valores monetários nulos são excluídos da soma e do denominador do tíquete, com alerta de previsão parcial; sem base monetária, valor indisponível. Sem pedidos, mensagem orienta conferir importação. Arredondamentos são apenas de apresentação. Não há envio automático.
+
+### Demonstração
+Exemplo didático: 10 pedidos habilitados, 8 entregas, 2 retiradas, R$ 4.000 informados, 3 já faturados. Previsão = R$ 4.000; tíquete = 4.000 / 10 = R$ 400; entregas = 8 / 10 x 100 = 80%; retiradas = 20%; a faturar = 10 - 3 = 7. Se um pedido não tiver valor e os outros nove somarem R$ 3.600, o tíquete permanece R$ 400, mas a previsão é parcial.
+
+| Linha de exemplo | Quantidade | Itens | Volumes |
+|---|---:|---:|---:|
+| Leite | 5 UN | 1 | 5 |
+| Carne | 2,500 KG | 1 | 2,500 |
+| Banana | 1,800 KG | 1 | 1,800 |
+| Produto cortado | 0 UN | 0 | 0 |
+| Total | — | 3 | 9,300 |
+
+## Histórico de desenvolvimento (registros anteriores)
+
+## Dashboard — fase 1 (candidata de desenvolvimento)
 
 Esta fase contém apenas o núcleo de cálculo; ainda não é uma janela do portal. Não consultar diretamente o banco pelo navegador nem publicar em produção. A integração deve utilizar a sessão e a autorização por loja no servidor, com uma permissão específica editável de consulta. A branch base está em v7.3.4, enquanto o ativo está em v7.3.8; reconciliar a paridade antes de liberar.
 

@@ -18,3 +18,7 @@ Escopo: desenvolvimento, revisão de todas as oito abas, CSS, funções SQL, con
 
 ## Homologação
 Conferir novamente o mesmo período e loja; soma diária = faturamento; formas de pagamento = total de pedidos; modalidades = total; vendido = acompanhamento sem filtro; classes da conciliação = pedidos faturados; inclusão/corte original conciliados com candidatos/exceções; testar base zero/nula, dia único e 93 dias, perfil restrito, tela estreita, janela de grupos e ordenação. Portal ativo depende de auditoria e publicação explicitamente autorizadas. Manual PDF geral complementado com o capítulo Dashboard; o manual HTML dedicado também pode ser impresso em PDF.
+
+
+## Complemento de 29/12/2026
+A previsão matinal já está separada do faturamento: data prevista, pedidos habilitados inclusive sem NF, valor atual, carga de itens e volumes = UN + KG. A quantidade física de sacolas/embalagens permanece indisponível. Consulte [manual de cálculos vigente](DASHBOARD-CONCILIACAO.md) e [manual operacional](MANUAL-DASHBOARD.md). Este relatório registra o diagnóstico de 28/12; não deve ser usado como manual de regras atuais.

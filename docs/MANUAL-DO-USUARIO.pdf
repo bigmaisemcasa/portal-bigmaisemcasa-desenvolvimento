@@ -7,17 +7,17 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 3 0 obj
-<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 40 0 R 42 0 R 44 0 R 46 0 R 48 0 R 50 0 R 52 0 R 54 0 R 56 0 R 58 0 R 60 0 R] /Count 28 >>
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 40 0 R 42 0 R 44 0 R 46 0 R 48 0 R 50 0 R 52 0 R 54 0 R 56 0 R 58 0 R 60 0 R 62 0 R 64 0 R] /Count 30 >>
 endobj
 4 0 obj
-<< /Length 5859 >>
+<< /Length 5887 >>
 stream
 q 0.765 0.000 0.224 rg 0.00 798.89 595.28 43.00 re f Q
 BT 1.000 1.000 1.000 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1.000 1.000 1.000 rg /F2 8.00 Tf 1 0 0 1 293.28 816.89 Tm (MANUAL OPERACIONAL  \267  DESENVOLVIMENTO) Tj ET
 BT 0.765 0.000 0.224 rg /F2 20.00 Tf 1 0 0 1 61.00 771.89 Tm (Manual de utiliza\347\343o - Portal Bigmais em Casa) Tj ET
 q 0.765 0.000 0.224 rg 48.00 750.89 4.00 28.00 re f Q
-BT 0.322 0.392 0.455 rg /F1 10.00 Tf 1 0 0 1 48.00 737.89 Tm (Guia completo de uso \267 edi\347\343o experimental do Portal Bigmais em Casa \267 atualizado em 20/12/2026.) Tj ET
+BT 0.322 0.392 0.455 rg /F1 10.00 Tf 1 0 0 1 48.00 737.89 Tm (Guia completo de uso \267 edi\347\343o experimental do Portal Bigmais em Casa \267 atualizado em 29/12/2026.) Tj ET
 q 0.965 0.973 0.980 rg 0.804 0.847 0.894 RG 48.00 584.49 499.28 129.00 re B Q
 q 0.898 0.933 0.961 rg 48.00 690.49 499.28 24.00 re f Q
 BT 0.118 0.180 0.255 rg /F2 8.10 Tf 1 0 0 1 60.00 697.49 Tm (EXEMPLO DE TELA  \267  ILUSTRACAO SEM DADOS REAIS) Tj ET
@@ -37,7 +37,7 @@ BT 0.118 0.180 0.255 rg /F1 9.40 Tf 1 0 0 1 48.00 569.49 Tm (Abrang\352ncia: ope
 BT 0.118 0.180 0.255 rg /F1 9.40 Tf 1 0 0 1 48.00 555.69 Tm (podem variar conforme perfil e loja autorizada.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 20.00 Tf 1 0 0 1 61.00 529.29 Tm (Manual de utiliza\347\343o - Portal Bigmais em Casa) Tj ET
 q 0.765 0.000 0.224 rg 48.00 508.29 4.00 28.00 re f Q
-BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 493.29 Tm (Edi\347\343o: 20/12/2026 \267 Aplica\347\343o: portal oficial e p\341ginas auxiliares; recursos novos sinalizados separadamente como DEV) Tj ET
+BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 493.29 Tm (Edi\347\343o: 29/12/2026 \267 Aplica\347\343o: portal oficial e p\341ginas auxiliares; recursos novos sinalizados separadamente como DEV) Tj ET
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 479.69 Tm (\267 P\372blico: colaboradores de loja, separadores, a\347ougue, atendimento, motoristas, gestores, RH e administra\347\343o.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 459.49 Tm (Este guia ensina como usar o portal. N\343o \351 um manual de inform\341tica: apresenta a finalidade das \341reas, os bot\365es, os) Tj ET
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 445.89 Tm (procedimentos, os resultados esperados e os cuidados no dia a dia. O que voc\352 visualiza depende da sua fun\347\343o, da loja) Tj ET
@@ -61,10 +61,10 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 145.79 Tm (11. Consulta simpli
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 127.89 Tm (12. Calculadora de horas) Tj ET
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 109.99 Tm (13. Administra\347\343o, perfis, lojas e acessos) Tj ET
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 92.09 Tm (14. Erros comuns e como agir) Tj ET
-BT 0.765 0.000 0.224 rg /F2 8.9 Tf 1 0 0 1 56.00 70.00 Tm (18. Dashboard - manual e exemplos \(p\341g. 19\)) Tj ET
+BT 0.765 0.000 0.224 rg /F2 8.9 Tf 1 0 0 1 56.00 70.00 Tm (18. Dashboard \(p\341g. 19\) | Rotina di\341ria e c\341lculos \(p\341g. 29\)) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 1 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 1 / 30) Tj ET
 endstream
 endobj
 5 0 obj
@@ -119,7 +119,7 @@ BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 146.39 Tm (agenda completa ou 
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 132.79 Tm (quem possui acesso individual ao hist\363rico de entregas/comiss\365es.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 2 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 2 / 30) Tj ET
 endstream
 endobj
 7 0 obj
@@ -176,7 +176,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 107.09 Tm (5. Para alterar alg
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 87.19 Tm (Importante: o portal pode impedir a edi\347\343o de registros que n\343o perten\347am \340 sua loja ou ao seu n\355vel de permiss\343o. N\343o) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 3 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 3 / 30) Tj ET
 endstream
 endobj
 9 0 obj
@@ -233,7 +233,7 @@ BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 97.99 Tm (Documentos do client
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 84.39 Tm (inv\341lido precisa ser conferida com a origem; n\343o invente dados. A aus\352ncia de um pedido na lista operacional di\341ria da) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 4 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 4 / 30) Tj ET
 endstream
 endobj
 11 0 obj
@@ -289,7 +289,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 98.09 Tm (3. Confira colaborad
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 80.19 Tm (4. Revise os totais antes de salvar. Caso exista bloqueio, verifique o cadastro e a tarifa da fun\347\343o.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 5 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 5 / 30) Tj ET
 endstream
 endobj
 13 0 obj
@@ -347,7 +347,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 58.00 104.79 Tm (- Ao carregar Separ
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 58.00 91.49 Tm (dispon\355vel ao Admin\) permite conferir o tempo de resposta, prepara\347\343o da tela e total de carregamento desta abertura.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 6 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 6 / 30) Tj ET
 endstream
 endobj
 15 0 obj
@@ -401,7 +401,7 @@ BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 171.89 Tm (Aten\347\343o: exis
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 158.29 Tm (significa que todo hist\363rico foi regravado ou convertido. Na d\372vida, confira o registro de envio e o sistema comercial.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 7 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 7 / 30) Tj ET
 endstream
 endobj
 17 0 obj
@@ -459,7 +459,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 99.49 Tm (1. Entre com sua con
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 81.59 Tm (2. Veja os itens pendentes e leia o c\363digo de barras ou pesquise o produto quando necess\341rio.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 8 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 8 / 30) Tj ET
 endstream
 endobj
 19 0 obj
@@ -514,7 +514,7 @@ BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 136.89 Tm (inclusive as vencid
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 123.29 Tm (serve para reconhecer o item; n\343o substitui a autoriza\347\343o comercial.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 9 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 9 / 30) Tj ET
 endstream
 endobj
 21 0 obj
@@ -565,7 +565,7 @@ BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 180.79 Tm (di\341rio de hora e
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 167.19 Tm (orienta\347\343o e n\343o substitui o controle de ponto ou valida\347\343o do RH.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 10 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 10 / 30) Tj ET
 endstream
 endobj
 23 0 obj
@@ -637,7 +637,7 @@ q 0.804 0.847 0.894 RG 0.6 w 317.61 80.84 m 317.61 118.54 l S Q
 BT 0.118 0.180 0.255 rg /F1 8.05 Tf 1 0 0 1 325.31 99.49 Tm (Consultar pedido/Hist\363rico sem repetir a designa\347\343o.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 11 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 11 / 30) Tj ET
 endstream
 endobj
 25 0 obj
@@ -751,7 +751,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 58.00 101.84 Tm (- PARCIAL: na consu
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 58.00 83.94 Tm (- DEV: solicita\347\343o de devolu\347\343o.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 12 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 12 / 30) Tj ET
 endstream
 endobj
 27 0 obj
@@ -807,7 +807,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 96.54 Tm (4. Na entrada do por
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 83.24 Tm (Coletor, App do A\347ougue e C\341lculo de Horas, al\351m de outras op\347\365es permitidas.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 13 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 13 / 30) Tj ET
 endstream
 endobj
 29 0 obj
@@ -876,7 +876,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 108.99 Tm (parcial. Corrija o 
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 56.00 95.69 Tm (zeros \340 esquerda.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 14 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 14 / 30) Tj ET
 endstream
 endobj
 31 0 obj
@@ -929,7 +929,7 @@ BT 0.118 0.180 0.255 rg /F2 11.10 Tf 1 0 0 1 61.00 187.79 Tm (Preparar marcas e 
 q 0.765 0.000 0.224 rg 48.00 175.69 4.00 19.10 re f Q
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 15 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 15 / 30) Tj ET
 endstream
 endobj
 33 0 obj
@@ -998,7 +998,7 @@ BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 58.00 97.69 Tm (- Editar e Excluir s
 BT 0.118 0.180 0.255 rg /F1 8.90 Tf 1 0 0 1 58.00 84.39 Tm (apenas para consulta. Eventos passados e perfis sem permiss\343o poder\343o n\343o oferecer edi\347\343o.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 16 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 16 / 30) Tj ET
 endstream
 endobj
 35 0 obj
@@ -1029,7 +1029,7 @@ BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 542.89 Tm (teste ou a dados de
 BT 0.118 0.180 0.255 rg /F1 9.20 Tf 1 0 0 1 48.00 529.29 Tm (o conte\372do-fonte continua registrado nesta p\341gina do GitHub. Toda altera\347\343o funcional dever\341 atualizar ambos.) Tj ET
 q 0.804 0.847 0.894 RG 0.6 w 48.00 44.00 m 547.28 44.00 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.80 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa  |  Manual operacional  \267  desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 17 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.80 Tf 1 0 0 1 468.28 30.00 Tm (P\341gina 17 / 30) Tj ET
 endstream
 endobj
 37 0 obj
@@ -1072,7 +1072,7 @@ BT 0.118 0.180 0.255 rg /F1 8.6 Tf 1 0 0 1 62 199 Tm (- O portal oficial, os ped
 BT 0.118 0.180 0.255 rg /F1 8.6 Tf 1 0 0 1 62 180 Tm (- Composi\347\343o de cestas e v\355nculos hist\363ricos permanecem protegidos.) Tj ET
 q 0.800 0.850 0.890 RG .7 w 48 44 m 547 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48 30 Tm (Bigmais em Casa  |  Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 467 30 Tm (P\341gina 18 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 467 30 Tm (P\341gina 18 / 30) Tj ET
 endstream
 endobj
 40 0 obj
@@ -1114,7 +1114,7 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 332.00 Tm (percentual. Totais 
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 318.00 Tm (podem fazer a soma visual dos percentuais diferir de 100%.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 19 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 19 / 30) Tj ET
 endstream
 endobj
 42 0 obj
@@ -1160,14 +1160,14 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 266.00 Tm (n\343o equivale a u
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 252.00 Tm (atendida. N\343o somar UN e KG.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 20 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 20 / 30) Tj ET
 endstream
 endobj
 44 0 obj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 43 0 R >>
 endobj
 45 0 obj
-<< /Length 2647 >>
+<< /Length 2631 >>
 stream
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
@@ -1185,11 +1185,11 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 610.00 Tm (no ranking, mas per
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 586.00 Tm (Forma e situa\347\343o de pagamento: quantidade de pedidos em cada categoria / todos os faturados,) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 572.00 Tm (incluindo n\343o informados. Um pagamento classificado no pedido n\343o prova liquida\347\343o. Exemplo: 60) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 558.00 Tm (PIX, 30 Cart\343o app, 10 sem informa\347\343o em 100 pedidos = 60%, 30%, 10%.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 534.00 Tm (Primeira compra, canal de origem, bandeira, sacolas e volumes n\343o possuem cobertura validada) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 534.00 Tm (Primeira compra, canal, bandeira e embalagens n\343o possuem cobertura validada) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 520.00 Tm (para indicadores; n\343o interpretar aus\352ncia como zero.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 21 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 21 / 30) Tj ET
 endstream
 endobj
 46 0 obj
@@ -1230,7 +1230,7 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 356.00 Tm (valores. N\343o som
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 342.00 Tm (sem valor requerem conferir a origem.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 22 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 22 / 30) Tj ET
 endstream
 endobj
 48 0 obj
@@ -1251,7 +1251,7 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 676.00 Tm (e n\343o identifica
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 662.00 Tm (desempenho a colaboradores com essa base incompleta.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 23 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 23 / 30) Tj ET
 endstream
 endobj
 50 0 obj
@@ -1279,7 +1279,7 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 568.00 Tm (lan\347ados = 90% d
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 554.00 Tm (previstos, % indispon\355vel. Data prevista n\343o \351 data real de entrega.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 24 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 24 / 30) Tj ET
 endstream
 endobj
 52 0 obj
@@ -1313,7 +1313,7 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 474.00 Tm (TRC e EST. V\355ncu
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 460.00 Tm (estornos do faturamento at\351 conciliar a origem, data efetiva e poss\355vel dedu\347\343o j\341 existente.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 25 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 25 / 30) Tj ET
 endstream
 endobj
 54 0 obj
@@ -1349,7 +1349,7 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 436.00 Tm (N\343o contabilizar
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 422.00 Tm (confirmadas at\351 distinguir os componentes. O painel preserva os valores faturados da origem.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 26 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 26 / 30) Tj ET
 endstream
 endobj
 56 0 obj
@@ -1382,7 +1382,7 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 488.00 Tm (grupos, mas s\363 \
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 474.00 Tm (Produ\347\343o.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 27 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 27 / 30) Tj ET
 endstream
 endobj
 58 0 obj
@@ -1410,77 +1410,170 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 568.00 Tm (quando o pedido \35
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 554.00 Tm (de recebimento financeiro.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
-BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 28 / 28) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 28 / 30) Tj ET
 endstream
 endobj
 60 0 obj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 59 0 R >>
 endobj
+61 0 obj
+<< /Length 4623 >>
+stream
+q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
+BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
+BT 1 1 1 rg /F2 8 Tf 1 0 0 1 286.00 816.00 Tm (MANUAL OPERACIONAL  |  DESENVOLVIMENTO) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10 Tf 1 0 0 1 48.00 774.00 Tm (18. DASHBOARD  |  29/12/2026) Tj ET
+BT 0.118 0.180 0.255 rg /F2 17 Tf 1 0 0 1 48.00 744.00 Tm (11. Rotina di\341ria: importar e comunicar) Tj ET
+q 0.804 0.847 0.894 RG 0.7 w 48 726 m 547.28 726 l S Q
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 702.00 Tm (Atualizar a base de pedidos) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 685.00 Tm (Abra Dashboard > Importar pedidos. A janela usa o mesmo importador de Produ\347\343o, sem segunda) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 671.00 Tm (base. Exige acesso ao Dashboard e autoriza\347\343o de importa\347\343o em Produ\347\343o. Selecione Completo e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 657.00 Tm (Rotas \(CSV\) da mesma extra\347\343o; confira, valide no servidor e confirme. A importa\347\343o abrange as lojas) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 643.00 Tm (autorizadas, n\343o apenas a loja filtrada. Feche a janela ap\363s a confirma\347\343o para atualizar os) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 629.00 Tm (indicadores. Se a grava\347\343o n\343o for confirmada, consulte o hist\363rico e reenvie o mesmo lote; a) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 615.00 Tm (prote\347\343o contra duplicidade permanece.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 589.00 Tm (Gerar a previs\343o para WhatsApp) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 572.00 Tm (Abra Resumo di\341rio. Hoje, no fuso de Bras\355lia, \351 a data padr\343o; escolha outra data ou loja quando) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 558.00 Tm (necess\341rio. Gere o resumo, confira o conte\372do e copie a mensagem para enviar manualmente. A) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 544.00 Tm (consulta usa a data prevista de entrega ou retirada, n\343o a data do pedido nem da nota fiscal.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 530.00 Tm (Representa a posi\347\343o da \372ltima importa\347\343o; n\343o \351 fechamento financeiro nem envia mensagens) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 516.00 Tm (automaticamente.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 490.00 Tm (Pedidos que entram) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 473.00 Tm (Pedidos n\343o arquivados, de entrega ou retirada, com status Pagamento autorizado, Em separa\347\343o,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 459.00 Tm (Em faturamento, Pronto para entrega, Dispon\355vel para retirada ou Entregue. A nota fiscal n\343o \351) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 445.00 Tm (requisito para entrar na previs\343o. Cancelados, Em an\341lise, Aguardando libera\347\343o, Aguardando) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 431.00 Tm (pagamento e demais situa\347\365es ficam fora.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 405.00 Tm (Tr\352s datas, tr\352s objetivos) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 388.00 Tm (Data do pedido: demanda recebida e cancelamentos. Data prevista: planejamento di\341rio de entregas e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 374.00 Tm (retiradas, inclusive pedidos sem NF. Data da nota fiscal: faturamento e indicadores comerciais do) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 360.00 Tm (Dashboard. N\343o some ou compare essas popula\347\365es como se fossem a mesma.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 334.00 Tm (Permiss\365es e atualiza\347\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 317.00 Tm (Resumo di\341rio exige Consultar Dashboard e respeita as lojas autorizadas. Importar pedidos exige a) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 303.00 Tm (autoriza\347\343o existente em Produ\347\343o. Antes de divulgar, confirme a atualiza\347\343o dos CSVs; se n\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 289.00 Tm (houver pedidos habilitados, confira a importa\347\343o. As informa\347\365es podem mudar ao longo do dia.) Tj ET
+q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
+BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 29 / 30) Tj ET
+endstream
+endobj
+62 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 61 0 R >>
+endobj
+63 0 obj
+<< /Length 5065 >>
+stream
+q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
+BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
+BT 1 1 1 rg /F2 8 Tf 1 0 0 1 286.00 816.00 Tm (MANUAL OPERACIONAL  |  DESENVOLVIMENTO) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10 Tf 1 0 0 1 48.00 774.00 Tm (18. DASHBOARD  |  29/12/2026) Tj ET
+BT 0.118 0.180 0.255 rg /F2 17 Tf 1 0 0 1 48.00 744.00 Tm (12. C\341lculos do resumo di\341rio) Tj ET
+q 0.804 0.847 0.894 RG 0.7 w 48 726 m 547.28 726 l S Q
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 702.00 Tm (Previs\343o financeira) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 685.00 Tm (Venda prevista = soma do valor atual informado de cada pedido habilitado \(valor_origem\). N\343o \351 valor) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 671.00 Tm (original solicitado nem faturamento por NF. T\355quete m\351dio previsto = venda prevista / pedidos com) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 657.00 Tm (valor atual informado. Percentuais de entrega e retirada = quantidade da modalidade / total habilitado x) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 643.00 Tm (100. J\341 faturados = pedidos do mesmo conjunto com status fiscal eleg\355vel, NF num\351rica n\343o zerada e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 629.00 Tm (data de NF informada \(qualquer data\); a faturar = total habilitado menos j\341 faturados. O crit\351rio fiscal \351) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 615.00 Tm (da importa\347\343o, n\343o valida\347\343o na SEFAZ.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 589.00 Tm (Exemplo financeiro \(did\341tico\)) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 572.00 Tm (10 pedidos habilitados, 8 entregas e 2 retiradas, R$ 4.000 de valor atual informado, 3 j\341 faturados:) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 558.00 Tm (previs\343o R$ 4.000; t\355quete R$ 400; entregas 80%; retiradas 20%; 7 a faturar. Se um pedido estiver) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 544.00 Tm (sem valor e os nove restantes somarem R$ 3.600, a previs\343o ser\341 parcial e o t\355quete dos nove) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 530.00 Tm (conhecidos ser\341 R$ 400.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 504.00 Tm (Itens e volumes) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 487.00 Tm (Item = uma linha do pedido n\343o cortada e com quantidade atual \(qtd_origem\) positiva. Cinco leites na) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 473.00 Tm (mesma linha = 1 item. O SKU repetido em pedidos diferentes conta em cada linha. Volumes = soma) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 459.00 Tm (das quantidades v\341lidas em UN e KG: 5 UN de leite + 2,5 KG de carne + 1,8 KG de banana = 3 itens e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 445.00 Tm (9,3 volumes. Peso n\343o \351 convertido em embalagens. UN aceita quantidade inteira; KG preserva a) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 431.00 Tm (fra\347\343o. A interface apresenta at\351 tr\352s casas decimais.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 405.00 Tm (Cestas e qualidade dos dados) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 388.00 Tm (Cesta ativa conta pela quantidade do SKU registrado, sem expandir a receita. Se desmembrada,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 374.00 Tm (contam os componentes ativos e n\343o a cesta cortada. Linha cortada ou com quantidade zero n\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 360.00 Tm (entra. Quantidade ausente ou negativa, unidade desconhecida ou UN fracion\341ria sinaliza carga) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 346.00 Tm (parcial; volumes dessas linhas n\343o s\343o somados. Pedido sem linhas tamb\351m sinaliza carga parcial.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 332.00 Tm (Linha ativa positiva com unidade inv\341lida ainda conta como item.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 306.00 Tm (Como interpretar) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 289.00 Tm (Volumes \351 uma conven\347\343o de carga operacional \(UN + KG\), n\343o quantidade real de sacolas,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 275.00 Tm (embalagens ou peso total. O relat\363rio n\343o mistura os volumes com os indicadores financeiros, n\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 261.00 Tm (deduz estornos automaticamente e n\343o muda os totais fiscais. Dados ausentes n\343o s\343o convertidos) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 247.00 Tm (em zero; percentuais de base nula ou zero s\343o indispon\355veis.) Tj ET
+q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
+BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
+BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 30 / 30) Tj ET
+endstream
+endobj
+64 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 63 0 R >>
+endobj
 xref
-0 61
+0 65
 0000000000 65535 f 
 0000000016 00000 n 
 0000000113 00000 n 
 0000000215 00000 n 
-0000000460 00000 n 
-0000006370 00000 n 
-0000006512 00000 n 
-0000013358 00000 n 
-0000013500 00000 n 
-0000020076 00000 n 
-0000020218 00000 n 
-0000026793 00000 n 
-0000026937 00000 n 
-0000033420 00000 n 
-0000033564 00000 n 
-0000040797 00000 n 
-0000040941 00000 n 
-0000047568 00000 n 
-0000047712 00000 n 
-0000054623 00000 n 
-0000054767 00000 n 
-0000061272 00000 n 
-0000061416 00000 n 
-0000067456 00000 n 
-0000067600 00000 n 
-0000074952 00000 n 
-0000075096 00000 n 
-0000085252 00000 n 
-0000085396 00000 n 
-0000092274 00000 n 
-0000092418 00000 n 
-0000099470 00000 n 
-0000099614 00000 n 
-0000105874 00000 n 
-0000106018 00000 n 
-0000113845 00000 n 
-0000113989 00000 n 
-0000117341 00000 n 
-0000117485 00000 n 
-0000117535 00000 n 
-0000120821 00000 n 
-0000120965 00000 n 
-0000125605 00000 n 
-0000125749 00000 n 
-0000131076 00000 n 
-0000131220 00000 n 
-0000133919 00000 n 
-0000134063 00000 n 
-0000138591 00000 n 
-0000138735 00000 n 
-0000140128 00000 n 
-0000140272 00000 n 
-0000142821 00000 n 
-0000142965 00000 n 
-0000146555 00000 n 
-0000146699 00000 n 
-0000150555 00000 n 
-0000150699 00000 n 
-0000154065 00000 n 
-0000154209 00000 n 
-0000156771 00000 n 
+0000000474 00000 n 
+0000006412 00000 n 
+0000006554 00000 n 
+0000013400 00000 n 
+0000013542 00000 n 
+0000020118 00000 n 
+0000020260 00000 n 
+0000026835 00000 n 
+0000026979 00000 n 
+0000033462 00000 n 
+0000033606 00000 n 
+0000040839 00000 n 
+0000040983 00000 n 
+0000047610 00000 n 
+0000047754 00000 n 
+0000054665 00000 n 
+0000054809 00000 n 
+0000061314 00000 n 
+0000061458 00000 n 
+0000067498 00000 n 
+0000067642 00000 n 
+0000074994 00000 n 
+0000075138 00000 n 
+0000085294 00000 n 
+0000085438 00000 n 
+0000092316 00000 n 
+0000092460 00000 n 
+0000099512 00000 n 
+0000099656 00000 n 
+0000105916 00000 n 
+0000106060 00000 n 
+0000113887 00000 n 
+0000114031 00000 n 
+0000117383 00000 n 
+0000117527 00000 n 
+0000117577 00000 n 
+0000120863 00000 n 
+0000121007 00000 n 
+0000125647 00000 n 
+0000125791 00000 n 
+0000131118 00000 n 
+0000131262 00000 n 
+0000133945 00000 n 
+0000134089 00000 n 
+0000138617 00000 n 
+0000138761 00000 n 
+0000140154 00000 n 
+0000140298 00000 n 
+0000142847 00000 n 
+0000142991 00000 n 
+0000146581 00000 n 
+0000146725 00000 n 
+0000150581 00000 n 
+0000150725 00000 n 
+0000154091 00000 n 
+0000154235 00000 n 
+0000156797 00000 n 
+0000156941 00000 n 
+0000161616 00000 n 
+0000161760 00000 n 
+0000166877 00000 n 
 trailer
-<< /Size 61 /Root 38 0 R >>
+<< /Size 65 /Root 38 0 R >>
 startxref
-156915
+167021
 %%EOF

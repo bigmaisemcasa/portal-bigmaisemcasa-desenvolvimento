@@ -1,6 +1,6 @@
 # Manual do Dashboard — Bigmais em Casa
 
-Ambiente de desenvolvimento · revisão 28/12/2026. Este capítulo é a referência operacional vigente; substitui as notas de prévia. Os exemplos numéricos deste manual são didáticos, não dados carregados pelo sistema.
+Ambiente de desenvolvimento · revisão 29/12/2026. Este capítulo é a referência operacional vigente; substitui as notas de prévia. Os exemplos numéricos deste manual são didáticos, não dados carregados pelo sistema.
 
 ## 1. Acesso, consulta e leitura
 Em Colaboradores, configure Consultar Dashboard e as permissões de Comercial, Produtos, Produtividade, Entregas, Conciliação, Composições e Acompanhamento. Gerenciar grupos exige também Acompanhamento e escopo global; Administrador protegido tem todas. A consulta respeita as lojas vinculadas e sessão ativa, inclusive no servidor.
@@ -22,7 +22,7 @@ Linhas atendidas e resumo de produtos só são mostrados com autorização de Pr
 Top 20 bairros e clientes: ordenar pela soma do valor final dos pedidos faturados. % pedidos = pedidos do bairro/cliente ÷ todos os faturados; % valor = valor do grupo ÷ faturamento informado. Exemplo: bairro com 12 de 100 pedidos e R$ 4.000 de R$ 30.000 representa 12% dos pedidos e 13,33% do valor. Gráfico mostra até dez primeiros, sem redefinir o denominador.
 Clientes são agrupados por identificador CPF de 11 dígitos da origem; o CPF não é exibido e a regra de formato não garante validade cadastral. Bairros ausentes e clientes não identificados não entram no ranking, mas permanecem no total; observe a cobertura. Nome não é chave única de cliente.
 Forma e situação de pagamento: quantidade de pedidos em cada categoria ÷ todos os faturados, incluindo não informados. Um pagamento classificado no pedido não prova liquidação. Exemplo: 60 PIX, 30 Cartão app, 10 sem informação em 100 pedidos = 60%, 30%, 10%.
-Primeira compra, canal de origem, bandeira, sacolas e volumes não possuem cobertura validada para indicadores; não interpretar ausência como zero.
+Primeira compra, canal de origem, bandeira e quantidade física de sacolas/embalagens não possuem cobertura validada para indicadores. O volume operacional da previsão diária é calculado por UN + KG (seção 12); não representa embalagens. Não interpretar ausência como zero.
 
 ## 4. Produtos
 Linhas atendidas: quantidade final positiva e não marcada como cortada. Vendidos: somar quantidade e valor final dessas linhas, agrupando SKU e unidade; UNIDADE/UN e PESO/KG são normalizados, sem converter unidades físicas. O valor dos itens exclui frete e ajustes gerais do pedido; não é necessariamente o faturamento total. % valor do SKU = valor das linhas atendidas daquele SKU/unidade ÷ valor informado de todos os produtos elegíveis. Exemplo: R$ 900 de R$ 10.000 = 9%.
@@ -59,5 +59,35 @@ Por que o faturamento difere da soma dos produtos? Taxas, descontos e cashback; 
 Antes de usar um resultado para decisão, confira loja, período, cobertura, data de atualização, conciliação, ausência de valores e natureza do denominador. Dados históricos podem mudar quando o pedido é reimportado. Não use os indicadores como validação fiscal oficial ou como prova de recebimento financeiro.
 
 ## 11. Rotina diária: importar e comunicar
-No topo do Dashboard, Importar pedidos abre uma janela com os mesmos controles de Produção. É necessária a autorização de importação de pedidos em Produção além do acesso ao Dashboard. Selecione Completo e Rotas (CSV) da mesma extração, confira localmente se desejar, valide no servidor e confirme a gravação. A rotina considera as lojas autorizadas na importação, não o filtro de visualização do Dashboard. Consulte o histórico se a gravação não for confirmada; reenvio do mesmo lote segue a proteção existente contra duplicidade. Feche a janela após a confirmação para atualizar os indicadores. Não há uma segunda base de pedidos.
-Resumo diário abre uma janela independente, com hoje como padrão no horário de Brasília. Selecione a data prevista de entrega ou retirada e a loja; copie a mensagem para o WhatsApp. Inclui pedidos não arquivados de entrega ou retirada em Pagamento autorizado, Em separação, Em faturamento, Pronto para entrega, Disponível para retirada e Entregue. Exclui cancelados, aguardando liberação/pagamento, em análise e demais situações não habilitadas. Venda prevista = soma do valor atual informado de cada pedido habilitado (valor_origem), não soma de notas fiscais da data. Tíquete médio previsto = venda prevista dividida pelos pedidos com valor informado; percentuais de modalidades = quantidade da modalidade dividida por todos os habilitados. Já faturados = pedidos desse conjunto com o critério fiscal do Dashboard, independentemente da data da NF; a faturar = demais pedidos habilitados. Exemplo: 10 pedidos, R$ 4.000 de valor atual, 8 entregas e 2 retiradas, 3 faturados: previsão R$ 4.000, tíquete R$ 400, 80% entregas, 20% retiradas, 7 a faturar. Valores ausentes não viram zero; a mensagem sinaliza previsão parcial. Sem pedidos, confira a importação. Previsão não equivale a faturamento, fechamento ou liquidação; o Dashboard financeiro permanece por data da NF e a operação recebida por data do pedido. Dados conforme última importação; não há envio automático. Itens e volumes: a carga diária considera as linhas atuais dos mesmos pedidos habilitados, não cortadas e com quantidade final positiva. Cada linha conta como um item, mesmo quando o SKU se repete em pedidos diferentes. Cinco leites em uma linha = um item e cinco volumes. Produtos em KG contam como um item por linha e volumes iguais à quantidade em quilogramas. Volumes = soma de quantidades em UN e KG, com até três casas decimais na apresentação. Exemplo: 5 leites e 2,5 KG de carne = 2 itens e 7,5 volumes. Trata-se de indicador operacional convencionado, não de contagem de embalagens. Cestas contam pela quantidade do SKU presente, sem expandir a receita; se desmembradas, contam os componentes ativos no pedido, não a cesta removida. Unidades desconhecidas, quantidades ausentes, negativas ou fracionárias em UN não são convertidas em volumes; pedidos sem linhas e exceções são sinalizados como carga parcial. Volumes não equivalem a sacolas ou embalagens efetivamente utilizadas.
+
+### Atualizar a base de pedidos
+Abra Dashboard > Importar pedidos. A janela usa o mesmo importador de Produção, sem segunda base. Exige acesso ao Dashboard e autorização de importação em Produção. Selecione Completo e Rotas (CSV) da mesma extração; confira, valide no servidor e confirme. A importação abrange as lojas autorizadas, não apenas a loja filtrada. Feche a janela após a confirmação para atualizar os indicadores. Se a gravação não for confirmada, consulte o histórico e reenvie o mesmo lote; a proteção contra duplicidade permanece.
+
+### Gerar a previsão para WhatsApp
+Abra Resumo diário. Hoje, no fuso de Brasília, é a data padrão; escolha outra data ou loja quando necessário. Gere o resumo, confira o conteúdo e copie a mensagem para enviar manualmente. A consulta usa a data prevista de entrega ou retirada, não a data do pedido nem da nota fiscal. Representa a posição da última importação; não é fechamento financeiro nem envia mensagens automaticamente.
+
+### Pedidos que entram
+Pedidos não arquivados, de entrega ou retirada, com status Pagamento autorizado, Em separação, Em faturamento, Pronto para entrega, Disponível para retirada ou Entregue. A nota fiscal não é requisito para entrar na previsão. Cancelados, Em análise, Aguardando liberação, Aguardando pagamento e demais situações ficam fora.
+
+### Três datas, três objetivos
+Data do pedido: demanda recebida e cancelamentos. Data prevista: planejamento diário de entregas e retiradas, inclusive pedidos sem NF. Data da nota fiscal: faturamento e indicadores comerciais do Dashboard. Não some ou compare essas populações como se fossem a mesma.
+
+### Permissões e atualização
+Resumo diário exige Consultar Dashboard e respeita as lojas autorizadas. Importar pedidos exige a autorização existente em Produção. Antes de divulgar, confirme a atualização dos CSVs; se não houver pedidos habilitados, confira a importação. As informações podem mudar ao longo do dia.
+
+## 12. Cálculos do resumo diário
+
+### Previsão financeira
+Venda prevista = soma do valor atual informado de cada pedido habilitado (valor_origem). Não é valor original solicitado nem faturamento por NF. Tíquete médio previsto = venda prevista / pedidos com valor atual informado. Percentuais de entrega e retirada = quantidade da modalidade / total habilitado x 100. Já faturados = pedidos do mesmo conjunto com status fiscal elegível, NF numérica não zerada e data de NF informada (qualquer data); a faturar = total habilitado menos já faturados. O critério fiscal é da importação, não validação na SEFAZ.
+
+### Exemplo financeiro (didático)
+10 pedidos habilitados, 8 entregas e 2 retiradas, R$ 4.000 de valor atual informado, 3 já faturados: previsão R$ 4.000; tíquete R$ 400; entregas 80%; retiradas 20%; 7 a faturar. Se um pedido estiver sem valor e os nove restantes somarem R$ 3.600, a previsão será parcial e o tíquete dos nove conhecidos será R$ 400.
+
+### Itens e volumes
+Item = uma linha do pedido não cortada e com quantidade atual (qtd_origem) positiva. Cinco leites na mesma linha = 1 item. O SKU repetido em pedidos diferentes conta em cada linha. Volumes = soma das quantidades válidas em UN e KG: 5 UN de leite + 2,5 KG de carne + 1,8 KG de banana = 3 itens e 9,3 volumes. Peso não é convertido em embalagens. UN aceita quantidade inteira; KG preserva a fração. A interface apresenta até três casas decimais.
+
+### Cestas e qualidade dos dados
+Cesta ativa conta pela quantidade do SKU registrado, sem expandir a receita. Se desmembrada, contam os componentes ativos e não a cesta cortada. Linha cortada ou com quantidade zero não entra. Quantidade ausente ou negativa, unidade desconhecida ou UN fracionária sinaliza carga parcial; volumes dessas linhas não são somados. Pedido sem linhas também sinaliza carga parcial. Linha ativa positiva com unidade inválida ainda conta como item.
+
+### Como interpretar
+Volumes é uma convenção de carga operacional (UN + KG), não quantidade real de sacolas, embalagens ou peso total. O relatório não mistura os volumes com os indicadores financeiros, não deduz estornos automaticamente e não muda os totais fiscais. Dados ausentes não são convertidos em zero; percentuais de base nula ou zero são indisponíveis.
