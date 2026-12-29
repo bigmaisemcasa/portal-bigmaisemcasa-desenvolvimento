@@ -180,6 +180,12 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const linhas=['*PREVISÃO DE VENDAS | '+data(d.data)+'*',loja,'Conforme última importação'];
     if(!n)return [...linhas,'','Nenhum pedido habilitado para esta data na base. Confira a importação.'].join('\n');
     linhas.push('','Venda prevista: *'+dinheiro(r.valor_previsto)+'*','Pedidos: '+numero(n),'Entregas: '+numero(entregas)+' ('+percentual(entregas,n)+')','Retiradas: '+numero(retiradas)+' ('+percentual(retiradas,n)+')','Tíquete médio previsto: '+dinheiro(n>faltam&&r.valor_previsto!=null?Number(r.valor_previsto)/(n-faltam):null),'Já faturados: '+numero(faturados)+' | A faturar: '+numero(pendentes));
+    // Compatibilidade com servidor anterior: dados ausentes nunca são exibidos como zero.
+    const itens=r.itens,volumes=r.volumes,peso=r.linhas_peso,indefinidas=r.linhas_indefinidas,semItens=r.pedidos_sem_itens;
+    if([itens,volumes,peso,indefinidas,semItens].every(v=>v!=null&&Number.isSafeInteger(Number(v))&&Number(v)>=0)){
+      linhas.push('Itens: '+numero(itens)+' | Volumes'+(Number(peso)>0?' estimados':'')+': '+numero(volumes));
+      if(Number(indefinidas)>0||Number(semItens)>0)linhas.push('Atenção: carga parcial ('+numero(indefinidas)+' linhas indefinidas; '+numero(semItens)+' pedidos sem itens).');
+    }else linhas.push('Itens e volumes: indisponíveis.');
     if(faltam>0)linhas.push('Atenção: '+numero(faltam)+' pedidos sem valor informado; previsão parcial.');
     return linhas.join('\n');
   }

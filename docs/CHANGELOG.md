@@ -293,3 +293,7 @@ Data padrão alterada para hoje no fuso America/Sao_Paulo; mensagem sinaliza par
 
 ### Dashboard — previsão diária (29/12/2026)
 Resumo WhatsApp por data prevista de atendimento, status habilitados e valor atual informado. RPC própria, somente leitura, com autorização e escopo por loja. Indicadores fiscais permanecem inalterados. Manual HTML, Markdown e ajuda atualizados; revisão do PDF geral pendente.
+
+
+### Dashboard — itens e volumes da previsão diária (29/12/2026)
+Contagem de linhas ativas e unidades inteiras; um volume estimado por linha KG, sem somar pesos e sem expandir cestas. Exceções sinalizam carga parcial. Mesma população da previsão, sem alterar os totais financeiros. Manual HTML e Markdown atualizados; PDF pendente.
