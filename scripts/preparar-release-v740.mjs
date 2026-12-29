@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync,existsSync,realpathSync} from 'node:fs';
 import {resolve,dirname,relative,isAbsolute,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-export const BASE_ATIVA='87a3c9b4f5a3e376fefb50cdd12c4715e3d623f5';
+export const BASE_ATIVA='77d22eb0169063c1dbd6780d416ff19c4a6d70c5';
 export const ARQUIVOS=[
   "index.html",
   "global/js/portal-supabase.js",
@@ -75,10 +75,10 @@ export function montarOverlay(lerAtivo,lerCandidata){
  const versao=JSON.parse(lerAtivo('versao.json'));if(versao.versao!=='v7.3.8')throw Error('Versão oficial mudou');o['versao.json']=JSON.stringify({...versao,versao:'v7.4.0'},null,2)+'\n';
  const novidades=lerAtivo('global/js/novidades-portal.js');
  const release=[
- ['Dashboard e permissões',['Indicadores por loja e período: Visão geral, Comercial, Produtos, Produtividade, Entregas, Conciliação, Composições e Acompanhamento.','Acessos editáveis; histórico dos separadores depende da reimportação da coluna SEPARADORES.','Importação de pedidos, resumo WhatsApp diário, volumes UN + KG, turnos, comissões, grupos e equivalências.']],
- ['Produtos e rupturas',['Relatório PDF Top 10 por departamento, pela data prevista de entrega ou retirada dos pedidos faturados; sem composições.','Taxa de falta e participação no departamento com denominadores explícitos; estoque C5 opcional manual, por loja e data.','Faturamento direto das cestas e inclusões candidatas separados; pendências, ações de Produtos e cache preservados.']],
+ ['Dashboard e permissões',['Indicadores por loja e período: Visão geral, Comercial, Produtos, Produtividade, Entregas, Conciliação, Composições e Acompanhamento.','Acessos editáveis; histórico dos separadores depende da reimportação da coluna SEPARADORES.','Importação de pedidos, resumo WhatsApp diário, volumes UN + KG, turnos, comissões, grupos e análise integral de cestas.']],
+ ['Produtos e rupturas',['Relatório PDF Top 10 por departamento, pela data prevista de entrega ou retirada dos pedidos faturados; sem pedidos com cesta.','Taxa de falta e participação no departamento com denominadores explícitos; estoque C5 opcional manual, por loja e data.','Faturamento efetivo integral dos pedidos com cesta, sem estimativa de componentes; pendências, ações de Produtos e cache preservados.']],
  ['Coletor e açougue',['EAN curto com zeros, etiquetas de balança UN/KG e bloqueio de ambiguidades.','Preferência de troca do cliente, sem nova sugestão em Cancelar item.','Fila offline preservada, timeout de 30 segundos e códigos HTTP explícitos; sem alteração automática de quantidade.']],
- ['Cestas e manual',['Equivalências e impressão Argox monocromática; formato oficial preservado, tentativa compacta de 9 pt e opção A4.','Manual operacional, ajuda e manual de cálculos atualizados.']]
+ ['Cestas e manual',['Receitas de referência e impressão Argox monocromática; formato oficial preservado, tentativa compacta de 9 pt e opção A4.','Manual operacional, ajuda e manual de cálculos atualizados.','Importação preserva cancelamento posterior com motivo, sem reabertura de pedidos finalizados.']]
  ];
  const ini=novidades.indexOf('const PORTAL_COMUNICADO_ATUAL = '),fim=novidades.indexOf('\n};',ini);
  if(ini<0||fim<0)throw Error('Comunicado oficial divergente');

@@ -1196,7 +1196,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 45 0 R >>
 endobj
 47 0 obj
-<< /Length 4476 >>
+<< /Length 4385 >>
 stream
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
@@ -1210,22 +1210,22 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 676.00 Tm (normalizados, sem c
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 662.00 Tm (pedido; n\343o \351 necessariamente o faturamento total. % valor do SKU = valor das linhas atendidas) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 648.00 Tm (daquele SKU/unidade / valor informado de todos os produtos eleg\355veis. Exemplo: R$ 900 de R$) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 634.00 Tm (10.000 = 9%.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 610.00 Tm (Inclus\365es: linhas marcadas como inclu\355das, atendidas e fora de pedidos com poss\355vel) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 596.00 Tm (desmembramento; quantidade e valor finais. % valor = valor de inclus\365es do SKU / valor total das) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 582.00 Tm (inclus\365es dessa categoria; % linhas = inclus\365es do SKU / todas as linhas dessa categoria. Inclus\365es) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 568.00 Tm (candidatas de cestas s\343o separadas at\351 atribui\347\343o; inclus\365es marcadas sem atendimento s\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 610.00 Tm (Inclus\365es: linhas inclu\355das e atendidas em pedidos sem cesta; quantidade e valor finais.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 596.00 Tm (% valor = valor inclu\355do do SKU / valor total das inclus\365es em pedidos sem cesta.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 582.00 Tm (% linhas = inclus\365es atendidas do SKU / todas as linhas inclu\355das e atendidas da categoria.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 568.00 Tm (Pedidos com cesta s\343o analisados separadamente. Inclus\365es sem atendimento s\343o) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 554.00 Tm (indicadas como exce\347\343o, n\343o venda.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 530.00 Tm (Cortes: linhas marcadas como cortadas, fora de poss\355veis desmembramentos; valor original e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 530.00 Tm (Cortes: linhas marcadas como cortadas em pedidos sem cesta; valor e quantidade originais.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 516.00 Tm (quantidade original. % valor = valor original cortado do SKU / total original cortado da categoria.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 502.00 Tm (Ruptura \351 subconjunto de corte com motivo N\343o encontrado; % rupturas = rupturas do SKU / total de) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 488.00 Tm (rupturas nessa categoria. Avaria ou outros motivos n\343o s\343o automaticamente ruptura. Exemplo: R$) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 474.00 Tm (50 de R$ 500 cortados = 10%; 3 de 20 rupturas = 15%.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 450.00 Tm (Varia\347\343o KG: linhas de peso n\343o cortadas e n\343o inclu\355das. Comparar apenas pares de quantidade) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 450.00 Tm (Varia\347\343o KG: linhas de peso n\343o cortadas nem inclu\355das, em pedidos sem cesta.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 436.00 Tm (completos para peso e pares de valor completos para dinheiro. Diferen\347a = final - inicial; % =) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 422.00 Tm (diferen\347a / inicial respectivo. Exemplo: 2,000 KG para 2,200 KG = +0,200 KG \(+10%\); R$ 40 para R$) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 408.00 Tm (44 = +R$ 4 \(+10%\). Negativo significa redu\347\343o. Ranking por diferen\347a monet\341ria absoluta,) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 394.00 Tm (preservando o sinal. N\343o concluir que toda diferen\347a de pre\347o \351 ruptura.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 370.00 Tm (Resumo separa linhas originais, inclus\365es/cortes da origem, candidatos de composi\347\343o, exce\347\365es e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 370.00 Tm (Resumo separa movimenta\347\343o, valores das altera\347\365es e qualidade dos dados.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 356.00 Tm (valores. N\343o some categorias que se sobrep\365em. Linhas inativas com valor residual ou atendidas) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 342.00 Tm (sem valor requerem conferir a origem.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
@@ -1320,7 +1320,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 53 0 R >>
 endobj
 55 0 obj
-<< /Length 3804 >>
+<< /Length 3742 >>
 stream
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
@@ -1328,25 +1328,25 @@ BT 1 1 1 rg /F2 8 Tf 1 0 0 1 286.00 816.00 Tm (MANUAL OPERACIONAL | DESENVOLVIME
 BT 0.765 0.000 0.224 rg /F2 10 Tf 1 0 0 1 48.00 774.00 Tm (18. DASHBOARD | 28/12/2026) Tj ET
 BT 0.118 0.180 0.255 rg /F2 17 Tf 1 0 0 1 48.00 744.00 Tm (8. Composi\347\365es) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 726 m 547.28 726 l S Q
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 704.00 Tm (Cestas/kit cadastrados podem ser removidos do pedido e substitu\355dos por SKUs reais. A receita) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 690.00 Tm (atual \351 refer\352ncia, n\343o snapshot hist\363rico. O faturamento considera os SKUs efetivamente vendidos.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 676.00 Tm (Abra Conferir na linha do pedido. As receitas gen\351ricas aparecem separadas por modelo e) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 662.00 Tm (quantidade de cestas; ex.: 5 cestas com 2 pacotes por cesta = 10 pacotes de refer\352ncia. A lista de) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 648.00 Tm (candidatos inclui outras inclus\365es do mesmo pedido, inclusive poss\355veis avulsos.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 624.00 Tm (% unidades removidas = unidades integralmente removidas / unidades originalmente pedidas no) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 610.00 Tm (modelo. Valor de refer\352ncia = valor original das composi\347\365es removidas; valor adicionado = soma) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 596.00 Tm (das inclus\365es candidatas; varia\347\343o = adicionado - refer\352ncia; % = varia\347\343o / refer\352ncia. Exemplo: R$) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 582.00 Tm (200 de refer\352ncia e R$ 190 adicionados, -R$ 10 ou -5%; diferen\347a natural de pre\347o, n\343o perda) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 568.00 Tm (confirmada. Sem remo\347\343o, n\343o h\341 denominador de varia\347\343o.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 544.00 Tm (Equival\352ncias: necess\341rio = quantidade de cestas x quantidade de componente x conte\372do-base;) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 530.00 Tm (fornecido = quantidade de SKUs candidatos x conte\372do-base do SKU, agrupado por pedido e) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 516.00 Tm (equival\352ncia. Ex.: 2 KG de a\347\372car podem ser atendidos por dois pacotes de 1 KG se ambos) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 502.00 Tm (estiverem mapeados no mesmo grupo. % necessidade = fornecido / necess\341rio; pode superar) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 488.00 Tm (100%. Faltante e excedente s\343o apurados por pedido antes da soma. Quantidade suficiente n\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 474.00 Tm (comprova atribui\347\343o; n\343o reusar o mesmo SKU em dois grupos. Componentes sem mapeamento) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 460.00 Tm (exigem cadastro e revis\343o no m\363dulo Produtos.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 436.00 Tm (N\343o contabilizar poss\355veis desmembramentos como ruptura confirmada nem inclus\365es avulsas) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 422.00 Tm (confirmadas at\351 distinguir os componentes. O painel preserva os valores faturados da origem.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 704.00 Tm (Todo pedido faturado com cesta cadastrada integra o grupo de cestas, inclusive se a) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 690.00 Tm (cesta foi removida ou inclu\355da. Faturamento efetivo = soma do valor final de cada pedido.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 676.00 Tm (O valor inclui outros produtos e ajustes da origem. N\343o somar novamente ao faturamento geral.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 662.00 Tm (Abra Conferir no pedido para ver cestas, outros produtos originais e inclus\365es posteriores.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 648.00 Tm (A receita gen\351rica \351 refer\352ncia opcional; n\343o \351 necess\341rio cadastrar equival\352ncias.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 624.00 Tm (Pedidos com um \372nico modelo recebem o valor final integral desse pedido.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 610.00 Tm (Pedidos com v\341rios modelos ficam em grupo separado: n\343o duplicar ou ratear o valor.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 596.00 Tm (Exemplo: pedido de R$ 150 cont\351m uma cesta e outros produtos; faturamento do grupo = R$ 150.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 582.00 Tm (Se outro pedido de R$ 200 cont\351m dois modelos, o valor de R$ 200 entra apenas no grupo misto.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 568.00 Tm (Total dos dois pedidos = R$ 350, sem estimativa nem dupla contagem.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 544.00 Tm (Quantidade por modelo: unidades originalmente solicitadas, inclusive em pedidos mistos.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 530.00 Tm (A quantidade n\343o representa necessariamente unidades faturadas diretamente no SKU da cesta.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 516.00 Tm (No detalhamento, a lista de produtos mostra quantidades originais, finais, valores e situa\347\343o.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 502.00 Tm (Outros produtos originalmente pedidos aparecem separados dos produtos inclu\355dos posteriormente.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 488.00 Tm (N\343o \351 necess\341rio identificar quais SKUs fazem parte de cada cesta. Nenhum valor \351 atribu\355do) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 474.00 Tm (ou deduzido automaticamente de um produto avulso; o pedido inteiro comp\365e o indicador.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 460.00 Tm (Pedidos sem valor final informado s\343o sinalizados, sem substituir valores por estimativas.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 436.00 Tm (Cortes, inclus\365es e varia\347\365es de peso desses pedidos n\343o integram os rankings comuns.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 422.00 Tm (O faturamento geral e as vendas efetivas por SKU permanecem \355ntegros.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
 BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 26 / 34) Tj ET
@@ -1506,7 +1506,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 63 0 R >>
 endobj
 65 0 obj
-<< /Length 5022 >>
+<< /Length 5015 >>
 stream
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
@@ -1518,7 +1518,7 @@ BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 703.00 Tm (Acesso e crit\351ri
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 686.00 Tm (Dashboard > Produtos > Relat\363rio de rupturas \(PDF\). Selecione o per\355odo de entrega ou) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 672.00 Tm (retirada prevista e loja\(s\). S\363 pedidos faturados com NF e data informadas e situa\347\343o eleg\355vel.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 658.00 Tm (Inclui itens originalmente pedidos e totalmente removidos, motivo N\343o encontrado.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 644.00 Tm (Exclui SKUs de composi\347\343o. O PDF separa as categorias de corte n\343o consideradas.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 644.00 Tm (Exclui todos os pedidos com cesta. O PDF discrimina os cortes n\343o considerados.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 630.00 Tm (Rupturas sem valor original permanecem no ranking e recebem alerta separado.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 605.00 Tm (Ranking e interpreta\347\343o) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 588.00 Tm (At\351 dez SKUs por departamento, ordenados por ocorr\352ncias de ruptura; desempate por) Tj ET
@@ -1553,7 +1553,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 65 0 R >>
 endobj
 67 0 obj
-<< /Length 5040 >>
+<< /Length 5028 >>
 stream
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
@@ -1581,16 +1581,16 @@ BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 448.00 Tm (usando tarifa atual
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 434.00 Tm (Entregas e Dashboard Entregas. N\343o confundir comiss\343o registrada com pagamento. N\343o) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 420.00 Tm (somar quantidades das duas fun\347\365es, mas os custos de comiss\343o s\343o distintos.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 395.00 Tm (Composi\347\365es e produtos) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 378.00 Tm (Faturamento direto das cestas: soma dos valores finais dos SKUs compostos ativos.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 364.00 Tm (Inclus\365es candidatas: valor de outros SKUs inclu\355dos em pedidos com cesta removida; pode) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 350.00 Tm (incluir avulsos. Faturamento dos pedidos com cestas: soma do valor final de cada pedido,) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 336.00 Tm (contado uma vez. Os tr\352s valores n\343o s\343o som\341veis. Valor removido n\343o \351 faturamento. Nos) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 322.00 Tm (rankings de remo\347\365es e inclus\365es, Faturado no SKU mostra as linhas ativas do mesmo SKU) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 308.00 Tm (e unidade no recorte fiscal; n\343o somar os rankings.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 378.00 Tm (Faturamento efetivo de pedidos com cesta: soma do valor final de cada pedido.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 364.00 Tm (Inclui outros produtos, taxas e descontos da origem; cada pedido entra uma \372nica vez.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 350.00 Tm (Pedidos com um \372nico modelo recebem seu valor integral; v\341rios modelos ficam separados.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 336.00 Tm (Sem estimativas de componentes. Outros produtos aparecem no detalhe do pedido.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 322.00 Tm (Rankings de cortes, inclus\365es e varia\347\365es de peso excluem os pedidos com cesta.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 308.00 Tm (Faturamento geral e vendas por SKU permanecem \355ntegros; n\343o somar o grupo novamente.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 283.00 Tm (Exemplo de interpreta\347\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 266.00 Tm (Pedido de R$ 150 cont\351m R$ 100 de cesta direta e R$ 50 de outros produtos: o pedido soma) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 252.00 Tm (R$ 150, n\343o R$ 250. Um pedido com cesta removida e inclus\365es de R$ 100 n\343o comprova que) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 238.00 Tm (os R$ 100 pertencem \340 cesta. Confira a composi\347\343o antes de atribuir valor por modelo.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 266.00 Tm (Pedido de R$ 150 cont\351m cesta e outros produtos: o grupo de cestas recebe R$ 150.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 252.00 Tm (Um pedido de R$ 200 com dois modelos entra no grupo de v\341rios modelos, uma \372nica vez.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 238.00 Tm (Faturamento efetivo total dos dois pedidos = R$ 350. N\343o \351 necess\341rio mapear componentes.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
 BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 32 / 34) Tj ET
@@ -1645,7 +1645,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 69 0 R >>
 endobj
 71 0 obj
-<< /Length 4365 >>
+<< /Length 4797 >>
 stream
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
@@ -1678,6 +1678,9 @@ BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 350.00 Tm (Confira login e per
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 336.00 Tm (prefer\352ncia de troca, sugest\365es e fila offline. Teste a impress\343o de uma cesta de 20 itens e) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 322.00 Tm (a gera\347\343o de relat\363rio de rupturas com e sem estoque C5. N\343o utilize pedidos reais de) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 308.00 Tm (clientes para testes de baixa.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 11.5 Tf 1 0 0 1 48.00 124.00 Tm (Cancelamento posterior na importa\347\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 107.00 Tm (Pedido entregue pode ser cancelado na origem com motivo e data original preservada.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.3 Tf 1 0 0 1 48.00 93.00 Tm (Reabertura e mudan\347a da data original s\343o bloqueadas. Consulte o hist\363rico antes do reenvio.) Tj ET
 q 0.804 0.847 0.894 RG 0.7 w 48 44 m 547.28 44 l S Q
 BT 0.322 0.392 0.455 rg /F1 7.8 Tf 1 0 0 1 48.00 30.00 Tm (Bigmais em Casa | Manual operacional - desenvolvimento) Tj ET
 BT 0.322 0.392 0.455 rg /F2 7.8 Tf 1 0 0 1 468.00 30.00 Tm (P\341gina 34 / 34) Tj ET
@@ -1736,33 +1739,33 @@ xref
 0000131294 00000 n 
 0000133977 00000 n 
 0000134121 00000 n 
-0000138649 00000 n 
-0000138793 00000 n 
-0000140130 00000 n 
-0000140274 00000 n 
-0000142823 00000 n 
-0000142967 00000 n 
-0000146557 00000 n 
-0000146701 00000 n 
-0000150557 00000 n 
-0000150701 00000 n 
-0000154067 00000 n 
-0000154211 00000 n 
-0000156773 00000 n 
-0000156917 00000 n 
-0000161592 00000 n 
-0000161736 00000 n 
-0000166850 00000 n 
-0000166994 00000 n 
-0000172068 00000 n 
-0000172212 00000 n 
-0000177304 00000 n 
-0000177448 00000 n 
-0000182220 00000 n 
-0000182364 00000 n 
-0000186781 00000 n 
+0000138558 00000 n 
+0000138702 00000 n 
+0000140039 00000 n 
+0000140183 00000 n 
+0000142732 00000 n 
+0000142876 00000 n 
+0000146466 00000 n 
+0000146610 00000 n 
+0000150404 00000 n 
+0000150548 00000 n 
+0000153914 00000 n 
+0000154058 00000 n 
+0000156620 00000 n 
+0000156764 00000 n 
+0000161439 00000 n 
+0000161583 00000 n 
+0000166697 00000 n 
+0000166841 00000 n 
+0000171908 00000 n 
+0000172052 00000 n 
+0000177132 00000 n 
+0000177276 00000 n 
+0000182048 00000 n 
+0000182192 00000 n 
+0000187041 00000 n 
 trailer
 << /Size 73 /Root 38 0 R >>
 startxref
-186925
+187185
 %%EOF
