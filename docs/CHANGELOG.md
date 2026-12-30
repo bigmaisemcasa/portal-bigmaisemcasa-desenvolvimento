@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Protótipo de pendências de pedidos (DEV)
+- Consulta de itens reais importados; seleção manual, imagem de referência local, sugestão por SKU real com preço e quantidade confirmados, geração de link individual e aceite/recusa em página móvel.
+- Histórico de respostas, cancelamento e conferência; armazenamento independente no banco experimental. Restrição inicial a Admin com escopo por loja. Não modifica pedidos, separações nem banco oficial.
+- Teste SQL transacional com pedido real e reversão, sem registros de teste persistidos. Homologação de navegador, OCR, permissões específicas e atualização do PDF pendentes.
+
 ## 30/12/2026 — Relatório integral de rupturas
 - Retirado o limite de dez SKUs por departamento no relatório e na prévia. Paginação automática, cabeçalhos repetidos, posição contínua e conferência dos totais. Critérios de ruptura, exclusões, período, escopo e estoque C5 preservados.
 - RPC v3 retorna todos os SKUs; v2 mantém o contrato anterior para páginas já abertas, compartilhando a mesma implementação. Não altera pedidos nem faturamento.
