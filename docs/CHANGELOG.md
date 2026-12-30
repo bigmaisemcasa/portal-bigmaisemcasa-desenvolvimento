@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Exceção POS na previsão diária (DEV)
+- Pagamento POS a receber no atendimento (AGUARDANDO_PAGAMENTO) passa a ser aceito junto de PAGO, desde que o pedido seja elegível para separação ou esteja em etapa posterior. Não altera status de pagamento, critérios fiscais ou fechamento.
+- Pagamentos on-line pendentes, análise e cancelamento continuam excluídos. Regra anterior somente PAGO substituída no DEV.
+
 ## 30/12/2026 — Previsão diária somente de pedidos pagos (DEV)
 - A abertura considera pagamento PAGO, situação elegível para separação ou etapas posteriores de atendimento, data prevista e lojas autorizadas. Exclui pagamentos pendentes, análise e cancelamento, mesmo quando o pedido em análise está pago.
 - Substituída a candidata anterior de pendências, nunca publicada no ativo. Fechamento e indicadores fiscais inalterados.
