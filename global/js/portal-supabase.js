@@ -58,7 +58,7 @@ async function montarImportacaoDashboard({host,atual,aoConcluir}){
     if(delegado&&!portalProducaoOperacoesDelegadas(permissions,'importacao').includes(body.op))throw Error('Operação não autorizada.');
     return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vivo,delegado?{...body,op:body.op+'_v2'}:body,signal);
   };
-  const m=await import('../../producao/previa-ui.mjs?v=dev-separadores-20261229');
+  const m=await import('../../producao/previa-ui.mjs?v=dev-importacao-leitura-20261230');
   if(!vivo())throw Error('Sessão indisponível.');
   return m.abrirPreviaProducao({autorizar,validarServidor,atual:vivo,host,delegado,pilotoReal:c.piloto_real===true,aoConcluir});
 }
