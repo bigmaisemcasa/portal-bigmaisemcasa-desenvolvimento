@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Previsão diária somente de pedidos pagos (DEV)
+- A abertura considera pagamento PAGO, situação elegível para separação ou etapas posteriores de atendimento, data prevista e lojas autorizadas. Exclui pagamentos pendentes, análise e cancelamento, mesmo quando o pedido em análise está pago.
+- Substituída a candidata anterior de pendências, nunca publicada no ativo. Fechamento e indicadores fiscais inalterados.
+- Manuais e ajuda contextual revisados.
+
 ## 30/12/2026 — Inicialização sob demanda (DEV)
 - Retirada a consulta inicial de histórico de Solicitações, cujo indicador fica oculto na Home e é preenchido ao acessar a área.
 - Mantidas a autenticação, as permissões, o escopo e a disponibilidade de entregas individuais. Testes de abertura de sessão e documentação de carregamento atualizados. Sem publicação oficial desta etapa.
