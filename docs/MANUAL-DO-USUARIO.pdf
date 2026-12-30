@@ -1546,7 +1546,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 60 0 R >>
 endobj
 62 0 obj
-<< /Length 6392 >>
+<< /Length 6424 >>
 stream
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 758.00 Tm (As abas podem usar bases de datas diferentes. Consulte o aviso de cada uma antes de comparar) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 743.09 Tm (valores.) Tj ET
@@ -1565,9 +1565,9 @@ BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 578.10 Tm (Mensagem de abertu
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 554.47 Tm (1.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 554.47 Tm (Abra Resumo di\341rio e escolha data e loja.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 534.56 Tm (2.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 534.56 Tm (Selecione Abertura \267 previs\343o para comunicar apenas pedidos pagos e habilitados para) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 519.65 Tm (separa\347\343o ou j\341 em etapas posteriores do atendimento, valor previsto, entregas, retiradas,) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 504.74 Tm (valor m\351dio, faturados, a faturar, itens e volumes.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 534.56 Tm (Selecione Abertura \267 previs\343o para comunicar pedidos pagos ou POS a receber no) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 519.65 Tm (atendimento, habilitados para separa\347\343o ou j\341 em etapas posteriores, valor previsto, entregas,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 504.74 Tm (retiradas, valor m\351dio, faturados, a faturar, itens e volumes.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 484.83 Tm (3.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 484.83 Tm (No final da opera\347\343o, escolha Fechamento \267 resultado para comunicar faturamento, valor) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 469.92 Tm (inicial e final compar\341veis, redu\347\343o ou acr\351scimo, pend\352ncias e rupturas. Carga efetiva e) Tj ET
@@ -1594,9 +1594,9 @@ BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 210.47 Tm (manualmente. Vazio
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 195.56 Tm (gravada nem consultada automaticamente no C5.) Tj ET
 BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 170.65 Tm (Cuidados antes de divulgar resultados) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 147.02 Tm (Confira lojas, datas, cobertura e importa\347\343o. Aus\352ncia de valor n\343o \351 zero. O faturamento exige) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 132.11 Tm (nota fiscal e situa\347\343o eleg\355veis; previs\343o inclui pedidos pagos e eleg\355veis, mesmo sem NF. Em) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 117.20 Tm (an\341lise, cancelados e pagamentos n\343o confirmados ficam fora da previs\343o. N\343o some indicadores) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 102.29 Tm (de popula\347\365es diferentes.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 132.11 Tm (nota fiscal e situa\347\343o eleg\355veis; previs\343o inclui pedidos eleg\355veis pagos ou POS a receber, mesmo) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 117.20 Tm (sem NF. Em an\341lise, cancelados e pagamentos on-line n\343o confirmados ficam fora da previs\343o.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 102.29 Tm (N\343o some indicadores de popula\347\365es diferentes.) Tj ET
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1 1 1 rg /F2 8.00 Tf 1 0 0 1 310.00 815.89 Tm (MANUAL OPERACIONAL | 7.4.0) Tj ET
@@ -1695,13 +1695,13 @@ xref
 0000150078 00000 n 
 0000156645 00000 n 
 0000156789 00000 n 
-0000163233 00000 n 
-0000163377 00000 n 
-0000164138 00000 n 
-0000164282 00000 n 
-0000164332 00000 n 
+0000163265 00000 n 
+0000163409 00000 n 
+0000164170 00000 n 
+0000164314 00000 n 
+0000164364 00000 n 
 trailer
 << /Size 68 /Root 66 0 R /Info 67 0 R >>
 startxref
-164464
+164496
 %%EOF
