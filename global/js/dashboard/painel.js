@@ -235,7 +235,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const faltam = Number(r.sem_valor);
     if(![entregas,retiradas,faturados,pendentes,faltam].every(v=>Number.isSafeInteger(v)&&v>=0)||entregas+retiradas!==n||faturados+pendentes!==n||faltam>n)throw Error('Totais inconsistentes');
     const linhas=['*PREVISÃO DE VENDAS | '+data(d.data)+'*',loja,'Última importação: '+horaImportacao(d)];
-    if(!n)return [...linhas,'','Nenhum pedido elegível para a previsão nesta data. Confira a importação.'].join('\n');
+    if(!n)return [...linhas,'','Nenhum pedido pago e elegível para a previsão nesta data. Confira a importação.'].join('\n');
     linhas.push(
       '',
       'Venda prevista: *'+dinheiro(r.valor_previsto)+'*',
@@ -245,14 +245,6 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       'Valor médio por pedido: '+dinheiro(n>faltam&&r.valor_previsto!=null?Number(r.valor_previsto)/(n-faltam):null),
       'Já faturados: '+numero(faturados)+' | A faturar: '+numero(pendentes)
     );
-    // Pendências são subconjuntos dos pedidos a faturar, não valores adicionais.
-    if(r.aguardando_liberacao!=null&&r.pagamento_pendente!=null){
-      const liberacao=Number(r.aguardando_liberacao),pagamento=Number(r.pagamento_pendente);
-      if(![liberacao,pagamento].every(v=>Number.isSafeInteger(v)&&v>=0)||liberacao+pagamento>pendentes)
-        throw Error('Pendências da previsão inconsistentes');
-      if(liberacao>0)linhas.push('Aguardando liberação: '+numero(liberacao)+' | '+dinheiro(r.valor_aguardando_liberacao));
-      if(pagamento>0)linhas.push('Pagamento pendente: '+numero(pagamento)+' | '+dinheiro(r.valor_pagamento_pendente));
-    }
     // Compatibilidade com servidor anterior: dados ausentes nunca são exibidos como zero.
     const itens = r.itens;
     const volumes = r.volumes;
@@ -434,7 +426,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       lojaRel.append(...Array.from(loja.options,o=>new Option(o.text,o.value)));lojaRel.value=loja.value;
       gerar.type=copiar.type='button';copiar.disabled=true;texto.readOnly=true;texto.rows=10;texto.setAttribute('aria-label','Mensagem para WhatsApp');msg.setAttribute('role','status');
       const filtros=el('div',null,'dash-filtros');filtros.append(campo('Tipo de mensagem',tipo),campo('Data prevista de atendimento',dia),campo('Loja',lojaRel),gerar);
-      j.corpo.append(el('p','Abertura: previsão inclui pedidos aguardando liberação e pagamento pendente; exclui cancelados e em análise. Fechamento: faturamento, comparação inicial/final e rupturas. Ambas pela data prevista. Confira a última importação concluída.','nota'),filtros,texto,copiar,msg);
+      j.corpo.append(el('p','Abertura: somente pedidos pagos e habilitados para separação ou em etapas posteriores do atendimento; exclui análise e cancelamento. Fechamento: faturamento, comparação inicial/final e rupturas. Ambas pela data prevista. Confira a última importação concluída.','nota'),filtros,texto,copiar,msg);
       let seq=0;
       function invalidar(){seq++;texto.value='';copiar.disabled=true;gerar.disabled=false;msg.textContent='Gere o resumo com os filtros escolhidos.';}
       dia.onchange=lojaRel.onchange=invalidar;tipo.onchange=()=>{invalidar();texto.rows=tipo.value==='fechamento'?18:12;};
