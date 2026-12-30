@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Leitura dos CSVs de importação (DEV)
+- Reaproveitamento da leitura e dos hashes do mesmo par selecionado, sem persistência; troca de arquivo, saída, falha ou conclusão invalidam a leitura.
+- Mantidas revalidação de sessão, normalização, comparação de hashes, prova e confirmação no servidor.
+- Testes e [diagnóstico de desempenho](IMPORTACAO-OTIMIZACAO-20261230.md), sem alteração de banco ou procedimento do usuário.
+
 ## 30/12/2026 — Reaproveitamento de consultas de Produção (DEV)
 - Clique na mesma aba operacional e no período confirmado preserva dados e seleção na mesma sessão/dia; Atualizar dados continua explícito.
 - Resposta atravessando a virada do dia é rejeitada na consulta operacional; mudanças de data e área continuam exigindo leitura.
