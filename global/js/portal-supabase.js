@@ -8139,9 +8139,18 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=v7.3.4-painel-hoje-20261219');
+      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-20261230');
       if (!atual()) return;
-      previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
+      previaProducaoFecharV1 = m.abrirPainelProducao({
+        ...opcoes,
+        navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null,
+        consultarPendencias: permissions?.perfil === 'admin' && temAcao('consultar_pedidos_producao') ? async (p_acao,p_pedido,p_dados) => {
+          if (!atual() || !token || permissions?.perfil !== 'admin' || !temAcao('consultar_pedidos_producao')) throw Error('Acesso não autorizado.');
+          const {data} = await post('/rest/v1/rpc/bigmais_dev_pendencias_staff_v1',{p_acao,p_pedido,p_dados},true);
+          if (!atual()) throw Error('Sessão indisponível.');
+          return data;
+        } : null,
+      });
     } else {
       const m = await import('../../producao/departamentos-ui.mjs?v=dev-consultas-20261230');
       if (!atual()) return;
