@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Catálogo da importação e decisão sobre Agenda (DEV)
+- Importador interno resolve os SKUs distintos em lote; equivalência de resultados e histórico testada transacionalmente no banco experimental, com reversão validada.
+- Mantida a configuração atual da Agenda externa por decisão do responsável; ativação dos acionadores retirada das pendências desta auditoria.
+- Nenhuma alteração no portal ativo ou no banco oficial nesta etapa.
+
 ## 30/12/2026 — Leitura dos CSVs de importação (DEV)
 - Reaproveitamento da leitura e dos hashes do mesmo par selecionado, sem persistência; troca de arquivo, saída, falha ou conclusão invalidam a leitura.
 - Mantidas revalidação de sessão, normalização, comparação de hashes, prova e confirmação no servidor.
