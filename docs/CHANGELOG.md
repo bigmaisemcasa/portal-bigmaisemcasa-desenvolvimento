@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Relatório integral de rupturas
+- Retirado o limite de dez SKUs por departamento no relatório e na prévia. Paginação automática, cabeçalhos repetidos, posição contínua e conferência dos totais. Critérios de ruptura, exclusões, período, escopo e estoque C5 preservados.
+- RPC v3 retorna todos os SKUs; v2 mantém o contrato anterior para páginas já abertas, compartilhando a mesma implementação. Não altera pedidos nem faturamento.
+
 ## 30/12/2026 — Exceção POS na previsão diária (DEV)
 - Pagamento POS a receber no atendimento (AGUARDANDO_PAGAMENTO) passa a ser aceito junto de PAGO, desde que o pedido seja elegível para separação ou esteja em etapa posterior. Não altera status de pagamento, critérios fiscais ou fechamento.
 - Pagamentos on-line pendentes, análise e cancelamento continuam excluídos. Regra anterior somente PAGO substituída no DEV.
