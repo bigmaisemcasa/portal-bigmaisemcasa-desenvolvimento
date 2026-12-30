@@ -1,5 +1,5 @@
 // Painel inicial: leitura apenas. Regras de produção e distribuição de tarefas ainda não definidas.
-export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose, host, navegacaoInicial = null }) {
+export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose, host, navegacaoInicial = null, consultarPendencias = null }) {
   const el = (tag, text, cls) => {
     const e = document.createElement(tag);
     if (text !== undefined) e.textContent = text;
@@ -393,6 +393,30 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
           linhas
         )
       );
+      if (typeof consultarPendencias === 'function') {
+        const pendenciasHost = el('div');
+        const abrir = bot('Gerenciar pendências (teste)', async () => {
+          if (!vivo(g) || !detalhe.open) return;
+          abrir.disabled = true;
+          try {
+            const m = await import('./pendencias/staff.mjs?v=dev-pendencias-20261230');
+            if (!vivo(g) || !detalhe.open) return;
+            m.abrirPendencias({
+              host: pendenciasHost,
+              pedidoPk: id,
+              rpc: consultarPendencias,
+              atual: () => vivo(g) && detalhe.open,
+            });
+            pendenciasHost.scrollIntoView({ block: 'start' });
+          } catch {
+            if (vivo(g) && detalhe.open) info.textContent = 'Não foi possível abrir as pendências.';
+          } finally {
+            abrir.disabled = false;
+          }
+        });
+        topo.insertBefore(abrir, voltar);
+        detalheCorpo.append(pendenciasHost);
+      }
       detalhe.showModal();
       voltar.focus();
       info.textContent = 'Produtos consultados.';
