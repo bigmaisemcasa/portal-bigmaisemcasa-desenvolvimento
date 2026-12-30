@@ -1,5 +1,11 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Reaproveitamento de consultas de Produção (DEV)
+- Clique na mesma aba operacional e no período confirmado preserva dados e seleção na mesma sessão/dia; Atualizar dados continua explícito.
+- Resposta atravessando a virada do dia é rejeitada na consulta operacional; mudanças de data e área continuam exigindo leitura.
+- Diagnóstico somente leitura valida alternativa de pré-filtro por união de conjuntos. RPCs e regras de escrita não alteradas.
+- Testes e manual operacional atualizados.
+
 ## 30/12/2026 — Diagnóstico e homologação da Agenda externa (DEV)
 - Confirmada frequência aproximada de um ciclo por minuto no ativo por diferença de contadores SQL.
 - Preparado script isolado para homologar acionadores de evento e intervalo de 15 minutos, testes e [procedimento de ativação e reversão](agenda-externa/OPERACAO-E-DESEMPENHO.md).
