@@ -982,28 +982,9 @@ async function abrirSessaoDev83(tipo, ms) {
   $('tabMinhas48').hidden = !minDisponivel48;
   $('tempoLogin').textContent = `${ms} ms`;
   $('identidade').textContent = email;
-  if (temAcao('consultar')) {
-    const diag = await post(
-      '/rest/v1/rpc/bigmais_exp_historico_dev6',
-      {
-        p_loja: null,
-        p_tipo: null,
-        p_status: null,
-        p_limite: 1,
-        p_antes: null,
-        p_busca: null,
-        p_elegiveis: false,
-      },
-      true
-    );
-    if (
-      token !== active ||
-      !Number.isInteger(diag.data?.indicadores?.total) ||
-      diag.data.indicadores.total < 0
-    )
-      throw Error('Contagem de solicitações inválida.');
-    $('total').textContent = diag.data.indicadores.total.toLocaleString('pt-BR');
-  }
+  // O total pertence à tela de Solicitações; page() já valida e exibe os
+  // indicadores ao abrir a área. Não consultar o histórico durante o login.
+  $('total').textContent = '—';
   setModule('home');
   if (!permissions.acoes.length && minDisponivel48) {
     setModule('min');
