@@ -109,6 +109,14 @@ A frequência da integração é definida pelos acionadores do Google Apps Scrip
 - `supabase/functions/bigmais-producao/index.ts`, `handler.mjs` e `importador-csv.mjs`: ponto de entrada, despacho e leitura de arquivos na API.
 - `supabase/producao/*.sql`: migrações, otimizações, histórico e reversões; nunca executar todo o diretório por ordem alfabética.
 
+### Pendências de substituição (exclusivo DEV)
+
+- `producao/painel-ui.mjs`: botão nos detalhes do pedido autorizado; carrega o módulo somente ao clicar.
+- `producao/pendencias/staff.mjs`: seleção de itens reais, consulta de SKU, valores confirmados, emissão e histórico.
+- `producao/pendencias/index.html`, `cliente.mjs`, `pendencias.css`: página de aceite de homologação e apresentação.
+- `supabase/desenvolvimento/pendencias-teste-v1.sql`: armazenamento independente, autorização Admin/loja, expiração e aceite transacional; somente banco experimental.
+- Sem leitura automática de imagens ou alterações nos pedidos. Atualização manual do histórico; ausência de consultas periódicas.
+
 ### Limitação de datas em vigor
 1. A interface operacional oferece **Hoje** como padrão; **Amanhã** é explícito.
 2. As principais RPCs de itens consultam pedidos previstos para **hoje e amanhã no servidor** e preservam itens vinculados a designações anteriores. A interface filtra a data selecionada sobre esse conjunto autorizado.
