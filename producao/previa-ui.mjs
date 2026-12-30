@@ -11,7 +11,7 @@ export function criarLeitorArquivosImportacao(lerArquivo) {
     selecao = null;
   }
   async function obter(completo, rotas) {
-    if (selecao?.completo === completo && selecao?.rotas === rotas)
+    if (selecao && selecao.completo === completo && selecao.rotas === rotas)
       return selecao.leitura;
     const atual = { completo, rotas, leitura: null };
     atual.leitura = Promise.all([
