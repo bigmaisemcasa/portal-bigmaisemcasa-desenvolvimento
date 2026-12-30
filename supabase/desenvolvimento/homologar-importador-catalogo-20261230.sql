@@ -106,6 +106,8 @@ INSERT INTO teste_catalogo_importacao VALUES (pg_temp.testar_importador_catalogo
 DO $comparar$
 DECLARE antes jsonb; depois jsonb;
 BEGIN
+  IF md5(pg_get_functiondef('bigmais_exp.importar_pedidos_lote_v1(text,text,bigint,text,jsonb)'::regprocedure))<>'7ed84657431a29e902ad7bc51f134dfa'
+  THEN RAISE EXCEPTION 'Candidata não aplicada no marcador de homologação'; END IF;
   SELECT resposta INTO antes FROM teste_catalogo_importacao;
   depois := pg_temp.testar_importador_catalogo();
   IF antes IS NULL OR antes IS DISTINCT FROM depois THEN
