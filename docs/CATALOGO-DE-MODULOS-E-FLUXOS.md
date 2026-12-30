@@ -60,6 +60,8 @@ Arquivos de orientação: [Manual dos usuários](MANUAL-DO-USUARIO.md) · [Mapa 
 
 **Caminho de investigação:** `index.html` (botão) → manipulador em `global/js/administracao/` ou orquestrador → RPC Supabase de usuários/colaboradores → checagem de perfil e lojas → teste específico da ação. Para agenda externa, consultar `supabase/functions/agenda-externa-sync/` e `supabase/colaboradores/agenda-externa-*.sql`; a agenda externa não deve ter edição espelhada pelo portal.
 
+A frequência da integração é definida pelos acionadores do Google Apps Script, fora do portal. Consulte o [procedimento de operação e desempenho da Agenda externa](agenda-externa/OPERACAO-E-DESEMPENHO.md) e o [script isolado de homologação](agenda-externa/integracao-desenvolvimento.gs).
+
 ### Solicitações, DEV/TRC e estorno
 | Arquivo | Responsabilidade |
 |---|---|
