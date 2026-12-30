@@ -34,3 +34,7 @@ Após ativação oficial autorizada, comparar os deltas de `pg_stat_statements` 
 
 ## Testes
 `node --test tests/agenda-externa-desempenho-dev.test.mjs`: simula Calendar, ScriptApp, LockService, PropertiesService e UrlFetchApp; verifica isolamento experimental, filtros de privacidade, instalação repetida, reversão de criação parcial, credencial ausente e erro de paginação. Não equivale à execução real do Google Apps Script. Nenhuma automação foi instalada nesta etapa.
+
+## Decisão operacional — 30/12/2026
+
+Por orientação expressa do responsável pelo portal, manter a Agenda externa na configuração atualmente em uso. A ativação otimizada dos acionadores deixa de ser uma pendência desta auditoria; o roteiro e os testes permanecem como referência para eventual revisão futura. Nenhum acionador, segredo, intervalo, código em execução ou Edge Function da Agenda foi alterado. Não criar projeto ou acionadores adicionais.
