@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Inicialização sob demanda (DEV)
+- Retirada a consulta inicial de histórico de Solicitações, cujo indicador fica oculto na Home e é preenchido ao acessar a área.
+- Mantidas a autenticação, as permissões, o escopo e a disponibilidade de entregas individuais. Testes de abertura de sessão e documentação de carregamento atualizados. Sem publicação oficial desta etapa.
+
 ## 30/12/2026 — Catálogo da importação e decisão sobre Agenda (DEV)
 - Importador interno resolve os SKUs distintos em lote; equivalência de resultados e histórico testada transacionalmente no banco experimental, com reversão validada.
 - Mantida a configuração atual da Agenda externa por decisão do responsável; ativação dos acionadores retirada das pendências desta auditoria.
