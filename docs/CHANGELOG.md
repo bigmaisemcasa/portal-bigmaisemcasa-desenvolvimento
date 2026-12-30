@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Diagnóstico e homologação da Agenda externa (DEV)
+- Confirmada frequência aproximada de um ciclo por minuto no ativo por diferença de contadores SQL.
+- Preparado script isolado para homologar acionadores de evento e intervalo de 15 minutos, testes e [procedimento de ativação e reversão](agenda-externa/OPERACAO-E-DESEMPENHO.md).
+- Nenhuma alteração no portal ativo, no banco ou nos acionadores instalados; sem alteração de uso do manual operacional.
+
 ## 29/12/2026 — Otimização das consultas do Açougue (DEV)
 - Fila e sugestões mantidas a cada 20 segundos, com revalidação antes de baixar o item.
 - Resumo histórico separado, limitado a aproximadamente um minuto nas atualizações automáticas e atualizado após ações confirmadas ou comando manual; horário mostrado no tablet.
