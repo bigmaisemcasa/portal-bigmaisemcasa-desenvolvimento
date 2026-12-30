@@ -132,3 +132,9 @@ Existem ainda páginas de uso histórico e administração. **Não apagar** uma 
 **Próximos candidatos de avaliação:** controladores de janelas e menus de administração, relatórios de entregas ainda dependentes de elementos da tela, e funções puras de apresentação. Para cada extração, avaliar dependências globais e efeitos colaterais antes de mover código.
 
 **Não incluídos nesta etapa:** mudanças no login, hierarquia, importação comercial, designações, coletor offline, açougue ou banco de dados.
+
+## Inicialização sob demanda — 30/12/2026 (DEV)
+
+O login interno e a restauração de sessão consultavam, em sequência, contexto de acesso, disponibilidade de entregas individuais e uma consulta de histórico de solicitações com limite de uma linha para preencher um indicador oculto na tela inicial. A terceira consulta foi removida da abertura de sessão: o indicador começa em “—” e é preenchido pela consulta já existente ao abrir Solicitações. Mantidos contexto autenticado, escopo, disponibilidade individual, fallback de motorista, revalidação de sessão e validação dos indicadores na área. Não há cache de permissões nem alteração de RPC. A redução é de três para duas chamadas sequenciais nesse trecho para quem tem permissão de consultar solicitações, não de todas as chamadas do login.
+
+Próxima avaliação: evitar prévias da Home ao restaurar diretamente outra área; avaliar carregamento dos 41 scripts e 19 folhas de estilo, dependências entre módulos e inicialização de componentes sem uso. Não mover dependências críticas sem testar sessão restaurada, perfil individual e perfis delegados. Testes: `tests/inicializacao-consulta-sob-demanda.test.mjs`. Reversão: restaurar exclusivamente o bloco de abertura da sessão e a versão do script no index. Sem mudança no procedimento do manual operacional.
