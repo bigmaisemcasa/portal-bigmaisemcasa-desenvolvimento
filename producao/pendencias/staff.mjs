@@ -16,6 +16,11 @@ function number(value,step,min,max) {
   const n=el('input');n.type='number';n.step=step;n.min=min;n.max=max;n.required=true;
   n.inputMode='decimal';n.value=value==null?'':String(value);return n;
 }
+// A validação não depende do estado disabled do fieldset durante o envio.
+function validNumber(input) {
+  const n=input.valueAsNumber, min=Number(input.min), max=Number(input.max), step=Number(input.step);
+  return input.value!==''&&Number.isFinite(n)&&n>=min&&n<=max&&Math.abs((n-min)/step-Math.round((n-min)/step))<1e-6;
+}
 export function abrirPendencias({host,pedidoPk,rpc,atual}) {
   const css = new URL('./pendencias.css',import.meta.url).href;
   if (![...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href===css)) {
@@ -159,15 +164,15 @@ export function abrirPendencias({host,pedidoPk,rpc,atual}) {
       if(!list.length)throw Error('Selecione pelo menos um produto indisponível.');
       const dados=[];
       for(const x of list){
-        if(!x.q.checkValidity()||!x.p.checkValidity()||!x.mode.value)throw Error('Confira quantidade, preço e opção de substituição do SKU '+x.item.sku+'.');
+        if(!validNumber(x.q)||!validNumber(x.p)||!x.mode.value)throw Error('Confira quantidade, preço e opção de substituição do SKU '+x.item.sku+'.');
         const i={id:x.item.id,qtd:x.q.value,preco:x.p.value};
         if(x.mode.value==='com'){
-          if(!x.produto||x.produto.sku!==x.sku.value.trim()||!x.sQ.checkValidity()||!x.sP.checkValidity())throw Error('Confira SKU, quantidade e preço da sugestão de '+x.item.sku+'.');
+          if(!x.produto||x.produto.sku!==x.sku.value.trim()||!validNumber(x.sQ)||!validNumber(x.sP))throw Error('Confira SKU, quantidade e preço da sugestão de '+x.item.sku+'.');
           Object.assign(i,{sku_sug:x.produto.sku,qtd_sug:x.sQ.value,preco_sug:x.sP.value});
         }
         dados.push(i);
       }
-      if(!prazo.checkValidity())throw Error('Prazo entre 5 e 1440 minutos.');
+      if(!validNumber(prazo))throw Error('Prazo entre 5 e 1440 minutos.');
       if(!confirm('Gerar link de TESTE para '+dados.length+' item(ns)? Confira as quantidades, os preços e a correspondência das sugestões.'))return;
       const result=await call('criar',{minutos:prazo.value,itens:dados});
       if(!vivo())return;
