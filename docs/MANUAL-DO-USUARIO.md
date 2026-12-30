@@ -239,6 +239,19 @@ A guia **Relatórios** mostra dados e históricos da Produção. É apropriada p
 ### Pedidos
 A guia **Pedidos** permite pesquisar os pedidos comerciais importados e suas informações relevantes. O painel abre com previsão do dia atual; use os campos de data e filtros quando precisar de uma consulta específica. **Limpar filtros** deve devolver a consulta ao dia atual, sem abrir uma pesquisa indiscriminada por todas as datas. Pesquisas históricas devem ser intencionais e realizadas apenas quando necessárias.
 
+### Gerenciar pendências (somente Desenvolvimento, em homologação)
+
+No perfil Admin autorizado, abra **Produção → Pedidos → Ver produtos → Gerenciar pendências (teste)**. Utilize pedidos reais já importados na base de testes. Caso o pedido não apareça, ajuste o período e a loja; não importe nem altere dados oficiais.
+
+1. Cole a imagem de referência na área indicada ou selecione o arquivo. A imagem fica apenas no navegador; nesta primeira etapa não é feita leitura automática.
+2. Localize pelo SKU ou descrição, marque os produtos indisponíveis, confirme quantidade pendente (inclusive parcial) e preço original unitário.
+3. Escolha **Sem sugestão disponível** ou **Com sugestão de substituição**. Para sugerir, localize o SKU real no catálogo e preencha quantidade e preço unitário confirmado no sistema oficial.
+4. Defina o prazo, confira e clique em **Conferir e gerar link**. Copie o link ou a mensagem de TESTE; abra a página do cliente em outra janela ou aparelho para homologar, sem enviar ao cliente real nesta etapa.
+5. Na página do cliente, responda todos os itens e confirme. No portal, clique em **Atualizar respostas**. Confira os aceites/recusas e, após a conferência, marque como processado. Esse botão não altera o pedido real.
+6. Existe apenas um link aguardando resposta por pedido. Para corrigir antes da resposta, cancele o link e gere outro. Links expirados não aceitam decisões. A resposta enviada é definitiva; o histórico permanece registrado. O código do link é exibido apenas na emissão; se perdido, cancele o link pendente e emita outro.
+
+**Cuidados:** não confunda ausência de separação com ruptura; confirme a disponibilidade, preços, quantidades e preferência do pedido antes de emitir. Não enviar links de desenvolvimento aos clientes reais. As decisões não alteram estoque, faturamento, separação ou pedidos do sistema oficial. O valor mostrado na página é estimativa apenas dos itens pendentes, sem frete ou descontos. OCR, múltiplas sugestões e permissão própria estão fora desta primeira etapa. Consulte este texto atualizado enquanto o PDF aguarda nova geração.
+
 ### Importação — atualizar a base de pedidos
 
 **Cancelamento posterior:** quando os arquivos oficiais informarem que um pedido anteriormente entregue foi cancelado, a importação aceita a mudança se houver motivo de cancelamento e a data original do pedido permanecer igual. O histórico é preservado. Reaberturas de pedidos finalizados e divergências de identidade continuam bloqueadas. Se a gravação não for confirmada, consulte o histórico, valide e reenvie os mesmos arquivos.
