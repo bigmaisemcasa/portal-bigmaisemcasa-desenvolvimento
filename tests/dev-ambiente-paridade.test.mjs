@@ -35,7 +35,8 @@ test('nenhum recurso publico aponta para a operacao oficial',()=>{
   const s=fs.readFileSync(p,'utf8');
   assert(!s.includes('vhjmucuhtgljqskxuhim'),p+' referencia banco oficial');
   assert(!s.includes('portalbigmaisemcasa.com.br'),p+' referencia dominio oficial');
-  assert(!s.includes('bigmaisemcasa.github.io/portal-bigmaisemcasa'),p+' referencia projeto oficial');
+  assert(!/bigmaisemcasa\.github\.io\/portal-bigmaisemcasa(?!-desenvolvimento(?:[^A-Za-z0-9_-]|$))/.test(s),p+' referencia projeto oficial');
+  assert(!s.includes('paixa-o.github.io'),p+' referencia endereço pessoal antigo');
   assert(!s.includes('-desenvolvimento-desenvolvimento'),p+' tem URL DEV duplicada');
   assert(!/bigmais-producao(?!-dev)/.test(s),p+' chama endpoint oficial de producao');
  }

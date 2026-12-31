@@ -16,7 +16,7 @@ assert(unica(devCollector).includes(devKeys[0]),'Chave do coletor DEV divergente
 assert.notEqual(devKeys[0],prodKeys[0],'As chaves DEV e PROD não podem coincidir');
 const origem='vhjmucuhtgljqskxuhim';
 const destino='lnvasplogizmwksncqhs';
-const dominioDev='https://paixa-o.github.io/portal-bigmaisemcasa-desenvolvimento';
+const dominioDev='https://bigmaisemcasa.github.io/portal-bigmaisemcasa-desenvolvimento';
 const pastas=['global','producao','coletor','consulta-separacao','entregas','solicitacoes','acompanhar','horas','home','login','admin'];
 const arquivosRaiz=['index.html','home.html','recuperar-senha.html','manifest.json','versao.json','sw.js'];
 const extensoes=new Set(['.js','.mjs','.css','.html','.svg','.json','.webmanifest','.xml']);
@@ -71,7 +71,7 @@ for(const arq of [...arquivosRaiz.flatMap(listar),...pastas.flatMap(listar)]){
  assert(!s.includes(prodKeys[0]),'Chave oficial em '+arq);
  assert(!s.includes('portalbigmaisemcasa.com.br'),'Domínio oficial em '+arq);
  assert(!s.includes('-desenvolvimento-desenvolvimento'),'URL DEV duplicada em '+arq);
- assert(!s.includes('bigmaisemcasa.github.io/portal-bigmaisemcasa'),'GitHub Pages oficial em '+arq);
+ assert(!/bigmaisemcasa\.github\.io\/portal-bigmaisemcasa(?!-desenvolvimento(?:[^A-Za-z0-9_-]|$))/.test(s),'GitHub Pages oficial em '+arq);
  assert(!/bigmais-producao(?!-dev)/.test(s),'Endpoint de Produção oficial em '+arq);
 }
 const documento=`# Base candidata de paridade — Desenvolvimento (19/12/2026)

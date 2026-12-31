@@ -17,7 +17,7 @@ test('ambas as rotas recebem a mesma configuração de status e continuam no DEV
  assert.ok(handler.includes('normalizar(dec.decode(a),dec.decode(b),inicial.lojas,true,undefined,true,inicial.status_elegiveis)'));
  assert.ok(handler.includes('normalizar(dec.decode(a),dec.decode(b),v2||real?inicial.lojas:undefined,real,undefined,real,inicial.status_elegiveis)'));
  assert.ok(handler.includes("const BASE='https://lnvasplogizmwksncqhs.supabase.co';"));
- assert.ok(handler.includes("const ORIGEM='https://paixa-o.github.io';"));
+ assert.ok(handler.includes("const ORIGEM='https://bigmaisemcasa.github.io';"));
  assert.ok(handler.includes("chave(env,'SUPABASE_SECRET_KEYS','sb_secret_')"));
  assert.ok(!handler.includes('vhjmucuhtgljqskxuhim'));
  assert.ok(!handler.includes('portalbigmaisemcasa.com.br'));

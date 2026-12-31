@@ -4,7 +4,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 import qrcode
 
-ORIGEM = "https://paixa-o.github.io/portal-bigmaisemcasa-desenvolvimento"
+ORIGEM = "https://bigmaisemcasa.github.io/portal-bigmaisemcasa-desenvolvimento"
 ROTAS = {
     "coletor/acesso-qr.svg": "/coletor/index.html",
     "coletor/acesso-acougue-qr.svg": "/coletor/acougue.html?modo=acougue",

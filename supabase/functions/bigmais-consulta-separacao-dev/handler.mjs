@@ -1,7 +1,7 @@
 // Consulta de Separação DEV — retorna exclusivamente itens designados do pedido do dia.
 // Sem autenticação de usuário por projeto: API pública de consulta, limitada no banco.
 const BASE = 'https://lnvasplogizmwksncqhs.supabase.co';
-const ORIGEM = 'https://paixa-o.github.io';
+const ORIGEM = 'https://bigmaisemcasa.github.io';
 const PEDIDO = /^[0-9]{4,20}$/;
 export function criarHandler({env,fetcher,cryptoImpl}) {
   return async (req) => {
