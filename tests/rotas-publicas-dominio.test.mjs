@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const ler = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const desenvolvimento = ler('global/js/config.js').includes('"desenvolvimento"');
-const basePublica = desenvolvimento ? 'https://paixa-o.github.io/portal-bigmaisemcasa-desenvolvimento' : 'https://portalbigmaisemcasa.com.br';
+const basePublica = desenvolvimento ? 'https://bigmaisemcasa.github.io/portal-bigmaisemcasa-desenvolvimento' : 'https://portalbigmaisemcasa.com.br';
 const antigo = 'bigmaisemcasa.github.io/portal-bigmaisemcasa';
 
 test('primeiro acesso do coletor admite retorno exato no dominio novo e mantém URL legada', () => {
@@ -13,7 +13,7 @@ test('primeiro acesso do coletor admite retorno exato no dominio novo e mantém 
   assert.ok(app.includes(basePublica + '/recuperar-senha.html'));
   if (desenvolvimento) assert.doesNotMatch(app, /portalbigmaisemcasa\.com\.br/);
   if (!desenvolvimento) assert.ok(app.includes('https://' + antigo + '/recuperar-senha.html'));
-  else assert.doesNotMatch(app, /bigmaisemcasa\.github\.io\/portal-bigmaisemcasa/);
+  else assert.doesNotMatch(app, /bigmaisemcasa\.github\.io\/portal-bigmaisemcasa(?!-desenvolvimento(?:[^A-Za-z0-9_-]|$))/);
   assert.match(app, /link\.searchParams\.get\('redirect_to'\) !== callback\.href/);
 });
 
@@ -60,7 +60,8 @@ test('compartilhamento e QR Codes usam o dominio proprio', () => {
     assert.ok(qr.includes('QR Code — ' + basePublica + destination));
     assert.match(qr, desenvolvimento ? /viewBox="0 0 [0-9]+ [0-9]+"/ : /viewBox="0 0 41 41"/);
     assert.match(qr, /<path fill="#000" d="M/);
-    assert.doesNotMatch(qr, /bigmaisemcasa\.github\.io/);
+    assert.doesNotMatch(qr, /bigmaisemcasa\.github\.io\/portal-bigmaisemcasa(?!-desenvolvimento(?:[^A-Za-z0-9_-]|$))/);
+    if (desenvolvimento) assert.doesNotMatch(qr, /paixa-o\.github\.io/);
   }
 });
 

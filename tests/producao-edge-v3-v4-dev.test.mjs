@@ -7,7 +7,7 @@ const uid='11111111-1111-4111-8111-111111111111';
 const sid='22222222-2222-4222-8222-222222222222';
 const payload=Buffer.from(JSON.stringify({sub:uid,session_id:sid,role:'authenticated'})).toString('base64url');
 const token=['eyJhbGciOiJub25lIn0',payload,'c2lnbmF0dXJl'].join('.');
-const origem='https://paixa-o.github.io';
+const origem='https://bigmaisemcasa.github.io';
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{'content-type':'application/json'}});
 const resultado={homologacao:true,modo:'DEPARTAMENTOS',area:'departamentos',revisao:'1',itens:[],designacoes:[],colaboradores:[],habilitacoes:[],status_elegiveis:[],diagnostico:{}};
 const contexto={modo:'PREVIA',gravacao_liberada:false,revisao:'1',lojas:[{id:'l8',numero:'8',rotulo:'Loja 8'}],area:'departamentos',administrador:false,acoes:['consultar_separacao_producao'],piloto_real:true};

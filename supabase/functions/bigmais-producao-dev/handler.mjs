@@ -1,7 +1,7 @@
 // Servidor experimental: o navegador não fornece dados normalizados nem a autoria.
 // Nenhuma informação do cliente é registrada em logs.
 const BASE='https://lnvasplogizmwksncqhs.supabase.co';
-const ORIGEM='https://paixa-o.github.io';
+const ORIGEM='https://bigmaisemcasa.github.io';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HASH=/^[0-9a-f]{64}$/;
 const REV=/^(0|[1-9][0-9]{0,18})$/;

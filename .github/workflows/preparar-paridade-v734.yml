@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   candidata:
-    if: github.repository == 'paixa-o/portal-bigmaisemcasa-desenvolvimento'
+    if: github.repository == 'bigmaisemcasa/portal-bigmaisemcasa-desenvolvimento'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --quiet --depth 1 --branch main https://github.com/paixa-o/portal-bigmaisemcasa.git "$RUNNER_TEMP/portal-fonte"
+          git clone --quiet --depth 1 --branch main https://github.com/bigmaisemcasa/portal-bigmaisemcasa-fonte.git "$RUNNER_TEMP/portal-fonte"
           test "$(git -C "$RUNNER_TEMP/portal-fonte" rev-parse HEAD)" = '5738667e3bf6e0dd608a324443cf6d970f9ddd3d'
           cd "$RUNNER_TEMP/portal-fonte"
           node --test tests/*.test.mjs

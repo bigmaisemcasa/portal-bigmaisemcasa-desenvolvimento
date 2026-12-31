@@ -3,7 +3,7 @@
 Este repositório reúne o portal de testes, com Supabase **experimental separado** do Supabase oficial. Os novos recursos devem ser construídos e homologados aqui antes de qualquer promoção.
 
 ## Estado e versões
-- **Portal oficial em operação:** v7.3.4, repositório `paixa-o/portal-bigmaisemcasa`, publicado em `portalbigmaisemcasa.com.br`.
+- **Portal oficial em operação:** v7.4.0, repositório `bigmaisemcasa/portal-bigmaisemcasa-fonte`, publicado em `portalbigmaisemcasa.com.br`.
 - **Desenvolvimento publicado para testes reais:** branch `develop-v5.0.8`, base v7.3.4 com Cadastro de Produtos, composição de cestas, etiquetas e melhorias de Agenda (20/12/2026).
 - **Base candidata atualizada:** `sync/paridade-candidata-v734-20261219`, código v7.3.4 obtido da origem oficial `5738667e3bf6e0dd608a324443cf6d970f9ddd3d`, com adaptações de ambiente e testes.
 - **Integração de recursos:** PR #7 mesclado ao DEV após testes automatizados; a PR #6 permanece como registro da preparação da paridade. A liberação para testes não implica aprovação para o portal oficial.
@@ -13,7 +13,7 @@ Este repositório reúne o portal de testes, com Supabase **experimental separad
 - Banco DEV: `lnvasplogizmwksncqhs`. **Nunca** apontar os arquivos públicos para a base oficial.
 - Função Edge de Produção no DEV: `bigmais-producao-dev`, atualmente v30, com v3/v4 aditivas de leitura e rotas anteriores preservadas.
 - Consulta pública de Separação DEV: `bigmais-consulta-separacao-dev`, v1, com RPC exclusiva, controle de limite por origem, sem chave de serviço no frontend. Página integrada à interface de desenvolvimento para testes de acesso.
-- Domínio DEV: `https://paixa-o.github.io/portal-bigmaisemcasa-desenvolvimento/`.
+- Domínio DEV: `https://bigmaisemcasa.github.io/portal-bigmaisemcasa-desenvolvimento/`.
 - Publicação oficial e Supabase de produção não recebem mudanças por uma atualização nesta candidata.
 - Coletor e PWA mantêm identidades e armazenamento próprios; não limpar pendências offline nem copiar dados reais.
 
@@ -34,3 +34,7 @@ As **21 migrações de paridade** executadas no Supabase experimental estão reg
 
 ## Marco de prontidão para desenvolver novas funções
 A interface 7.3.4, o esquema e as assinaturas de RPC estão preparados para uso como **ambiente de desenvolvimento isolado**, sem promoção ao portal oficial. Há 26 definições de função ainda distintas e vários testes operacionais em dispositivo a cumprir **antes da promoção de qualquer nova funcionalidade à produção**. O Açougue independente v740 permanece desligado. Nenhum dado pessoal/comercial será copiado do oficial, e o backup do DEV anterior está em `backup/desenvolvimento-antes-paridade-20261219`. Os detalhes, restrições e passos de homologação estão no documento de paridade.
+
+
+## Mudança de titularidade e endereço DEV (31/12/2026)
+A publicação do ambiente experimental passa à conta institucional `bigmaisemcasa`. O banco experimental continua sendo `lnvasplogizmwksncqhs`; o portal oficial e o banco de produção permanecem separados. O novo endereço https://bigmaisemcasa.github.io/portal-bigmaisemcasa-desenvolvimento/ exige reinstalar os atalhos/PWAs de teste e sincronizar as pendências offline no endereço antigo antes de abandoná-lo.

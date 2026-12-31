@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validar:
-    if: github.repository == 'paixa-o/portal-bigmaisemcasa-desenvolvimento' && (github.ref == 'refs/heads/develop-v5.0.8' || github.ref == 'refs/heads/sync/paridade-candidata-v734-20261219')
+    if: github.repository == 'bigmaisemcasa/portal-bigmaisemcasa-desenvolvimento' && (github.ref == 'refs/heads/develop-v5.0.8' || github.ref == 'refs/heads/sync/paridade-candidata-v734-20261219')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -63,7 +63,7 @@ jobs:
           }
           console.log('Entradas HTML e recursos públicos locais conferidos.');
           VALIDAR
-          if grep -RIlE 'vhjmucuhtgljqskxuhim|portalbigmaisemcasa\.com\.br|bigmaisemcasa\.github\.io/portal-bigmaisemcasa' _site --include='*.html' --include='*.js' --include='*.mjs' --include='*.svg' --include='*.json'; then
+          if grep -RIlE 'vhjmucuhtgljqskxuhim|portalbigmaisemcasa\.com\.br|bigmaisemcasa\.github\.io/portal-bigmaisemcasa([^[:alnum:]_-]|$)' _site --include='*.html' --include='*.js' --include='*.mjs' --include='*.svg' --include='*.json'; then
             echo 'Referência a produção encontrada no pacote: publicação DEV cancelada.'
             exit 1
           fi
@@ -80,7 +80,7 @@ jobs:
           path: _site
   publicar:
     needs: validar
-    if: github.repository == 'paixa-o/portal-bigmaisemcasa-desenvolvimento' && github.ref == 'refs/heads/develop-v5.0.8'
+    if: github.repository == 'bigmaisemcasa/portal-bigmaisemcasa-desenvolvimento' && github.ref == 'refs/heads/develop-v5.0.8'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

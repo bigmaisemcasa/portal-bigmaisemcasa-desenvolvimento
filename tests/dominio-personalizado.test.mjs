@@ -26,7 +26,7 @@ test('CNAME pertence somente ao espelho oficial e e preservado nas publicacoes',
 
 test('primeiro acesso permite callback do dominio personalizado', () => {
   const codigo = ler('global/js/portal-supabase.js');
-  assert.ok(codigo.includes(desenvolvimento ? 'https://paixa-o.github.io/portal-bigmaisemcasa-desenvolvimento/recuperar-senha.html' : 'https://portalbigmaisemcasa.com.br/recuperar-senha.html'));
+  assert.ok(codigo.includes(desenvolvimento ? 'https://bigmaisemcasa.github.io/portal-bigmaisemcasa-desenvolvimento/recuperar-senha.html' : 'https://portalbigmaisemcasa.com.br/recuperar-senha.html'));
   assert.match(codigo, /const callback = new URL\('\.\/recuperar-senha\.html', location\.href\)\.href/);
 });
 

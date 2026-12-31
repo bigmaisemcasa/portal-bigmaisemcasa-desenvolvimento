@@ -6,7 +6,7 @@ function montar({rpc={pedido:'12345678',itens:[{sku:'123',descricao:'Teste',quan
  const calls=[];const env=n=>n==='SUPABASE_URL'?url:n==='SUPABASE_SERVICE_ROLE_KEY'?secret:'';
  const fetcher=async(endpoint,opts)=>{calls.push({endpoint,opts});return new Response(JSON.stringify(rpc),{status,headers:{'Content-Type':'application/json'}});};
  const handler=criarHandler({env,fetcher,cryptoImpl:globalThis.crypto});
- const enviar=async(body,{origin='https://paixa-o.github.io',method='POST',headers={}}={})=>{
+ const enviar=async(body,{origin='https://bigmaisemcasa.github.io',method='POST',headers={}}={})=>{
   const request=new Request('https://example.test/',{method,headers:{origin,'content-type':'application/json','cf-connecting-ip':'127.0.0.1',...headers},body:method==='POST'?typeof body==='string'?body:JSON.stringify(body):undefined});
   const r=await handler(request);return {status:r.status,body:r.status===204?null:await r.json(),headers:r.headers};
  };
@@ -17,7 +17,7 @@ test('DEV: pedido válido envia somente número e hash à RPC privada e retorna 
  const r=await enviar({pedido:'12345678'});
  assert.equal(r.status,200);assert.equal(r.body.itens.length,1);
  assert.equal(r.headers.get('Cache-Control'),'no-store');
- assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://paixa-o.github.io');
+ assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://bigmaisemcasa.github.io');
  assert.equal(calls.length,1);assert.equal(calls[0].endpoint,BASE+'/rest/v1/rpc/bigmais_consultar_separacao_v1');
  const body=JSON.parse(calls[0].opts.body);
  assert.equal(body.p_pedido,'12345678');
@@ -28,6 +28,7 @@ test('DEV: pedido válido envia somente número e hash à RPC privada e retorna 
 test('DEV: origem inválida, método e dados inadequados não acessam banco',async()=>{
  const {calls,enviar}=montar();
  assert.equal((await enviar({pedido:'12345678'},{origin:'https://portalbigmaisemcasa.com.br'})).status,403);
+ assert.equal((await enviar({pedido:'12345678'},{origin:'https://paixa-o.github.io'})).status,403);
  assert.equal((await enviar(null,{method:'GET'})).status,405);
  assert.equal((await enviar({pedido:'123'})).status,400);
  assert.equal((await enviar({pedido:'12345678',id:'extra'})).status,400);

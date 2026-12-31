@@ -65,7 +65,7 @@ A preparação inicial não publicou o portal. **As migrações documentadas nas
 ### Fontes de auditoria e testes
 Scripts versionados em `supabase/desenvolvimento/`; handler de fato instalado em `supabase/functions/bigmais-producao-dev/`; testes em `tests/producao-edge-v3-v4-dev.test.mjs`, `tests/dev-ambiente-paridade.test.mjs` e demais testes 7.3.4. Alterações no banco nunca ocorreram no projeto `vhjmucuhtgljqskxuhim`.
 
-**Importante:** paridade de arquivos e de contratos de leitura não significa paridade operacional do banco. A origem `paixa-o/portal-bigmaisemcasa` continua sendo a referência oficial, mas o desenvolvimento mantém serviços, dados, domínios, sessões e permissões independentes.
+**Importante:** paridade de arquivos e de contratos de leitura não significa paridade operacional do banco. A origem `bigmaisemcasa/portal-bigmaisemcasa-fonte` continua sendo a referência oficial, mas o desenvolvimento mantém serviços, dados, domínios, sessões e permissões independentes.
 
 
 ### Avanço adicional (19/12/2026, UTC 20/12) — estruturas e consulta livre
