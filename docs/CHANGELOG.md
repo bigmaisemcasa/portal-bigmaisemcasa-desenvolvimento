@@ -5,6 +5,9 @@
 - Histórico de respostas, cancelamento e conferência; armazenamento independente no banco experimental. Restrição inicial a Admin com escopo por loja. Não modifica pedidos, separações nem banco oficial.
 - Teste SQL transacional com pedido real e reversão, sem registros de teste persistidos. Homologação de navegador, OCR, permissões específicas e atualização do PDF pendentes.
 
+## 31/12/2026 — Atualização central da Produção
+- Botão único e horário de consulta; reaproveitamento limitado a leituras autorizadas da sessão e descarte por atualização explícita, escopo, data, revisão de importação ou gravação. Sem alterações no Supabase ou nos apps instalados. Filas críticas e revalidação de gravações mantidas. Manual e catálogo revisados; PDF necessita regeneração.
+
 ## 30/12/2026 — Relatório integral de rupturas
 - Retirado o limite de dez SKUs por departamento no relatório e na prévia. Paginação automática, cabeçalhos repetidos, posição contínua e conferência dos totais. Critérios de ruptura, exclusões, período, escopo e estoque C5 preservados.
 - RPC v3 retorna todos os SKUs; v2 mantém o contrato anterior para páginas já abertas, compartilhando a mesma implementação. Não altera pedidos nem faturamento.
