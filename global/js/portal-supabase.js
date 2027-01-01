@@ -8235,7 +8235,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
       previaProducaoFecharV1=m.abrirConferencia({host:$('producaoConteudo615'),atual,rpc,lojas:permissions?.lojas||[],navegacaoInicial:navegacao||navegacaoProducaoV1.get(modo)||null});status.textContent='';return;
     }
     if (modo === 'pendencias') {
-      const m = await import('../../producao/pendencias/central.mjs?v=20270101-isolamento');
+      const m = await import('../../producao/pendencias/central.mjs?v=20270101-botoes');
       if (!atual()) return;
       diaProducaoAbertaV1 = diaProducaoV1();
       const exigir = () => {

@@ -17,7 +17,7 @@ const rotulos={todos:'Todas',a_tratar:'A tratar',aguardando:'Aguardando cliente'
 const data=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):String(s||'—');
 
 export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegacaoInicial=null,podeConfigurar=false}){
-  const css=new URL('./pendencias.css?v=20270101-isolamento',import.meta.url).href;
+  const css=new URL('./pendencias.css?v=20270101-botoes',import.meta.url).href;
   if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(x=>x.href===css)){
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
   }
@@ -100,7 +100,7 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
     }catch(e){if(vivo()){contatos=[];cfgLoja.replaceChildren();cfgTel.value='';cfgStatus.textContent=e?.message||'Não foi possível consultar.';}}
     finally{cfgBusy=false;if(vivo()){cfgCampos.disabled=false;salvar.disabled=!contatos.length;}}
   });
-  const topo=el('div',null,'pend-editor-topo'),acoesTopo=el('div',null,'pend-acoes');
+  const topo=el('div',null,'pend-editor-topo'),acoesTopo=el('div',null,'pend-acoes pend-acoes-topo');
   const baixar=el('a','Baixar extensão 0.5','pend-download');
   baixar.href=new URL('./extensao/bigmais-extensao-captura-teste-v0.5.zip',import.meta.url).href;
   baixar.download='bigmais-extensao-captura-teste-v0.5.zip';baixar.title='Pacote ZIP homologado; extraia e carregue a pasta no Chrome ou Edge.';

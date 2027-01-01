@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Padronização das ações da Central
+- Botões de configuração, download e importação com altura, tipografia e espaçamento uniformes; importação mantém destaque primário.
+
 ## 01/01/2027 — Isolamento dos Apps e download da extensão (DEV)
 - Escopos e abertura independentes, links em outra janela, atualização menos repetitiva e cache estático coerente. Preserva dados offline. Download direto do ZIP 0.5 validado por hash.
 

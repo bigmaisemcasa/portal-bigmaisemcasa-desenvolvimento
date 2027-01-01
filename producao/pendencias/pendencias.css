@@ -167,5 +167,9 @@
 .pendencias-cliente .pend-revisao-lista summary {font-weight:700;color:#197344;margin:8px 0;}
 @media(max-width:560px){.pendencias-dev .pend-dialog{padding:12px;width:calc(100% - 12px);max-height:94dvh;}.pendencias-dev .pend-resumo-linha{grid-template-columns:1fr;gap:5px;}.pendencias-dev .pend-resumo-decisao{padding-left:9px;border-left:2px solid #dce8df;}.pendencias-dev .pend-editor-topo{flex-wrap:wrap;}.pend-central .pend-fila-item button{width:auto;}}
 
-.pendencias-dev .pend-download{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #cbd5d1;border-radius:7px;color:#17663c;font-size:.84rem;font-weight:600;text-decoration:none;background:#fff;}
-.pendencias-dev .pend-download:hover{text-decoration:underline;}
+.pendencias-dev .pend-acoes-topo {gap:8px;align-items:stretch;}
+.pendencias-dev .pend-acoes-topo button,.pendencias-dev .pend-acoes-topo .pend-download {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border:1px solid #7a8592;border-radius:8px;background:#fff;color:#252b32;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;line-height:1.3;}
+.pendencias-dev .pend-acoes-topo button.pend-primario {background:var(--pend-verde);border-color:var(--pend-verde);color:white;font-weight:700;}
+.pendencias-dev .pend-acoes-topo .pend-download:focus-visible {outline:3px solid #0067ba;outline-offset:2px;}
+.pendencias-dev .pend-acoes-topo .pend-download:hover {background:#f2f5f3;}
+@media(max-width:520px){.pendencias-dev .pend-acoes-topo {width:100%;}.pendencias-dev .pend-acoes-topo>*{flex:1 1 auto;}}
