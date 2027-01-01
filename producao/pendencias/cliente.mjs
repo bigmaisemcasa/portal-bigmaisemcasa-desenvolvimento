@@ -1,3 +1,4 @@
+import { totalCentavos, totaisPendencias } from './valores.mjs?v=20270101';
 const API = 'https://lnvasplogizmwksncqhs.supabase.co/rest/v1/rpc/bigmais_dev_pendencias_cliente_v1';
 const KEY = 'sb_publishable_G0evilg_wK4-Plt52KQYtA_BJ-PbVgk';
 const aviso = document.getElementById('aviso');
@@ -11,7 +12,7 @@ const el = (tag, text, cls) => {
 };
 const dinheiro = n => Number(n).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
 const quantidade = n => Number(n).toLocaleString('pt-BR', {maximumFractionDigits:3});
-const total = i => Math.round(Number(i.qtd)*Number(i.preco)*100)/100;
+const total = i => totalCentavos(i)/100;
 async function rpc(acao, escolhas = {}) {
   const r = await fetch(API, {
     method:'POST', headers:{apikey:KEY,'Content-Type':'application/json'},
@@ -21,11 +22,11 @@ async function rpc(acao, escolhas = {}) {
   if (!r.ok) throw Error('Falha de comunicação.');
   return r.json();
 }
-function concluir() {
+function concluir(jaRespondido = false) {
   host.replaceChildren();
-  aviso.textContent = 'Resposta registrada. Obrigado!';
+  aviso.textContent = jaRespondido ? 'Este link já foi respondido. Nenhuma escolha anterior foi alterada.' : 'Resposta registrada. Obrigado!';
   const card = el('section',null,'pend-card');
-  card.append(el('h2','Tudo certo!'),el('p','A equipe poderá conferir suas escolhas. Esta página é de homologação e não altera o pedido no sistema oficial.'));
+  card.append(el('h2',jaRespondido?'Resposta anterior preservada':'Tudo certo!'),el('p','A equipe poderá conferir suas escolhas. Esta página é de homologação e não altera o pedido no sistema oficial.'));
   host.append(card);
 }
 function render(d) {
@@ -39,6 +40,7 @@ function render(d) {
   const form = el('form');
   const campos = el('fieldset');
   const choices = new Map();
+  let enviando=false;
   const resumo = el('p',null,'pend-total');
   resumo.setAttribute('aria-live','polite');
   const enviar = el('button','Confirmar minhas escolhas','pend-primario');
@@ -46,9 +48,9 @@ function render(d) {
   const sync = () => {
     const completos = choices.size === d.itens.length;
     enviar.disabled = !completos;
-    const original = d.itens.reduce((s,i)=>s+total(i),0);
-    const substituicoes = d.itens.reduce((s,i)=>s+(choices.get(i.id)==='aceitar' && i.sugestao ? total(i.sugestao):0),0);
-    resumo.textContent = choices.size + ' de ' + d.itens.length + ' respondidos.' + (completos ? ' Itens originais: '+dinheiro(original)+' · Substituições escolhidas: '+dinheiro(substituicoes)+'. Valores estimados apenas das pendências.' : '');
+    const t = totaisPendencias(d.itens, choices);
+    const original=t.original/100, substituicoes=t.substituicoes/100;
+    resumo.textContent = choices.size + ' de ' + d.itens.length + ' respondidos.' + (completos ? ' Itens originais: '+dinheiro(original)+' · Substituições escolhidas: '+dinheiro(substituicoes)+' · Diferença estimada: '+dinheiro(t.diferenca/100)+'. Valores apenas das pendências.' : '');
   };
   for (const i of d.itens) {
     const card=el('section',null,'pend-card');
@@ -66,7 +68,7 @@ function render(d) {
     for (const [value,rotulo] of opcoes) {
       const label=el('label',null,'pend-opcao'), input=el('input');
       input.type='radio';input.name='item-'+i.id;input.value=value;input.required=true;
-      input.addEventListener('change',()=>{choices.set(i.id,value);sync();});
+      input.addEventListener('change',()=>{choices.set(String(i.id),value);sync();});
       label.append(input,document.createTextNode(rotulo));card.append(label);
     }
     campos.append(card);
@@ -75,15 +77,16 @@ function render(d) {
   host.replaceChildren(form);sync();
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if (choices.size!==d.itens.length || !confirm('Confirmar todas as escolhas?')) return;
-    campos.disabled=true;enviar.disabled=true;
+    if (enviando || choices.size!==d.itens.length || !confirm('Confirmar todas as escolhas?')) return;
+    enviando=true;campos.disabled=true;enviar.disabled=true;
     try {
       const result=await rpc('responder',Object.fromEntries(choices));
       if(result.estado==='respondido') concluir();
+      else if(result.estado==='ja_respondido') concluir(true);
       else {host.replaceChildren();aviso.textContent='Este link não está mais disponível.';}
     } catch {
       aviso.textContent='Não foi possível confirmar a resposta. Tente novamente.';
-      campos.disabled=false;sync();
+      enviando=false;campos.disabled=false;sync();
     }
   });
 }
@@ -92,3 +95,5 @@ else rpc('consulta').then(render).catch(()=>{
   aviso.textContent='Não foi possível consultar. Confira sua conexão e tente novamente.';
   const b=el('button','Tentar novamente');b.onclick=()=>location.reload();host.append(b);
 });
+// Navegar para outro link na mesma aba nunca reutiliza escolhas ou token anteriores.
+window.addEventListener('hashchange',()=>location.reload());

@@ -8252,7 +8252,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-20261230-memoria-20261231');
+      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-20270101');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({
         ...opcoes,

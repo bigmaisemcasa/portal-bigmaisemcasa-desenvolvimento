@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Retomada de pendências de pedidos (DEV)
+- Sessão Admin verificada no banco, vínculo de pedido ativo obrigatório para o link, idempotência de resposta sem substituir escolhas anteriores. Testes transacionais com rollback de todos os registros de ensaio.
+- Conferência de valores em centavos na emissão, na página móvel e no histórico; aviso ao descartar seleção, proteção contra envio repetido, cache dos módulos atualizado. Manual, ajuda e arquitetura revisados. Não publicar em produção nem enviar links reais.
+
 ## 01/01/2027 — Paridade das otimizações de produção
 - Banco experimental: snapshots, elegibilidade por designação, produtos pendentes e consulta operacional V3, com scripts próprios e reversão. Não alterados contratos exclusivos de DEV.
 - Coletor: reaproveitamento de resposta confirmada, retentativa progressiva e menor frequência ociosa; açougue: 30/60 s, histórico de três minutos e espera de encerramento recusado. Produtos e Dashboard sob demanda. Manual e mapa atualizados.

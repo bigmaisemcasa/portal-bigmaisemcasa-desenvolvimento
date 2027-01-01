@@ -1,3 +1,4 @@
+import { totaisPendencias } from './valores.mjs?v=20270101';
 // Protótipo exclusivo do DEV; usa a sessão do portal e não grava na base dos pedidos.
 const el = (tag,text,cls) => {
   const n=document.createElement(tag);
@@ -30,7 +31,9 @@ export function abrirPendencias({host,pedidoPk,rpc,atual}) {
   const aviso=el('p','Consultando o pedido…','pend-nota');
   aviso.setAttribute('role','status');aviso.setAttribute('aria-live','polite');
   const controls=el('fieldset'), linkArea=el('div'), content=el('div');
-  const voltar=button('Fechar pendências',()=>host.replaceChildren());
+  let temRascunho=()=>false, linkId=null;
+  const descartar=()=>!temRascunho()||confirm('Descartar a seleção ainda não enviada?');
+  const voltar=button('Fechar pendências',()=>{if(!busy&&descartar())host.replaceChildren();});
   const vivo=()=>root.isConnected&&atual();
   let busy=false;
   const call=(op,dados={})=>rpc(op,pedidoPk,dados);
@@ -41,12 +44,13 @@ export function abrirPendencias({host,pedidoPk,rpc,atual}) {
   function msg(t,erro=false){if(vivo()){aviso.textContent=t;aviso.classList.toggle('pend-erro',erro);}}
   async function run(fn){
     if(busy||!vivo())return;
-    busy=true;controls.disabled=true;
+    busy=true;controls.disabled=true;voltar.disabled=true;
     try{await fn();}catch(e){msg(e?.message||'Operação não concluída. Tente novamente.',true);}
-    finally{busy=false;if(vivo())controls.disabled=false;}
+    finally{busy=false;if(vivo()){controls.disabled=false;voltar.disabled=false;}}
   }
   function showLink(d,numero){
     const url=new URL('./index.html',import.meta.url);url.hash=d.codigo;
+    linkId=String(d.id);
     const card=el('section',null,'pend-card');
     const input=el('input');input.type='text';input.readOnly=true;input.value=url.href;input.setAttribute('aria-label','Link individual de teste');
     const copy=async(text)=>{
@@ -61,11 +65,13 @@ export function abrirPendencias({host,pedidoPk,rpc,atual}) {
   }
   function render(d){
     if(!vivo())return;
+    temRascunho=()=>false;
+    if(linkId&&!d.historico.some(h=>String(h.id)===linkId&&h.estado==='aguardando')){linkId=null;linkArea.replaceChildren();}
     content.replaceChildren();
     content.append(el('h3','Pedido #'+d.pedido+' · Loja '+d.loja),el('p','Situação: '+(d.status||'—')+' · Preferência: '+(d.preferencia||'Não informada'),'pend-nota'));
     const history=el('section',null,'pend-card');
     history.append(el('h3','Histórico de respostas'));
-    const refresh=button('Atualizar respostas',()=>run(load));
+    const refresh=button('Atualizar respostas',()=>{if(descartar())run(load);});
     history.append(refresh);
     if(!d.historico.length)history.append(el('p','Nenhuma solicitação de teste registrada.'));
     const estados={aguardando:'Aguardando cliente',respondido:'Respondido',cancelado:'Cancelado',expirado:'Expirado',processado:'Processado'};
@@ -84,6 +90,10 @@ export function abrirPendencias({host,pedidoPk,rpc,atual}) {
           if(!confirm(op==='cancelar'?'Cancelar o link de teste?':'Confirmar conferência das escolhas? Isso não modifica o pedido oficial.'))return;
           await call(op,{id:h.id});if(vivo()){linkArea.replaceChildren();await load();}
         })));
+      }
+      if(h.escolhas){
+        const t=totaisPendencias(h.itens,new Map(Object.entries(h.escolhas)));
+        box.append(el('p','Original pendente: '+money(t.original/100)+' · Aceito: '+money(t.substituicoes/100)+' · Diferença estimada: '+money(t.diferenca/100),'pend-nota'));
       }
       history.append(box);
     }
@@ -142,6 +152,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual}) {
         result.textContent=produto.sku+' · '+produto.descricao+' · '+(produto.unidade||'');
         const integer=['UN','UNIDADE','UNIDADES'].includes(String(produto.unidade).toUpperCase());
         sQ.step=integer?'1':'0.001';sQ.min=sQ.step;
+        atualizarResumo();
       }));
       const gridSug=el('div',null,'pend-grid');gridSug.append(label('Quantidade sugerida',sQ),label('Preço unitário confirmado',sP));
       sug.append(label('SKU da sugestão',sku),lookup,result,gridSug);
@@ -158,25 +169,46 @@ export function abrirPendencias({host,pedidoPk,rpc,atual}) {
       for(const x of state)x.card.hidden=!x.check.checked&&!String(x.item.sku+' '+x.item.descricao).toLocaleLowerCase('pt-BR').includes(term);
     });
     const prazo=number(20,'1','5','1440');
-    content.append(rows,selected,label('Prazo para resposta (minutos)',prazo));
-    const send=button('Conferir e gerar link',()=>run(async()=>{
+    const resumo=el('p','Selecione produtos e confira os valores.','pend-total');
+    resumo.setAttribute('aria-live','polite');
+    temRascunho=()=>state.some(x=>x.check.checked);
+    function montarDados(){
       const list=state.filter(x=>x.check.checked);
-      if(!list.length)throw Error('Selecione pelo menos um produto indisponível.');
-      const dados=[];
+      const dados=[], valores=[];
       for(const x of list){
         if(!validNumber(x.q)||!validNumber(x.p)||!x.mode.value)throw Error('Confira quantidade, preço e opção de substituição do SKU '+x.item.sku+'.');
         const i={id:x.item.id,qtd:x.q.value,preco:x.p.value};
+        const v={id:x.item.id,qtd:i.qtd,preco:i.preco,sugestao:null};
         if(x.mode.value==='com'){
           if(!x.produto||x.produto.sku!==x.sku.value.trim()||!validNumber(x.sQ)||!validNumber(x.sP))throw Error('Confira SKU, quantidade e preço da sugestão de '+x.item.sku+'.');
           Object.assign(i,{sku_sug:x.produto.sku,qtd_sug:x.sQ.value,preco_sug:x.sP.value});
+          v.sugestao={qtd:i.qtd_sug,preco:i.preco_sug};
         }
-        dados.push(i);
+        dados.push(i);valores.push(v);
       }
+      return {dados,valores};
+    }
+    function atualizarResumo(){
+      try{
+        const {valores}=montarDados();
+        if(!valores.length){resumo.textContent='Selecione produtos e confira os valores.';return;}
+        const t=totaisPendencias(valores);
+        resumo.textContent='Original pendente: '+money(t.original/100)+' · Se todas as sugestões forem aceitas: '+money(t.substituicoes/100)+' · Diferença estimada: '+money(t.diferenca/100)+'. Sem frete e descontos.';
+      }catch{resumo.textContent='Complete as quantidades, preços e sugestões dos itens selecionados para conferir os valores.';}
+    }
+    rows.addEventListener('input',atualizarResumo);
+    rows.addEventListener('change',atualizarResumo);
+    content.append(rows,selected,resumo,label('Prazo para resposta (minutos)',prazo));
+    const send=button('Conferir e gerar link',()=>run(async()=>{
+      const {dados,valores}=montarDados();
+      if(!dados.length)throw Error('Selecione pelo menos um produto indisponível.');
       if(!validNumber(prazo))throw Error('Prazo entre 5 e 1440 minutos.');
-      if(!confirm('Gerar link de TESTE para '+dados.length+' item(ns)? Confira as quantidades, os preços e a correspondência das sugestões.'))return;
+      const t=totaisPendencias(valores);
+      if(!confirm('Gerar link de TESTE para '+dados.length+' item(ns)?\nOriginal pendente: '+money(t.original/100)+'\nSe todas as sugestões forem aceitas: '+money(t.substituicoes/100)+'\nDiferença estimada: '+money(t.diferenca/100)+'\nConfira os itens antes de confirmar.'))return;
       const result=await call('criar',{minutos:prazo.value,itens:dados});
       if(!vivo())return;
       if(!result?.codigo)throw Error('Servidor não confirmou a emissão.');
+      temRascunho=()=>false;
       showLink(result,d.pedido);await load();
     }), 'pend-primario');
     content.append(send);
