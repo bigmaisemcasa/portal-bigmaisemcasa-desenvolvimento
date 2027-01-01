@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Operação compacta e conferência (DEV)
+- Importação em janela, fila com Ver, resumo por decisão paginado, editor paginado, envio WhatsApp com prazo, telefone da importação atual, contato do setor por loja, retorno após resposta e recuperação cifrada de links vigentes. Links antigos precisam de rotação explícita. Conferência somente leitura por sessão/loja e permissões existentes. Sem consultas periódicas ou alterações de pedido.
+
 ## 01/01/2027 — Página profissional de resposta (DEV)
 - Identidade institucional, contagem regressiva local baseada no servidor, revisão final, preço por unidade/kg sem quantidade ou total da sugestão, busca orientada a semelhantes e aviso de disponibilidade. Observações opcionais por item persistidas no contrato existente e exibidas no histórico. Sem polling e sem modificação de pedidos oficiais.
 

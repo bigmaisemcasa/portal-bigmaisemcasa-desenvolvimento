@@ -1,5 +1,5 @@
 import {lerCapturaBackoffice,lojaDaCaptura} from './importar-backoffice.mjs?v=20270101';
-import { abrirPendencias } from './staff.mjs?v=20270101-profissional';
+import { abrirPendencias } from './staff.mjs?v=20270101-operacao';
 import { dataBrasilia } from './central-regras.mjs?v=20270101';
 
 const el=(tag,text,cls)=>{
@@ -16,13 +16,13 @@ const rotulos={todos:'Todas',a_tratar:'A tratar',aguardando:'Aguardando cliente'
 const data=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):String(s||'—');
 
 export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegacaoInicial=null}){
-  const css=new URL('./pendencias.css?v=20270101-profissional',import.meta.url).href;
+  const css=new URL('./pendencias.css?v=20270101-operacao',import.meta.url).href;
   if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(x=>x.href===css)){
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
   }
   let fechado=false,ocupado=false,editor=null,pagina=0;
   const root=el('section',null,'pendencias-dev pend-central');
-  const lista=el('div'), detalhe=el('div');detalhe.hidden=true;
+  const lista=el('div'), detalhe=el('dialog',null,'pend-dialog pend-dialog-editor');detalhe.setAttribute('aria-label','Detalhes do pedido');
   const aviso=el('p','Consultando fila…','pend-nota');aviso.setAttribute('role','status');aviso.setAttribute('aria-live','polite');
   const filtros=el('fieldset',null,'pend-filtros');
   const busca=el('input');busca.type='search';busca.inputMode='numeric';busca.maxLength=40;busca.placeholder='Número do pedido';
@@ -38,11 +38,10 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
   const consultar=bot('Atualizar fila',()=>{pagina=0;void carregar();},'pend-primario');
   const hoje=bot('Hoje',()=>{dia.value=dataBrasilia();pagina=0;void carregar();});
   const grid=el('div',null,'pend-grid');grid.append(campo('Entrega / retirada',dia),campo('Loja',loja),campo('Situação',estado),consultar,hoje);
-  const importar=el('details',null,'pend-card');importar.open=true;
-  importar.append(el('summary','Importar pendências do Backoffice'),el('p','Cole o JSON da extensão ou selecione o arquivo.','pend-nota'));
-  const texto=el('textarea');texto.rows=3;texto.maxLength=500000;texto.placeholder='Cole o JSON aqui';
-  const arquivo=el('input');arquivo.type='file';arquivo.accept='.json,application/json';
-  arquivo.onchange=async()=>{const f=arquivo.files?.[0];if(!f)return;try{if(f.size>500000)throw Error('Arquivo muito grande.');texto.value=await f.text();}catch(e){msg(e.message,true);}};
+  const importar=el('dialog',null,'pend-dialog pend-dialog-importar');importar.setAttribute('aria-label','Importar pendências');
+  importar.append(el('h2','Importar pendências'),el('p','Cole o código JSON copiado pela extensão do Backoffice.','pend-nota'));
+  const texto=el('textarea');texto.rows=9;texto.maxLength=500000;texto.placeholder='Cole o JSON aqui';
+  const erroImport=el('p','','pend-erro');erroImport.setAttribute('role','alert');
   const preparar=bot('Importar e conferir',async()=>{
     let alvo=null,captura=null;
     await executar(async()=>{
@@ -52,13 +51,20 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
       if(encontrados.length!==1)throw Error('Pedido/loja não localizado no DEV. Importe o pedido pela rotina oficial.');
       alvo=encontrados[0];
     });
-    if(alvo&&vivo()&&!ocupado)abrir(alvo,captura);
+    if(alvo&&vivo()&&!ocupado){importar.close();texto.value='';abrir(alvo,captura);}
+    else erroImport.textContent=aviso.textContent;
   },'pend-primario');
-  importar.append(texto,arquivo,preparar);filtros.append(importar,buscarForm,grid);
+  const acoesImport=el('div',null,'pend-acoes');acoesImport.append(preparar,bot('Cancelar',()=>{if(!ocupado)importar.close();}));
+  importar.append(texto,erroImport,acoesImport);
+  const novo=bot('Importar pendências',()=>{erroImport.textContent='';importar.showModal();texto.focus();},'pend-primario');
+  filtros.append(buscarForm,grid);
   const buscaResultados=el('section',null,'pend-resultados');buscaResultados.hidden=true;
   const indicadores=el('div',null,'pend-indicadores'),registros=el('div'),paginacao=el('div',null,'pend-acoes');
-  lista.append(el('h2','Central de Pendências'),el('p','TESTE DEV · Confira as faltas apontadas pelo coletor ou localize qualquer pedido importado. Não envie links a clientes reais.','pend-nota'),filtros,buscaResultados,indicadores,registros,paginacao);
-  root.append(aviso,lista,detalhe);host.replaceChildren(root);
+  const topo=el('div',null,'pend-editor-topo');topo.append(el('h2','Central de Pendências'),novo);
+  lista.append(topo,el('p','TESTE DEV · Acompanhe respostas e importe novas pendências.','pend-nota'),filtros,indicadores,buscaResultados,registros,paginacao);
+  root.append(aviso,lista,importar,detalhe);host.replaceChildren(root);
+  detalhe.addEventListener('cancel',e=>{e.preventDefault();if(editor?.podeNavegar()){detalhe.close();editor=null;detalhe.replaceChildren();void carregar();}});
+  importar.addEventListener('cancel',e=>{if(ocupado)e.preventDefault();});
   const vivo=()=>!fechado&&root.isConnected&&atual();
   function msg(t,erro=false){if(vivo()){aviso.textContent=t;aviso.classList.toggle('pend-erro',erro);}}
   async function executar(fn){
@@ -69,10 +75,10 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
   }
   function abrir(p,captura=null){
     if(!vivo()||ocupado||editor)return;
-    lista.hidden=true;detalhe.hidden=false;msg('Pedido #'+p.pedido+' · '+p.loja);
+    detalhe.showModal();msg('Pedido #'+p.pedido+' · '+p.loja);
     editor=abrirPendencias({host:detalhe,pedidoPk:p.pedido_pk,rpc:staffRpc,centralRpc:rpc,atual:vivo,captura,
-      onClose:()=>{if(!vivo())return;editor=null;detalhe.hidden=true;lista.hidden=false;detalhe.replaceChildren();void carregar();}});
-    detalhe.scrollIntoView({block:'start'});
+      onClose:()=>{if(!vivo())return;editor=null;detalhe.close();detalhe.replaceChildren();void carregar();}});
+    detalhe.scrollTop=0;
   }
   function card(p,daFila){
     const c=el('article',null,'pend-card pend-fila-item'), info=el('div');
@@ -81,7 +87,7 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
       const tag=el('span',rotulos[p.estado]||p.estado,'pend-estado pend-estado-'+p.estado);
       info.append(tag,el('p',p.itens+' item(ns)'+(p.candidatos>0?' · '+p.candidatos+' candidato(s) do coletor':'')+(p.expira_em?' · Prazo: '+new Date(p.expira_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):''),'pend-nota'));
     }
-    c.append(info,bot(p.estado==='a_tratar'?'Tratar pendência':'Abrir pedido',()=>abrir(p),'pend-primario'));
+    c.append(info,bot(p.estado==='a_tratar'?'Tratar':'Ver',()=>abrir(p),'pend-primario'));
     return c;
   }
   function render(d){
@@ -126,8 +132,8 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
     });
   };
   for(const f of [dia,loja,estado])f.addEventListener('change',()=>{pagina=0;void carregar();});
-  const fechar=()=>{fechado=true;root.remove();editor=null;};
-  fechar.podeNavegar=()=>!ocupado&&(!editor||editor.podeNavegar());
+  const fechar=()=>{fechado=true;if(detalhe.open)detalhe.close();if(importar.open)importar.close();root.remove();editor=null;};
+  fechar.podeNavegar=()=>!ocupado&&!importar.open&&(!editor||editor.podeNavegar());
   fechar.podeReaproveitarAba=m=>m==='pendencias';
   fechar.atualizarDados=()=>editor?editor.atualizarDados():carregar();
   fechar.estadoNavegacao=()=>({aba:'pendencias',inicio:dia.value,loja:loja.value,status:estado.value});

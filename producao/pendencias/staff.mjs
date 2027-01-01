@@ -1,3 +1,6 @@
+// O resumo compartilhado apresenta escolhas e _observacoes sem repetir o histórico.
+import {resumoSolicitacao} from './operacao-ui.mjs?v=20270101-operacao';
+import {numeroWhatsApp,linkWhatsApp,convitePendencias} from './operacao-regras.mjs?v=20270101-operacao';
 import {conferirCaptura,unidadeComercial} from './importar-backoffice.mjs?v=20270101';
 import {alternativasDe,escolhaDe,quantidadeProporcional,unidadeExibicao} from './valores.mjs?v=20270101-compacto';
 import { localizarSkusNoTexto } from './central-regras.mjs?v=20270101';
@@ -26,7 +29,7 @@ function validNumber(input) {
   return input.value!==''&&Number.isFinite(n)&&n>=min&&n<=max&&Math.abs((n-min)/step-Math.round((n-min)/step))<1e-6;
 }
 export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose=null,captura=null}) {
-  const css = new URL('./pendencias.css?v=20270101-profissional',import.meta.url).href;
+  const css = new URL('./pendencias.css?v=20270101-operacao',import.meta.url).href;
   if (![...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href===css)) {
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
   }
@@ -50,66 +53,88 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
     try{await fn();}catch(e){msg(e?.message||'Operação não concluída. Tente novamente.',true);}
     finally{busy=false;if(vivo()){controls.disabled=false;voltar.disabled=false;}}
   }
-  function showLink(d,numero){
+  async function showLink(d,numero){
     const url=new URL('./index.html',import.meta.url);url.hash=d.codigo;
     linkId=String(d.id);
-    const card=el('section',null,'pend-card');
+    const card=el('section',null,'pend-card pend-envio'),acoes=el('div',null,'pend-acoes');
     const input=el('input');input.type='text';input.readOnly=true;input.value=url.href;input.setAttribute('aria-label','Link individual de teste');
-    const copy=async(text)=>{
-      try{await navigator.clipboard.writeText(text);msg('Copiado. Use somente para homologação.');}
-      catch{input.focus();input.select();msg('Selecione e copie o link manualmente.',true);}
-    };
-    const actions=el('div',null,'pend-acoes');
-    actions.append(button('Copiar link',()=>copy(url.href)),button('Copiar mensagem',()=>copy('Bigmais em Casa — TESTE INTERNO\nPedido #'+numero+'\nConfira as pendências e escolha as substituições:\n'+url.href+'\nVálido até '+data(d.expira_em)+'.')));
+    const mensagem=convitePendencias(numero,url.href,d.expira_em);
+    const copy=async(text)=>{try{await navigator.clipboard.writeText(text);msg('Copiado. Use somente para homologação.');}catch{input.focus();input.select();msg('Selecione e copie o link manualmente.',true);}};
+    const tel=el('input');tel.type='tel';tel.placeholder='DDD + número de teste';tel.maxLength=25;
+    const enviar=button('Enviar pelo WhatsApp',()=>{
+      const destino=linkWhatsApp(tel.value,mensagem);
+      if(!destino){msg('Informe um telefone válido.',true);return;}
+      if(!confirm('AMBIENTE DE TESTE: confirme que este é um número autorizado para homologação. O WhatsApp abrirá a mensagem para sua revisão; o envio não é automático.'))return;
+      window.open(destino,'_blank','noopener,noreferrer');
+    },'pend-primario');
+    enviar.disabled=true;tel.oninput=()=>{enviar.disabled=!numeroWhatsApp(tel.value);};
+    const estadoTel=el('p','Consultando contato do pedido…','pend-nota');
+    const detalhes=el('details',null,'pend-ajuste');detalhes.append(el('summary','Link e outras formas de envio'),input);
     const open=el('a','Abrir página do cliente');open.href=url.href;open.target='_blank';open.rel='noopener noreferrer';
-    card.append(el('h3','Link individual gerado'),el('p','Copie agora: o código secreto não fica disponível no histórico. Válido até '+data(d.expira_em)+'.','pend-nota'),input,actions,open);
+    detalhes.append(button('Copiar link',()=>copy(url.href)),button('Copiar mensagem',()=>copy(mensagem)),open);
+    const setor=el('div',null,'pend-setor');
+    acoes.append(enviar);card.append(el('h3','Link pronto para enviar'),el('p','Prazo até '+data(d.expira_em)+' · O link pode ser recuperado enquanto estiver vigente.','pend-nota'),label('WhatsApp do cliente (confira antes de enviar)',tel),estadoTel,acoes,setor,detalhes);
     linkArea.replaceChildren(card);
+    try{
+      const contatos=await call('contatos');
+      if(!vivo()||!card.isConnected)return;
+      const telefone=numeroWhatsApp(contatos.telefone_cliente);
+      if(telefone){tel.value=telefone;estadoTel.textContent='Telefone da importação atual do pedido. Confirme o destinatário.';}
+      else estadoTel.textContent='Pedido sem telefone importado. Informe um número de homologação.';
+      tel.oninput();
+      const status=el('p',contatos.telefone_setor?'WhatsApp de retorno do setor configurado.':'WhatsApp de retorno do setor ainda não configurado.','pend-nota');setor.append(status);
+      if(contatos.pode_configurar){
+        const config=el('details',null,'pend-ajuste'),numeroSetor=el('input');numeroSetor.type='tel';numeroSetor.maxLength=25;numeroSetor.value=contatos.telefone_setor||'';
+        config.append(el('summary','Configurar WhatsApp do setor nesta loja'),label('Número de retorno (teste)',numeroSetor),button('Salvar número do setor',()=>run(async()=>{
+          const n=numeroWhatsApp(numeroSetor.value);if(!n)throw Error('Informe o DDD e número do setor.');
+          if(!confirm('Salvar este número como contato de retorno desta loja no DEV?'))return;
+          await call('configurar_setor',{telefone:n});if(vivo()&&card.isConnected){status.textContent='WhatsApp de retorno do setor configurado.';config.open=false;msg('Contato do setor atualizado.');}
+        })));setor.append(config);
+      }
+    }catch{if(vivo()&&card.isConnected)estadoTel.textContent='Contato indisponível. Informe um número de teste manualmente.';}
   }
-  function render(d,importados=null,catalogo=new Map()){
+  async function recuperar(h,numero){
+    let r=await call('recuperar',{id:h.id});
+    if(r.estado==='legado'){
+      if(!confirm('Este link antigo não possui código recuperável. Gerar um novo endereço com o mesmo prazo? O endereço anterior será invalidado.'))return;
+      r=await call('recuperar',{id:h.id,renovar_legado:true});
+    }
+    if(!r.codigo)throw Error('Não foi possível recuperar o link.');
+    await showLink(r,numero);
+  }
+  function render(d,importados=null,catalogo=new Map(),prepararManual=false){
     if(!vivo())return;
     temRascunho=()=>false;
     if(linkId&&!d.historico.some(h=>String(h.id)===linkId&&h.estado==='aguardando')){linkId=null;linkArea.replaceChildren();}
     content.replaceChildren();
     content.append(el('h3','Pedido #'+d.pedido+' · Loja '+d.loja),el('p','Situação: '+(d.status||'—')+' · Preferência: '+(d.preferencia||'Não informada'),'pend-nota'));
-    const history=el('details',null,'pend-card');
-    history.open=d.historico.some(h=>['aguardando','respondido'].includes(h.estado));
-    history.append(el('summary','Histórico e respostas ('+d.historico.length+')'));
-    history.classList.add('pend-secundario');
+    const history=el('section',null,'pend-historico-compacto');
     const refresh=button('Atualizar respostas',()=>{if(descartar())run(load);});
-    history.append(refresh);
-    if(!d.historico.length)history.append(el('p','Nenhuma solicitação de teste registrada.'));
+    const header=el('div',null,'pend-editor-topo');header.append(el('h3','Sugestões e respostas'),refresh);history.append(header);
     const estados={aguardando:'Aguardando cliente',respondido:'Respondido',cancelado:'Cancelado',expirado:'Expirado',processado:'Processado'};
-    for(const h of d.historico){
-      const box=el('div',null,'pend-card');
-      box.append(el('h3',estados[h.estado]||h.estado),el('p','Criado: '+data(h.criado_em)+' · Prazo: '+data(h.expira_em),'pend-nota'));
-      if(h.respondido_em)box.append(el('p','Respondido em '+data(h.respondido_em),'pend-nota'));
-      for(const i of h.itens){
-        const choice=h.escolhas?.[i.id];
-        const aceita=escolhaDe(i,choice);
-        const descr=aceita?'ACEITO: '+aceita.descricao+' ('+aceita.sku+') · '+qty(aceita.qtd)+' '+(aceita.unidade||'')+' · '+money(aceita.preco)+' / unidade de venda':choice==='retirar'?'RETIRAR':String(choice||'').startsWith('outro:')?'SOLICITA OUTRO: '+choice.slice(6):'Sem resposta';
-        if(!choice&&alternativasDe(i).length)box.append(el('p','Alternativas: '+alternativasDe(i).map(a=>a.sku+' · '+a.descricao).join(' / '),'pend-nota'));
-        box.append(el('p',i.sku+' · '+i.descricao+' · '+qty(i.qtd)+' '+(i.unidade||'')+' → '+descr));
-        const obs=h.escolhas?._observacoes?.[String(i.id)];if(typeof obs==='string'&&obs.trim())box.append(el('p','Observação do cliente: '+obs,'pend-nota'));
+    const atualSolicitacao=d.historico.find(h=>['aguardando','respondido'].includes(h.estado))||d.historico[0];
+    function solicitacao(h,anterior=false){
+      const box=el('div',null,'pend-card pend-solicitacao');
+      const t=el('div',null,'pend-editor-topo');t.append(el('span',estados[h.estado]||h.estado,'pend-estado pend-estado-'+h.estado),el('small',h.respondido_em?'Respondido '+data(h.respondido_em):h.estado==='aguardando'?'Prazo '+data(h.expira_em):'Enviado '+data(h.criado_em)));box.append(t);
+      box.append(resumoSolicitacao(h));
+      const acoes=el('div',null,'pend-acoes');
+      if(h.estado==='aguardando'){
+        acoes.append(button('Enviar / recuperar link',()=>run(()=>recuperar(h,d.pedido)),'pend-primario'),button('Cancelar link',()=>run(async()=>{if(!confirm('Cancelar o link de teste?'))return;await call('cancelar',{id:h.id});if(vivo()){linkArea.replaceChildren();await load();}})));
+      }else if(h.estado==='respondido'){
+        acoes.append(button('Marcar como processado',()=>run(async()=>{if(!confirm('Confirmar conferência das escolhas? Isso não modifica o pedido oficial.'))return;await call('processar',{id:h.id});if(vivo()){linkArea.replaceChildren();await load();}}),'pend-primario'));
       }
-      if(h.estado==='aguardando'||h.estado==='respondido'){
-        const op=h.estado==='aguardando'?'cancelar':'processar';
-        box.append(button(op==='cancelar'?'Cancelar link':'Marcar como processado',()=>run(async()=>{
-          if(!confirm(op==='cancelar'?'Cancelar o link de teste?':'Confirmar conferência das escolhas? Isso não modifica o pedido oficial.'))return;
-          await call(op,{id:h.id});if(vivo()){linkArea.replaceChildren();await load();}
-        })));
-      }
-      if(h.escolhas){
-        const t=totaisPendencias(h.itens,new Map(Object.entries(h.escolhas)));
-        box.append(el('p','Original pendente: '+money(t.original/100)+' · Aceito: '+money(t.substituicoes/100)+(t.outros?' · Outra alternativa solicitada; valor a confirmar':' · Diferença de referência: '+money(t.diferenca/100)),'pend-nota'));
-      }
-      history.append(box);
+      if(acoes.childNodes.length)box.append(acoes);return box;
     }
-    content.append(history);
-    if(d.historico.some(h=>h.estado==='respondido')){
-      content.append(el('p','Confira e marque as respostas anteriores como processadas antes de emitir outro link.','pend-nota'));return;
+    if(atualSolicitacao)history.append(solicitacao(atualSolicitacao));
+    const anteriores=d.historico.filter(h=>h!==atualSolicitacao);
+    if(anteriores.length){
+      const old=el('details',null,'pend-ajuste');old.append(el('summary','Solicitações anteriores ('+anteriores.length+')'));
+      old.addEventListener('toggle',()=>{if(old.open&&old.childNodes.length===1)for(const h of anteriores){const bloco=el('details',null,'pend-ajuste');bloco.append(el('summary',(estados[h.estado]||h.estado)+' · '+data(h.criado_em)));bloco.addEventListener('toggle',()=>{if(bloco.open&&bloco.childNodes.length===1)bloco.append(solicitacao(h,true));});old.append(bloco);}});history.append(old);
     }
-    if(d.historico.some(h=>h.estado==='aguardando')){
-      content.append(el('p','Já existe um link ativo. Atualize as respostas ou cancele-o antes de gerar outro.','pend-nota'));return;
+    if(atualSolicitacao)content.append(history);
+    if(d.historico.some(h=>h.estado==='respondido'||h.estado==='aguardando'))return;
+    if(atualSolicitacao&&!importados&&!prepararManual&&String(d.status).toUpperCase()!=='CANCELADO'){
+      content.append(button('Nova preparação manual',()=>render(d,null,new Map(),true)));return;
     }
     if(String(d.status).toUpperCase()==='CANCELADO'){content.append(el('p','Pedido cancelado: emissão bloqueada.'));return;}
     if(!d.itens.length){content.append(el('p','Nenhum item elegível na importação.'));return;}
@@ -271,11 +296,15 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
         filtrar();atualizarResumo();
       };
     }
+    let paginaEditor=0;const navEditor=el('div',null,'pend-acoes');
     function filtrar(){
       const term=search.value.trim().toLocaleLowerCase('pt-BR');
-      for(const x of state)x.card.hidden=!x.check.checked&&(selecionadosApenas.checked&&!term||!String(x.item.sku+' '+x.item.descricao).toLocaleLowerCase('pt-BR').includes(term));
+      const visiveis=state.filter(x=>term?String(x.item.sku+' '+x.item.descricao).toLocaleLowerCase('pt-BR').includes(term):!selecionadosApenas.checked||x.check.checked);
+      paginaEditor=Math.min(paginaEditor,Math.max(0,Math.ceil(visiveis.length/8)-1));
+      const vis=new Set(visiveis.slice(paginaEditor*8,(paginaEditor+1)*8));for(const x of state)x.card.hidden=!vis.has(x);
+      navEditor.replaceChildren();if(visiveis.length>8){const a=button('Anterior',()=>{paginaEditor--;filtrar();}),b=button('Próxima',()=>{paginaEditor++;filtrar();});a.disabled=paginaEditor===0;b.disabled=(paginaEditor+1)*8>=visiveis.length;navEditor.append(a,el('small','Itens '+(paginaEditor*8+1)+'–'+Math.min(visiveis.length,(paginaEditor+1)*8)+' de '+visiveis.length),b);}
     }
-    search.addEventListener('input',filtrar);selecionadosApenas.onchange=filtrar;
+    search.addEventListener('input',()=>{paginaEditor=0;filtrar();});selecionadosApenas.onchange=()=>{paginaEditor=0;filtrar();};
     selected.textContent=state.filter(x=>x.check.checked).length+' selecionados';filtrar();
     const prazo=number(20,'1','5','1440');
     const resumo=el('p','Selecione produtos e confira os valores.','pend-total');
@@ -305,24 +334,23 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
         const {valores}=montarDados();
         if(!valores.length){resumo.textContent='Selecione produtos e confira os valores.';return;}
         const t=totaisPendencias(valores);
-        resumo.textContent='Original pendente: '+money(t.original/100)+' · Se a primeira alternativa de cada item for aceita: '+money(t.substituicoes/100)+' · Diferença de referência: '+money(t.diferenca/100)+'. Valores aproximados; peso final, frete e descontos não incluídos.';
+        resumo.textContent=valores.length+' itens · Original em falta: '+money(t.original/100)+' · Referência das primeiras sugestões: '+money(t.substituicoes/100);
       }catch{resumo.textContent='Complete as quantidades, preços e sugestões dos itens selecionados para conferir os valores.';}
     }
     rows.addEventListener('input',atualizarResumo);
     rows.addEventListener('change',atualizarResumo);
     const rodape=el('div',null,'pend-editor-rodape');const prazoOp=el('details',null,'pend-ajuste');prazoOp.append(el('summary','Prazo do link · 20 min (padrão)'),label('Prazo para resposta (minutos)',prazo));
-    content.append(rows);rodape.append(selected,resumo,prazoOp);content.append(rodape);
-    const send=button('Conferir e gerar link',()=>run(async()=>{
+    content.append(rows,navEditor);rodape.append(selected,resumo,prazoOp);content.append(rodape);
+    const send=button('Gerar link para envio',()=>run(async()=>{
       const {dados,valores}=montarDados();
       if(!dados.length)throw Error('Selecione pelo menos um produto indisponível.');
       if(!validNumber(prazo))throw Error('Prazo entre 5 e 1440 minutos.');
-      const t=totaisPendencias(valores);
-      if(!confirm('Gerar link de TESTE para '+dados.length+' item(ns)?\nOriginal pendente: '+money(t.original/100)+'\nSe a primeira alternativa de cada item for aceita: '+money(t.substituicoes/100)+'\nDiferença de referência: '+money(t.diferenca/100)+'\nConfira os itens antes de confirmar.'))return;
+      if(!confirm('Gerar link de TESTE para '+dados.length+' item(ns), com prazo de '+prazo.value+' minutos? Confira as sugestões antes de confirmar.'))return;
       const result=await call('criar',{minutos:prazo.value,itens:dados});
       if(!vivo())return;
       if(!result?.codigo)throw Error('Servidor não confirmou a emissão.');
       temRascunho=()=>false;
-      showLink(result,d.pedido);await load();
+      await showLink(result,d.pedido);await load();
     }), 'pend-primario');
     rodape.append(send);atualizarResumo();
   }

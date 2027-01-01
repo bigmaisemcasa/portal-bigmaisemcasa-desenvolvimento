@@ -400,7 +400,7 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
           if (!vivo(g) || !detalhe.open) return;
           abrir.disabled = true;
           try {
-            const m = await import('./pendencias/staff.mjs?v=20270101-profissional');
+            const m = await import('./pendencias/staff.mjs?v=20270101-operacao');
             if (!vivo(g) || !detalhe.open) return;
             m.abrirPendencias({
               host: pendenciasHost,

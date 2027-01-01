@@ -8025,16 +8025,21 @@ const producaoAbas615 = [
   ['importacao', 'producaoImportacao615'],
   ['acougue','producaoAcougueGestao'],
   ['pendencias','producaoPendenciasDev'],
+  ['conferencia-pendencias','producaoConferenciaPendenciasDev'],
 ];
 function podeGerenciarPendenciasDev() {
   return !!token && !minMode && temAcao('consultar_pedidos_producao') &&
     (permissions?.perfil === 'admin' || (permissions?.pendencias_catalogo === 'v1' && temAcao('gerenciar_pendencias_producao')));
+}
+function podeConferirPendenciasDev(){
+  return !!token&&!minMode&&(permissions?.perfil==='admin'||(temAcao('consultar_designacoes_producao')&&temAcao('conferir_retiradas_producao')));
 }
 function producaoAbasPermitidas() {
   if (!token || minMode) return [];
   const abas=portalAbasProducaoAutorizadas(permissions, acRoot54());
   if (abas.includes('designacoes')) abas.push('acougue');
   if (abas.includes('painel') && podeGerenciarPendenciasDev()) abas.push('pendencias');
+  if (podeConferirPendenciasDev()) abas.push('conferencia-pendencias');
   return abas;
 }
 function producaoAba615(modo) {
@@ -8210,8 +8215,14 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
   try {
     // A central tem RPC própria, com verificação de sessão/loja no banco.
     // Não abre contexto, memória ou consultas dos outros módulos.
+    if (modo === 'conferencia-pendencias') {
+      const m=await import('../../producao/pendencias/conferencia.mjs?v=20270101-operacao');if(!atual())return;
+      diaProducaoAbertaV1=diaProducaoV1();
+      const rpc=async(p_acao,p_dados={})=>{if(!atual()||!podeConferirPendenciasDev())throw Error('Conferência não autorizada.');const {data}=await post('/rest/v1/rpc/bigmais_dev_pendencias_conferencia_v1',{p_acao,p_dados},true);if(!atual()||!podeConferirPendenciasDev())throw Error('Conferência não autorizada.');registrarConsultaProducaoV1(Date.now());return data;};
+      previaProducaoFecharV1=m.abrirConferencia({host:$('producaoConteudo615'),atual,rpc,lojas:permissions?.lojas||[],navegacaoInicial:navegacao||navegacaoProducaoV1.get(modo)||null});status.textContent='';return;
+    }
     if (modo === 'pendencias') {
-      const m = await import('../../producao/pendencias/central.mjs?v=20270101-profissional');
+      const m = await import('../../producao/pendencias/central.mjs?v=20270101-operacao');
       if (!atual()) return;
       diaProducaoAbertaV1 = diaProducaoV1();
       const exigir = () => {
@@ -8290,7 +8301,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-profissional-20270101');
+      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-operacao-20270101');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({
         ...opcoes,
@@ -8352,7 +8363,7 @@ $('producaoAtualizarDados').addEventListener('click', async () => {
   botao.disabled = true;
   invalidarMemoriaProducaoV1();
   try {
-    if (diaProducaoAbertaV1 !== diaProducaoV1() && !['importacao','acougue','pendencias'].includes(previaProducaoModoV1))
+    if (diaProducaoAbertaV1 !== diaProducaoV1() && !['importacao','acougue','pendencias','conferencia-pendencias'].includes(previaProducaoModoV1))
       await abrirPreviaProducaoV1(previaProducaoModoV1, null, true);
     else if (previaProducaoFecharV1?.atualizarDados)
       await previaProducaoFecharV1.atualizarDados();
@@ -8367,7 +8378,7 @@ function verificarDiaProducaoV1() {
   if (previaProducaoFecharV1?.podeNavegar && !previaProducaoFecharV1.podeNavegar()) return;
   invalidarMemoriaProducaoV1();
   navegacaoProducaoV1.clear();
-  if (['importacao','acougue','pendencias'].includes(previaProducaoModoV1)) {
+  if (['importacao','acougue','pendencias','conferencia-pendencias'].includes(previaProducaoModoV1)) {
     diaProducaoAbertaV1 = diaProducaoV1();
     return;
   }

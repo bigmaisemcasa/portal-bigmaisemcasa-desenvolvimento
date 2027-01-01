@@ -1,3 +1,4 @@
+import {linkWhatsApp,respostaWhatsApp} from './operacao-regras.mjs?v=20270101-operacao';
 import { alternativasDe, escolhaDe, unidadeExibicao } from './valores.mjs?v=20270101-compacto';
 import { avisoAlternativa, iniciarPrazo, formatarPrazo, montarResposta } from './cliente-regras.mjs?v=20270101-profissional';
 const API = 'https://lnvasplogizmwksncqhs.supabase.co/rest/v1/rpc/bigmais_dev_pendencias_cliente_v1';
@@ -24,16 +25,19 @@ async function rpc(acao, escolhas = {}) {
   if (!r.ok) throw Error('Falha de comunicação.');
   return r.json();
 }
-function concluir(jaRespondido=false,temOutra=false){
+function concluir(jaRespondido=false,temOutra=false,dados={}){
   pararPrazo();host.replaceChildren();
   aviso.textContent=jaRespondido?'Este link já foi respondido.':'Resposta registrada';
   const card=el('section',null,'pend-card pend-conclusao');
   card.append(el('span','✓','pend-sucesso'),el('h2',jaRespondido?'Resposta anterior preservada':'Obrigado pela sua resposta!'),el('p','Nossa equipe dará continuidade ao seu pedido.'));
   if(temOutra)card.append(el('p',avisoAlternativa,'pend-aviso-alternativa'));
+  const destino=linkWhatsApp(dados.telefone_setor,respostaWhatsApp(dados.pedido||''));
+  if(destino&&dados.pedido){const voltar=el('a','Retornar ao WhatsApp','pend-whats');voltar.href=destino;voltar.rel='noopener noreferrer';card.append(voltar,el('p','A mensagem de confirmação será aberta no WhatsApp.','pend-nota'));}
+  else card.append(el('p','O contato de retorno ainda não foi configurado para esta loja.','pend-nota'));
   card.append(el('p','Ambiente de homologação: não altera o pedido oficial.','pend-nota'));host.append(card);
 }
 function render(d,atrasoMs=0){
-  if(d.estado==='respondido')return concluir(true);
+  if(d.estado==='respondido')return concluir(true,false,d);
   if(d.estado!=='aguardando'||!Array.isArray(d.itens)||!d.itens.length){host.replaceChildren();aviso.textContent='Link indisponível, vencido ou cancelado. Entre em contato com nossa equipe.';return;}
   aviso.textContent='Pedido #'+d.pedido;
   const form=el('form'),campos=el('fieldset'),choices=new Map(),observacoes=new Map(),cards=[];
@@ -59,13 +63,14 @@ function render(d,atrasoMs=0){
     enviar.hidden=!final;enviar.disabled=!completos||enviando||expirado||buscando>0;
   }
   function montarRevisao(){
-    revisao.replaceChildren(el('h2','Confira suas respostas'),el('p','Revise antes de confirmar.','pend-nota'));
+    revisao.replaceChildren(el('h2','Confira suas respostas'),el('p',d.itens.length+' produtos respondidos. Revise antes de confirmar.','pend-nota'));
+    const listaRevisao=el(d.itens.length>12?'details':'div',null,'pend-revisao-lista');if(d.itens.length>12)listaRevisao.append(el('summary','Ver todos os '+d.itens.length+' produtos'));revisao.append(listaRevisao);
     for(const [j,i] of d.itens.entries()){
       const id=String(i.id),e=choices.get(id),s=escolhaDe(i,e),linha=el('div',null,'pend-revisao-item');
       const descricao=s?s.descricao+' · '+precoUnitario(s):e==='retirar'?'Retirar item pendente':e?.startsWith('outro:')?'Solicitado: '+e.slice(6):'Ainda não respondido';
       const texto=el('div');texto.append(el('strong',i.descricao),el('p',descricao,'pend-nota'));
       const nota=observacoes.get(id)?.trim();if(nota)texto.append(el('p','Observação: '+nota,'pend-nota'));
-      const editar=el('button','Editar');editar.type='button';editar.onclick=()=>mostrar(j);linha.append(texto,editar);revisao.append(linha);
+      const editar=el('button','Editar');editar.type='button';editar.onclick=()=>mostrar(j);linha.append(texto,editar);listaRevisao.append(linha);
     }
     if(temOutra())revisao.append(el('p',avisoAlternativa,'pend-aviso-alternativa'));
   }
@@ -142,7 +147,7 @@ function render(d,atrasoMs=0){
   form.append(topo,erro,campos,revisao,rodape);host.replaceChildren(form);mostrar(0,false);
   pararPrazo=iniciarPrazo({expiraEm:d.expira_em,agoraServidor:d.agora_servidor||new Date().toISOString(),atrasoMs,
     onTick:s=>{tempo.textContent=formatarPrazo(s);tempoBox.classList.toggle('pend-prazo-urgente',s<=120);},
-    onExpire:()=>{expirado=true;campos.disabled=true;revisao.querySelectorAll('button').forEach(b=>b.disabled=true);erro.hidden=false;erro.textContent='O prazo para responder terminou. Entre em contato com nossa equipe.';sync();}
+    onExpire:()=>{expirado=true;campos.disabled=true;revisao.querySelectorAll('button').forEach(b=>b.disabled=true);erro.hidden=false;erro.textContent='O prazo terminou e não será possível realizar as substituições por este link. Entre em contato com nossa equipe.';sync();}
   });
   form.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -150,8 +155,8 @@ function render(d,atrasoMs=0){
     enviando=true;campos.disabled=true;revisao.querySelectorAll('button').forEach(b=>b.disabled=true);erro.hidden=true;sync();
     try{
       const result=await rpc('responder',montarResposta(choices,observacoes));
-      if(result.estado==='respondido')concluir(false,temOutra());
-      else if(result.estado==='ja_respondido')concluir(true);
+      if(result.estado==='respondido')concluir(false,temOutra(),result);
+      else if(result.estado==='ja_respondido')concluir(true,false,result);
       else{pararPrazo();host.replaceChildren();aviso.textContent='Este link não está mais disponível.';}
     }catch{
       erro.hidden=false;erro.textContent=expirado?'O prazo terminou. Entre em contato com nossa equipe.':'Não foi possível confirmar. Tente novamente.';
