@@ -1141,8 +1141,20 @@ $('login').addEventListener('submit', async (e) => {
     password = '';
     setBusy(false);
   }
-  if (token && sessaoDev83) novidadesPortal.abrir();
+  if (token && sessaoDev83) {
+    if (!(await abrirConferenciaPorLinkDev())) novidadesPortal.abrir();
+  }
 });
+async function abrirConferenciaPorLinkDev(){
+  if(new URLSearchParams(location.search).get('conferencia')!=='1'||!token)return false;
+  if(!podeConferirPendenciasDev()){
+    alert('Acesso à conferência de pendências não autorizado para este perfil.');
+    return true;
+  }
+  if(previaProducaoModoV1!=='conferencia-pendencias'||$('painelProducao').hidden)
+    await abrirPreviaProducaoV1('conferencia-pendencias');
+  return true;
+}
 async function restaurarSessaoDev83() {
   const v = lerSessaoDev83();
   if (!v || busy || token) return;
@@ -1179,6 +1191,7 @@ async function restaurarSessaoDev83() {
     setBusy(false);
   }
   if (!ok || v.tipo !== 'interno' || !token || minMode) return;
+  if (await abrirConferenciaPorLinkDev()) return;
   if (v.modulo === 'sol' && temAcao('consultar')) {
     for (const id of ['loja','tipo','status'])
       if ([...$(id).options].some(o=>o.value===v.navegacao?.[id])) $(id).value=v.navegacao[id];
@@ -8222,7 +8235,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
       previaProducaoFecharV1=m.abrirConferencia({host:$('producaoConteudo615'),atual,rpc,lojas:permissions?.lojas||[],navegacaoInicial:navegacao||navegacaoProducaoV1.get(modo)||null});status.textContent='';return;
     }
     if (modo === 'pendencias') {
-      const m = await import('../../producao/pendencias/central.mjs?v=20270101-operacao');
+      const m = await import('../../producao/pendencias/central.mjs?v=20270101-operacao-r2');
       if (!atual()) return;
       diaProducaoAbertaV1 = diaProducaoV1();
       const exigir = () => {
@@ -10687,7 +10700,7 @@ async function iniciarPortalDev84() {
   }
   $('inicializacaoDev84').hidden = true;
   document.body.removeAttribute('data-inicializando');
-  if (token && sessaoDev83) novidadesPortal.abrir();
+  if (token && sessaoDev83 && new URLSearchParams(location.search).get('conferencia')!=='1') novidadesPortal.abrir();
 }
 // Revisão 6 — atualização de dados sem navegar ou recarregar a página.
 

@@ -85,7 +85,8 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
     info.append(el('h3','Pedido #'+p.pedido),el('p',p.loja+' · '+data(p.dia)+' · '+(p.status||'—'),'pend-nota'));
     if(daFila){
       const tag=el('span',rotulos[p.estado]||p.estado,'pend-estado pend-estado-'+p.estado);
-      info.append(tag,el('p',p.itens+' item(ns)'+(p.candidatos>0?' · '+p.candidatos+' candidato(s) do coletor':'')+(p.expira_em?' · Prazo: '+new Date(p.expira_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):''),'pend-nota'));
+      info.append(tag,el('p',p.itens+' item(ns)'+(p.estado==='a_tratar'&&p.candidatos>0?' · '+p.candidatos+' candidato(s) do coletor':'')+(p.estado==='aguardando'&&p.expira_em?' · Prazo: '+new Date(p.expira_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):''),'pend-nota'));
+      if(['respondido','processado'].includes(p.estado)&&p.respostas){const r=p.respostas;info.append(el('p',r.aceitos+' aceito(s) · '+r.retirar+' retirada(s) · '+r.outros+' outra(s) opção(ões)','pend-nota'));}
     }
     c.append(info,bot(p.estado==='a_tratar'?'Tratar':'Ver',()=>abrir(p),'pend-primario'));
     return c;
