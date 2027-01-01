@@ -42,84 +42,11 @@
       </div>
     </header>
     <main>
-      <section id="sim-acesso" class="card-login-motorista">
-        <h2>Consulte suas comissões</h2>
-        <p class="note">Selecione seu nome, digite sua chapa e escolha o período.</p>
-        <form id="sim-login">
-          <label for="sim-nome">Seu nome *</label
-          ><select id="sim-nome" required>
-            <option value="">Carregando nomes...</option></select
-          ><label for="sim-chapa">Sua chapa *</label
-          ><input
-            id="sim-chapa"
-            required
-            pattern="[A-Za-z0-9]{1,40}"
-            maxlength="40"
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck="false"
-            placeholder="Digite sua chapa"
-          />
-          <div class="motorista-periodo-grid">
-            <label for="sim-inicio"
-              >Data inicial *<input
-                id="sim-inicio"
-                type="date"
-                required
-                min="2000-01-01"
-                max="2100-12-31" /></label
-            ><label for="sim-fim"
-              >Data final *<input
-                id="sim-fim"
-                type="date"
-                required
-                min="2000-01-01"
-                max="2100-12-31"
-            /></label>
-          </div>
-          <button id="sim-consultar" type="submit">Consultar minhas comissões</button>
-        </form>
-        <button id="sim-recarregar" type="button" class="motorista-link-dev" hidden>
-          Atualizar lista de nomes
-        </button>
-      </section>
-      <p id="mensagem" role="status" aria-live="polite"></p>
-      <section id="painel" hidden>
-        <div class="topo-painel-motorista">
-          <h2 id="nome"></h2>
-          <button id="sair" type="button">Nova consulta</button>
-        </div>
-        <form id="periodo-resultado" class="motorista-periodo-grid">
-          <label for="resultado-inicio"
-            >Data inicial *<input
-              id="resultado-inicio"
-              type="date"
-              min="2000-01-01"
-              max="2100-12-31"
-              required /></label
-          ><label for="resultado-fim"
-            >Data final *<input
-              id="resultado-fim"
-              type="date"
-              min="2000-01-01"
-              max="2100-12-31"
-              required /></label
-          ><button type="submit">Consultar período</button>
-        </form>
-        <div
-          class="atualizacao-motorista6"
-          style="display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:8px 0"
-        >
-          <span id="statusMotorista6" role="status" aria-live="polite"></span
-          ><button id="atualizarMotorista6" type="button">↻ Atualizar dados</button>
-        </div>
-        <div id="resumo" class="resumo-motorista-dev" aria-label="Resumo de comissões"></div>
-        <h3>Histórico do período</h3>
-        <ul id="lista" class="historico-motorista-original" aria-label="Lançamentos"></ul>
-        <div class="paginacao-dev">
-          <button id="anterior" type="button">Anterior</button><span id="pagina"></span
-          ><button id="proxima" type="button">Próxima</button>
-        </div>
+      <section class="card-login-motorista">
+        <h2>Consulte suas comissões com segurança</h2>
+        <p class="note">Entre no portal com seu usuário e senha. A consulta individual apresenta somente os lançamentos vinculados ao seu acesso.</p>
+        <p><a class="btn-cabecalho-secundario" href="../../index.html">Entrar no portal</a></p>
+        <p class="note">Se ainda não possui acesso individual, solicite a habilitação ao responsável do setor.</p>
       </section>
       <section
         id="pwa-controles"
@@ -137,10 +64,8 @@
         </p>
       </section>
     </main>
-    <footer id="versao"></footer>
+    <footer>Portal Bigmais em Casa</footer>
     <script src="../../global/js/config.js?v=v7.4.0-rc1"></script>
-    <script src="../../global/js/mascaras.js?v=v7.2.0"></script>
-    <script src="motorista.js?v=v7.2.0"></script>
     <script src="../../global/js/pwa.js?v=v7.2.0"></script>
   </body>
 </html>
