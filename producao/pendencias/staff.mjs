@@ -1,5 +1,7 @@
+import {conferirCaptura,unidadeComercial} from './importar-backoffice.mjs?v=20270101';
+import {alternativasDe,escolhaDe} from './valores.mjs?v=20270101-backoffice';
 import { localizarSkusNoTexto } from './central-regras.mjs?v=20270101';
-import { totaisPendencias } from './valores.mjs?v=20270101';
+import { totaisPendencias } from './valores.mjs?v=20270101-backoffice';
 // Protótipo exclusivo do DEV; usa a sessão do portal e não grava na base dos pedidos.
 const el = (tag,text,cls) => {
   const n=document.createElement(tag);
@@ -23,7 +25,7 @@ function validNumber(input) {
   const n=input.valueAsNumber, min=Number(input.min), max=Number(input.max), step=Number(input.step);
   return input.value!==''&&Number.isFinite(n)&&n>=min&&n<=max&&Math.abs((n-min)/step-Math.round((n-min)/step))<1e-6;
 }
-export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose=null}) {
+export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose=null,captura=null}) {
   const css = new URL('./pendencias.css?v=20270101-central',import.meta.url).href;
   if (![...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href===css)) {
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
@@ -32,7 +34,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
   const aviso=el('p','Consultando o pedido…','pend-nota');
   aviso.setAttribute('role','status');aviso.setAttribute('aria-live','polite');
   const controls=el('fieldset'), linkArea=el('div'), content=el('div');
-  let temRascunho=()=>false, linkId=null;
+  let temRascunho=()=>false, linkId=null, capturaPendente=captura;
   const descartar=()=>!temRascunho()||confirm('Descartar a seleção ainda não enviada?');
   const voltar=button(onClose?'Voltar à central':'Fechar pendências',()=>{if(!busy&&descartar()){host.replaceChildren();onClose?.();}});
   const vivo=()=>root.isConnected&&atual();
@@ -64,7 +66,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
     card.append(el('h3','Link individual gerado'),el('p','Copie agora: o código secreto não fica disponível no histórico. Válido até '+data(d.expira_em)+'.','pend-nota'),input,actions,open);
     linkArea.replaceChildren(card);
   }
-  function render(d){
+  function render(d,importados=null,catalogo=new Map()){
     if(!vivo())return;
     temRascunho=()=>false;
     if(linkId&&!d.historico.some(h=>String(h.id)===linkId&&h.estado==='aguardando')){linkId=null;linkArea.replaceChildren();}
@@ -84,7 +86,9 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
       if(h.respondido_em)box.append(el('p','Respondido em '+data(h.respondido_em),'pend-nota'));
       for(const i of h.itens){
         const choice=h.escolhas?.[i.id];
-        const descr=choice==='aceitar'&&i.sugestao?'ACEITO: '+i.sugestao.descricao+' ('+i.sugestao.sku+') · '+qty(i.sugestao.qtd)+' '+(i.sugestao.unidade||'')+' · '+money(i.sugestao.preco)+' / unidade de venda':choice==='retirar'?'RETIRAR':'Sem resposta';
+        const aceita=escolhaDe(i,choice);
+        const descr=aceita?'ACEITO: '+aceita.descricao+' ('+aceita.sku+') · '+qty(aceita.qtd)+' '+(aceita.unidade||'')+' · '+money(aceita.preco)+' / unidade de venda':choice==='retirar'?'RETIRAR':String(choice||'').startsWith('outro:')?'SOLICITA OUTRO: '+choice.slice(6):'Sem resposta';
+        if(!choice&&alternativasDe(i).length)box.append(el('p','Alternativas: '+alternativasDe(i).map(a=>a.sku+' · '+a.descricao).join(' / '),'pend-nota'));
         box.append(el('p',i.sku+' · '+i.descricao+' · '+qty(i.qtd)+' '+(i.unidade||'')+' → '+descr));
       }
       if(h.estado==='aguardando'||h.estado==='respondido'){
@@ -96,7 +100,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
       }
       if(h.escolhas){
         const t=totaisPendencias(h.itens,new Map(Object.entries(h.escolhas)));
-        box.append(el('p','Original pendente: '+money(t.original/100)+' · Aceito: '+money(t.substituicoes/100)+' · Diferença estimada: '+money(t.diferenca/100),'pend-nota'));
+        box.append(el('p','Original pendente: '+money(t.original/100)+' · Aceito: '+money(t.substituicoes/100)+(t.outros?' · Outra alternativa solicitada; valor a confirmar':' · Diferença estimada: '+money(t.diferenca/100)),'pend-nota'));
       }
       history.append(box);
     }
@@ -153,9 +157,10 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
     const search=el('input');search.type='search';search.placeholder='Filtrar SKU ou descrição';
     content.append(el('h3','Produtos reais do pedido'),label('Localizar produto',search));
     const rows=el('div'), selected=el('p','0 selecionados','pend-nota'), state=[];
-    const auto=new Map((d.candidatos||[]).map(x=>[String(x.id),x]));
+    const auto=new Map((importados||d.candidatos||[]).map(x=>[String(x.id),x]));
+    if(importados)content.append(el('p','BACKOFFICE · '+importados.length+' pendências importadas. Confira vínculos, preços e quantidades das alternativas.','pend-auto'));
     const selecionadosApenas=el('input');selecionadosApenas.type='checkbox';selecionadosApenas.checked=auto.size>0;
-    content.append(el('p',auto.size?auto.size+' candidato(s) do coletor pré-selecionado(s). Confirme as faltas antes de gerar o link.':'Nenhum candidato automático. Pesquise SKU, cole texto ou selecione produtos.','pend-nota'),label('Mostrar somente selecionados',selecionadosApenas));
+    content.append(el('p',auto.size?auto.size+(importados?' pendência(s) do Backoffice.':' candidato(s) do coletor pré-selecionado(s).')+' Confirme as faltas antes de gerar o link.':'Nenhum candidato automático. Pesquise SKU, cole texto ou selecione produtos.','pend-nota'),label('Mostrar somente selecionados',selecionadosApenas));
     for(const item of d.itens){
       const card=el('section',null,'pend-card');
       const check=el('input');check.type='checkbox';
@@ -164,8 +169,8 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
       const edit=el('fieldset');edit.hidden=true;edit.disabled=true;
       const step=['UN','UNIDADE','UNIDADES'].includes(String(item.unidade).toUpperCase())?'1':'0.001';
       const candidato=auto.get(String(item.id));
-      const q=number(candidato?.qtd??item.qtd,step,step,item.qtd), p=number(item.preco==null?null:Math.round(Number(item.preco)*100)/100,'0.01','0','100000');
-      if(candidato){check.checked=true;edit.hidden=false;edit.disabled=false;card.append(el('p','Candidato do coletor · Designação #'+candidato.designacao_id+' · Falta indicada: '+qty(candidato.qtd)+' '+(item.unidade||''),'pend-auto'));}
+      const q=number(candidato?.qtd??item.qtd,step,step,item.qtd), p=number(importados&&candidato?candidato.preco:item.preco==null?null:Math.round(Number(item.preco)*100)/100,'0.01','0','100000');
+      if(candidato){check.checked=true;edit.hidden=false;edit.disabled=false;card.append(el('p',(importados?'Backoffice · '+(candidato.motivo||'Pendência')+(candidato.precoDivergente?' · Preço diferente da base: confira':''):'Candidato do coletor · Designação #'+candidato.designacao_id)+' · Falta indicada: '+qty(candidato.qtd)+' '+(item.unidade||''),'pend-auto'));}
       const grid=el('div',null,'pend-grid');grid.append(label('Quantidade indisponível',q),label('Preço original unitário',p));
       const mode=el('select');
       for(const [value,text] of [['','Definir sugestão'],['sem','Sem sugestão disponível'],['com','Com sugestão de substituição']]){
@@ -176,7 +181,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
       const sku=el('input');sku.type='text';sku.maxLength=40;sku.placeholder='SKU da sugestão';sku.required=true;
       const result=el('p','Informe o SKU e consulte o catálogo.');
       const sQ=number(null,'0.001','0.001','10000'),sP=number(null,'0.01','0','100000');
-      const entry={item,card,check,edit,q,p,mode,sku,sQ,sP,produto:null};
+      const entry={item,card,check,edit,q,p,mode,sku,sQ,sP,produto:null,extras:[]};
       if(candidato?.sugestao_sku){mode.value='com';sug.hidden=false;sug.disabled=false;sku.value=candidato.sugestao_sku;result.textContent='Sugestão informada na separação. Localize no catálogo para conferir.';}
       sku.addEventListener('input',()=>{entry.produto=null;result.textContent='Consulte o SKU novamente.';});
       function aplicarProduto(produto){
@@ -184,7 +189,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
         result.textContent=produto.sku+' · '+produto.descricao+' · '+(produto.unidade||'');
         const integer=['UN','UNIDADE','UNIDADES'].includes(String(produto.unidade).toUpperCase());
         sQ.step=integer?'1':'0.001';sQ.min=sQ.step;
-        if(String(produto.unidade).toUpperCase()===String(item.unidade).toUpperCase()&&validNumber(q))sQ.value=q.value;
+        if(unidadeComercial(produto.unidade)===unidadeComercial(item.unidade)&&validNumber(q))sQ.value=q.value;
         else sQ.value='';
         sP.value='';atualizarResumo();
       }
@@ -214,6 +219,36 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
         termo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const t=termo.value.trim();if(t.length>=3)consultarSugestoes(t);}});
       }
       sug.append(gridSug);
+      const extras=el('div');
+      function adicionarAlternativa(capturada=null){
+        if(entry.extras.length>=9){msg('Máximo de dez alternativas.',true);return;}
+        const box=el('fieldset',null,'pend-sug'),k=el('input');k.maxLength=40;k.value=capturada?.sku||'';
+        const info=el('p','Confirme o SKU no catálogo.','pend-nota');
+        const aq=number(null,'0.001','0.001','10000'),ap=number(capturada?.preco??null,'0.01','0','100000');
+        const extra={k,aq,ap,produto:null,box};
+        function preencher(produto,orig=null){
+          extra.produto=produto;k.value=produto.sku;info.textContent=produto.descricao+' · '+produto.unidade;
+          aq.step=unidadeComercial(produto.unidade)==='UN'?'1':'0.001';aq.min=aq.step;
+          aq.value=orig?.qtd??(unidadeComercial(produto.unidade)===unidadeComercial(item.unidade)?q.value:'');
+          ap.value=orig?.preco??'';
+        }
+        k.oninput=()=>{extra.produto=null;info.textContent='Consulte o SKU novamente.';atualizarResumo();};
+        box.append(label('Outra alternativa · SKU',k),button('Conferir SKU',()=>run(async()=>{const produto=await call('sku',{sku:k.value.trim()});if(vivo()&&box.isConnected){preencher(produto);atualizarResumo();}})),info,label('Quantidade sugerida',aq),label('Preço unitário',ap),button('Remover alternativa',()=>{entry.extras=entry.extras.filter(a=>a!==extra);box.remove();atualizarResumo();}));
+        extras.append(box);entry.extras.push(extra);
+        if(capturada){const cat=catalogo.get(capturada.sku);if(cat)preencher(cat,capturada);else info.textContent='SKU não localizado de forma única: '+capturada.sku+'. Confira ou remova.';}
+      }
+      sug.append(extras,button('Adicionar outra alternativa',()=>{adicionarAlternativa();atualizarResumo();}));
+      if(importados&&candidato){
+        if(candidato.estado_sugestoes==='sem_sugestao')mode.value='sem';
+        else if(candidato.sugestoes.length){
+          mode.value='com';sug.hidden=false;sug.disabled=false;
+          const [primeira,...outras]=candidato.sugestoes,cat=catalogo.get(primeira.sku);
+          sku.value=primeira.sku;sP.value=primeira.preco;
+          if(cat){entry.produto=cat;result.textContent=cat.sku+' · '+cat.descricao+' · '+cat.unidade+' (Backoffice)';sQ.step=unidadeComercial(cat.unidade)==='UN'?'1':'0.001';sQ.min=sQ.step;sQ.value=primeira.qtd??(unidadeComercial(cat.unidade)===unidadeComercial(item.unidade)?q.value:'');}
+          else result.textContent='SKU não localizado de forma única: '+primeira.sku+'. Confira.';
+          for(const alt of outras)adicionarAlternativa(alt);
+        }else{card.append(el('p','Sugestões não verificadas. Defina manualmente antes de emitir.','pend-nota'));}
+      }
       mode.addEventListener('change',()=>{sug.hidden=mode.value!=='com';sug.disabled=sug.hidden;});
       edit.append(grid,label('Substituição',mode),sug);
       card.append(edit);rows.append(card);state.push(entry);
@@ -243,7 +278,10 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
         if(x.mode.value==='com'){
           if(!x.produto||x.produto.sku!==x.sku.value.trim()||!validNumber(x.sQ)||!validNumber(x.sP))throw Error('Confira SKU, quantidade e preço da sugestão de '+x.item.sku+'.');
           Object.assign(i,{sku_sug:x.produto.sku,qtd_sug:x.sQ.value,preco_sug:x.sP.value});
-          v.sugestao={qtd:i.qtd_sug,preco:i.preco_sug};
+          const alternativas=[{sku:i.sku_sug,qtd:i.qtd_sug,preco:i.preco_sug}];
+          for(const a of x.extras){if(!a.produto||a.produto.sku!==a.k.value.trim()||!validNumber(a.aq)||!validNumber(a.ap))throw Error('Confira demais alternativas: '+x.item.sku);alternativas.push({sku:a.produto.sku,qtd:a.aq.value,preco:a.ap.value});}
+          const skus=new Set(alternativas.map(a=>a.sku));if(skus.size!==alternativas.length||skus.has(x.item.sku))throw Error('Alternativa duplicada ou igual ao original.');
+          i.sugestoes=alternativas;v.sugestoes=alternativas;v.sugestao=alternativas[0];
         }
         dados.push(i);valores.push(v);
       }
@@ -254,7 +292,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
         const {valores}=montarDados();
         if(!valores.length){resumo.textContent='Selecione produtos e confira os valores.';return;}
         const t=totaisPendencias(valores);
-        resumo.textContent='Original pendente: '+money(t.original/100)+' · Se todas as sugestões forem aceitas: '+money(t.substituicoes/100)+' · Diferença estimada: '+money(t.diferenca/100)+'. Sem frete e descontos.';
+        resumo.textContent='Original pendente: '+money(t.original/100)+' · Se a primeira alternativa de cada item for aceita: '+money(t.substituicoes/100)+' · Diferença estimada: '+money(t.diferenca/100)+'. Sem frete e descontos.';
       }catch{resumo.textContent='Complete as quantidades, preços e sugestões dos itens selecionados para conferir os valores.';}
     }
     rows.addEventListener('input',atualizarResumo);
@@ -265,7 +303,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
       if(!dados.length)throw Error('Selecione pelo menos um produto indisponível.');
       if(!validNumber(prazo))throw Error('Prazo entre 5 e 1440 minutos.');
       const t=totaisPendencias(valores);
-      if(!confirm('Gerar link de TESTE para '+dados.length+' item(ns)?\nOriginal pendente: '+money(t.original/100)+'\nSe todas as sugestões forem aceitas: '+money(t.substituicoes/100)+'\nDiferença estimada: '+money(t.diferenca/100)+'\nConfira os itens antes de confirmar.'))return;
+      if(!confirm('Gerar link de TESTE para '+dados.length+' item(ns)?\nOriginal pendente: '+money(t.original/100)+'\nSe a primeira alternativa de cada item for aceita: '+money(t.substituicoes/100)+'\nDiferença estimada: '+money(t.diferenca/100)+'\nConfira os itens antes de confirmar.'))return;
       const result=await call('criar',{minutos:prazo.value,itens:dados});
       if(!vivo())return;
       if(!result?.codigo)throw Error('Servidor não confirmou a emissão.');
@@ -276,7 +314,9 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
   }
   async function load(){
     const d=centralRpc?await centralRpc('preparar',{pedido_pk:String(pedidoPk)}):await call('consulta');
-    if(vivo()){render(d);msg('Consulta concluída.');}
+    if(!vivo())return;
+    if(capturaPendente){const importados=conferirCaptura(capturaPendente,d);const produtos=capturaPendente.skus.length?await call('skus',{skus:capturaPendente.skus}):[];if(!vivo())return;const cat=new Map(produtos.map(x=>[x.sku,x]));capturaPendente=null;render(d,importados,cat);msg('Captura importada para conferência. Nenhum dado gravado.');}
+    else{render(d);msg('Consulta concluída.');}
   }
   run(load);
   return {podeNavegar:()=>!busy&&!temRascunho(),atualizarDados:()=>{if(!busy&&descartar())return run(load);}};

@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Captura Backoffice e alternativas (DEV)
+- Importador JSON v0.3, validação de pedido/loja/SKU/unidade/quantidade, catálogo em lote, múltiplas alternativas por item e solicitação textual do cliente. Nenhuma alteração no pedido oficial.
+
 ## 01/01/2027 — Central de Pendências (DEV)
 - Nova aba de Produção, fila por data/loja/situação paginada, busca direta por número, candidatos do coletor convencional, seleção por texto e OCR nativo opcional, busca de sugestões e conferência de valores.
 - Permissão específica de gestão, dependente de consulta de pedidos, com escopo por loja; Admin mantém acesso, perfis operacionais só recebem mediante concessão explícita. Sem polling, alteração de pedidos ou envio a clientes reais.

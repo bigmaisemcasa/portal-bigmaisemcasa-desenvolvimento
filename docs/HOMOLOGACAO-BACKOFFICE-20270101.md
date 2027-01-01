@@ -1,0 +1,3 @@
+# Captura Backoffice — DEV
+
+Pedido 2449359: cópia mínima de oito itens no banco experimental, sem nome ou contato. Produção inalterada. Extensão v0.3 captura grid filtrado, consulta sugestões em lote quando a estrutura permite, com captura manual e diagnóstico. Importação local, pedido/loja/SKU/unidade/quantidade validados, preço editável, SKUs resolvidos em lote. Até dez alternativas por item. Nenhuma modificação de pedido oficial. Cliente pode aceitar opção, retirar ou solicitar outra, sem preço confirmado. Não enviar a clientes reais. SQL e reversão versionados. Testar DOM real, associação e completude; não assumir sugestão ausente quando não reconhecida.

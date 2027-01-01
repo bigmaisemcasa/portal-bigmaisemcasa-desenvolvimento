@@ -631,7 +631,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 28 0 R >>
 endobj
 30 0 obj
-<< /Length 6276 >>
+<< /Length 6053 >>
 stream
 q 0.765 0.000 0.224 rg 48 751 4 22 re f Q
 BT 0.765 0.000 0.224 rg /F2 18.00 Tf 1 0 0 1 60.00 758.00 Tm (8. Produ\347\343o: mapas, relat\363rios, pedidos e) Tj ET
@@ -659,23 +659,20 @@ BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 349.48 Tm (Central de Pend\35
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 325.85 Tm (Abra Produ\347\343o > Pend\352ncias. O administrador pode conceder Gerenciar pend\352ncias de pedidos) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 310.94 Tm (em Produ\347\343o nas permiss\365es do usu\341rio ou modelo de perfil; \351 necess\341rio manter Consultar) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 296.03 Tm (pedidos e as lojas autorizadas. A concess\343o n\343o \351 autom\341tica para usu\341rios operacionais.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 274.12 Tm (1.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 274.12 Tm (A fila inicia pela data prevista de entrega/retirada de hoje. Escolha outra data, loja ou situa\347\343o,) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 259.21 Tm (e consulte os contadores: A tratar, Aguardando cliente, Respondidas, Finalizadas, Expiradas) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 244.30 Tm (e Canceladas. A fila tem 30 pedidos por p\341gina. Utilize Atualizar fila ou Atualizar dados para) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 229.39 Tm (nova leitura.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 209.48 Tm (2.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 209.48 Tm (Se o pedido n\343o estiver na fila, digite seu n\372mero exato em Abrir pedido diretamente e clique) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 194.57 Tm (em Localizar pedido. Confira a loja e abra o pedido. Esta busca n\343o depende da data da fila.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 174.66 Tm (3.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 174.66 Tm (Os candidatos identificados no coletor convencional s\343o pr\351-selecionados com a quantidade) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 159.75 Tm (de falta e eventual SKU sugerido. S\363 aparecem faltas em registros conclu\355dos e vigentes, de) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 144.84 Tm (pedidos eleg\355veis \340 separa\347\343o. Varia\347\365es comuns de peso n\343o s\343o tratadas como ruptura.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 129.93 Tm (Confira a falta; desmarque o que n\343o se aplica. Desative Mostrar somente selecionados ou) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 115.02 Tm (use a busca para adicionar itens manualmente.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 95.11 Tm (4.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 95.11 Tm (Opcionalmente, abra Importar SKUs de texto ou imagem. Cole texto com c\363digos completos ou) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 80.20 Tm (carregue a imagem. Se o navegador disponibilizar reconhecimento local de texto, clique em) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 274.12 Tm (Captura Backoffice: trate o pedido, marque Exibir Pend\352ncias e utilize a extens\343o v0.3. Leia o grid,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 259.21 Tm (confira pedido e loja, capture sugest\365es e copie ou salve o JSON. Na Central, abra Importar JSON) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 244.30 Tm (do Backoffice, cole/selecione o arquivo e clique em Importar e conferir. O portal confere pedido,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 229.39 Tm (loja, SKU, unidade e quantidades; exige confer\352ncia de pre\347o e quantidade. Captura parcial exige) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 214.48 Tm (tratamento manual. At\351 dez alternativas por item; o cliente pode escolher uma, retirar a falta ou) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 199.57 Tm (solicitar outro produto \(valor a confirmar\). N\343o envie links de homologa\347\343o a clientes reais.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 177.66 Tm (1.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 177.66 Tm (A fila inicia pela data prevista de entrega/retirada de hoje. Escolha outra data, loja ou situa\347\343o,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 162.75 Tm (e consulte os contadores: A tratar, Aguardando cliente, Respondidas, Finalizadas, Expiradas) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 147.84 Tm (e Canceladas. A fila tem 30 pedidos por p\341gina. Utilize Atualizar fila ou Atualizar dados para) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 132.93 Tm (nova leitura.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 113.02 Tm (2.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 113.02 Tm (Se o pedido n\343o estiver na fila, digite seu n\372mero exato em Abrir pedido diretamente e clique) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 98.11 Tm (em Localizar pedido. Confira a loja e abra o pedido. Esta busca n\343o depende da data da fila.) Tj ET
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1 1 1 rg /F2 8.00 Tf 1 0 0 1 310.00 815.89 Tm (MANUAL OPERACIONAL | 7.4.0) Tj ET
@@ -688,57 +685,55 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 30 0 R >>
 endobj
 32 0 obj
-<< /Length 7379 >>
+<< /Length 7284 >>
 stream
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 758.00 Tm (Reconhecer texto da imagem, confira o resultado e em Localizar SKUs no pedido. SKUs) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 743.09 Tm (amb\355guos ou curtos exigem sele\347\343o manual. A imagem n\343o \351 enviada ao banco. O OCR nativo) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 728.18 Tm (n\343o \351 universal; se indispon\355vel, use texto copiado do sistema ou sele\347\343o manual. Confirme as) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 713.27 Tm (quantidades.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 693.36 Tm (5.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 693.36 Tm (Escolha Sem sugest\343o ou Com sugest\343o. Utilize Sugerir produtos semelhantes, Buscar no) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 678.45 Tm (cat\341logo por descri\347\343o, SKU ou EAN, ou localize diretamente o SKU. Equival\352ncias) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 663.54 Tm (cadastradas t\352m prioridade. Confirme a disponibilidade, a unidade, a quantidade e o pre\347o de) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 648.63 Tm (venda no sistema oficial; o cat\341logo n\343o comprova estoque nem pre\347o atual.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 628.72 Tm (6.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 628.72 Tm (Confira total original pendente, valor estimado com substitui\347\365es e diferen\347a. Defina o prazo e) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 613.81 Tm (clique em Conferir e gerar link. Copie o link ou a mensagem de TESTE e abra em outra janela) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 598.90 Tm (ou dispositivo. Nunca envie links de desenvolvimento a clientes reais.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 578.99 Tm (7.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 578.99 Tm (Na p\341gina de teste do cliente, responda todos os itens. No portal, clique em Atualizar) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 564.08 Tm (respostas ou volte \340 central e atualize a fila. Confira os aceites e retiradas, marque como) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 549.17 Tm (processado e retorne \340 central. Isso n\343o modifica o pedido oficial.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 529.26 Tm (8.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 529.26 Tm (S\363 \351 permitida uma solicita\347\343o ativa por pedido; respostas anteriores precisam ser) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 514.35 Tm (processadas antes de nova emiss\343o. Cancele um link pendente para corrigir antes da) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 499.44 Tm (resposta. Links vencidos, cancelados ou de pedidos cancelados/arquivados ficam) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 484.53 Tm (indispon\355veis. Respostas s\343o definitivas; repetir a mesma escolha n\343o duplica o registro. O) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 469.62 Tm (c\363digo secreto s\363 \351 exibido na emiss\343o. Se perdido, cancele o link ainda pendente e emita) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 454.71 Tm (outro.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 434.80 Tm (Cuidados: o m\363dulo identifica candidatos e n\343o declara ruptura automaticamente. N\343o confunda) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 419.89 Tm (diferen\347a de peso com falta. Itens j\341 respondidos/processados n\343o voltam automaticamente \340 fila;) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 404.98 Tm (novas faltas podem ser tratadas manualmente ap\363s confer\352ncia. N\343o h\341 altera\347\343o de estoque,) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 390.07 Tm (faturamento, designa\347\365es ou pedidos. Valores estimados apenas das pend\352ncias, sem) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 375.16 Tm (fretes/descontos. Feche o editor e confirme o descarte antes de trocar de aba se houver sele\347\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 360.25 Tm (ainda n\343o emitida. A via antiga em Produ\347\343o > Pedidos > Ver produtos > Gerenciar pend\352ncias) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 345.34 Tm (\(teste\) permanece dispon\355vel. OCR universal, imagens de produtos e integra\347\343o autom\341tica com) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 330.43 Tm (sistema comercial dependem de fonte e homologa\347\343o espec\355ficas.) Tj ET
-BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 303.52 Tm (Importa\347\343o - atualizar a base de pedidos) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 279.90 Tm (Cancelamento posterior: quando os arquivos oficiais informarem que um pedido anteriormente) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 264.99 Tm (entregue foi cancelado, a importa\347\343o aceita a mudan\347a se houver motivo de cancelamento e a) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 250.08 Tm (data original do pedido permanecer igual. O hist\363rico \351 preservado. Reaberturas de pedidos) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 235.17 Tm (finalizados e diverg\352ncias de identidade continuam bloqueadas. Se a grava\347\343o n\343o for confirmada,) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 220.26 Tm (consulte o hist\363rico, valide e reenvie os mesmos arquivos.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 198.35 Tm (A importa\347\343o \351 uma atualiza\347\343o da base compartilhada de pedidos, utilizada por diferentes \341reas) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 183.44 Tm (do portal, e n\343o apenas um procedimento para cadastrar uma DEV/TRC.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 161.53 Tm (1.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 161.53 Tm (Acesse Produ\347\343o > Importa\347\343o ou a op\347\343o correspondente de atualiza\347\343o da base em) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 146.62 Tm (Solicita\347\365es.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 126.71 Tm (2.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 126.71 Tm (Utilize os relat\363rios Completo e Rotas da mesma extra\347\343o, nas vers\365es aceitas pela tela.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 106.80 Tm (3.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 106.80 Tm (Confira se os arquivos correspondem \340s lojas autorizadas e se est\343o \355ntegros antes de enviar.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 86.89 Tm (4.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 86.89 Tm (Execute a importa\347\343o e aguarde a mensagem de conclus\343o.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 758.00 Tm (3.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 758.00 Tm (Os candidatos identificados no coletor convencional s\343o pr\351-selecionados com a quantidade) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 743.09 Tm (de falta e eventual SKU sugerido. S\363 aparecem faltas em registros conclu\355dos e vigentes, de) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 728.18 Tm (pedidos eleg\355veis \340 separa\347\343o. Varia\347\365es comuns de peso n\343o s\343o tratadas como ruptura.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 713.27 Tm (Confira a falta; desmarque o que n\343o se aplica. Desative Mostrar somente selecionados ou) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 698.36 Tm (use a busca para adicionar itens manualmente.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 678.45 Tm (4.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 678.45 Tm (Opcionalmente, abra Importar SKUs de texto ou imagem. Cole texto com c\363digos completos ou) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 663.54 Tm (carregue a imagem. Se o navegador disponibilizar reconhecimento local de texto, clique em) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 648.63 Tm (Reconhecer texto da imagem, confira o resultado e em Localizar SKUs no pedido. SKUs) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 633.72 Tm (amb\355guos ou curtos exigem sele\347\343o manual. A imagem n\343o \351 enviada ao banco. O OCR nativo) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 618.81 Tm (n\343o \351 universal; se indispon\355vel, use texto copiado do sistema ou sele\347\343o manual. Confirme as) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 603.90 Tm (quantidades.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 583.99 Tm (5.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 583.99 Tm (Escolha Sem sugest\343o ou Com sugest\343o. Utilize Sugerir produtos semelhantes, Buscar no) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 569.08 Tm (cat\341logo por descri\347\343o, SKU ou EAN, ou localize diretamente o SKU. Equival\352ncias) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 554.17 Tm (cadastradas t\352m prioridade. Confirme a disponibilidade, a unidade, a quantidade e o pre\347o de) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 539.26 Tm (venda no sistema oficial; o cat\341logo n\343o comprova estoque nem pre\347o atual.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 519.35 Tm (6.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 519.35 Tm (Confira total original pendente, valor estimado com substitui\347\365es e diferen\347a. Defina o prazo e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 504.44 Tm (clique em Conferir e gerar link. Copie o link ou a mensagem de TESTE e abra em outra janela) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 489.53 Tm (ou dispositivo. Nunca envie links de desenvolvimento a clientes reais.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 469.62 Tm (7.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 469.62 Tm (Na p\341gina de teste do cliente, responda todos os itens. No portal, clique em Atualizar) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 454.71 Tm (respostas ou volte \340 central e atualize a fila. Confira os aceites e retiradas, marque como) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 439.80 Tm (processado e retorne \340 central. Isso n\343o modifica o pedido oficial.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 419.89 Tm (8.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 419.89 Tm (S\363 \351 permitida uma solicita\347\343o ativa por pedido; respostas anteriores precisam ser) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 404.98 Tm (processadas antes de nova emiss\343o. Cancele um link pendente para corrigir antes da) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 390.07 Tm (resposta. Links vencidos, cancelados ou de pedidos cancelados/arquivados ficam) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 375.16 Tm (indispon\355veis. Respostas s\343o definitivas; repetir a mesma escolha n\343o duplica o registro. O) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 360.25 Tm (c\363digo secreto s\363 \351 exibido na emiss\343o. Se perdido, cancele o link ainda pendente e emita) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 345.34 Tm (outro.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 325.43 Tm (Cuidados: o m\363dulo identifica candidatos e n\343o declara ruptura automaticamente. N\343o confunda) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 310.52 Tm (diferen\347a de peso com falta. Itens j\341 respondidos/processados n\343o voltam automaticamente \340 fila;) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 295.61 Tm (novas faltas podem ser tratadas manualmente ap\363s confer\352ncia. N\343o h\341 altera\347\343o de estoque,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 280.70 Tm (faturamento, designa\347\365es ou pedidos. Valores estimados apenas das pend\352ncias, sem) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 265.79 Tm (fretes/descontos. Feche o editor e confirme o descarte antes de trocar de aba se houver sele\347\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 250.88 Tm (ainda n\343o emitida. A via antiga em Produ\347\343o > Pedidos > Ver produtos > Gerenciar pend\352ncias) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 235.97 Tm (\(teste\) permanece dispon\355vel. OCR universal, imagens de produtos e integra\347\343o autom\341tica com) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 221.06 Tm (sistema comercial dependem de fonte e homologa\347\343o espec\355ficas.) Tj ET
+BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 194.15 Tm (Importa\347\343o - atualizar a base de pedidos) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 170.53 Tm (Cancelamento posterior: quando os arquivos oficiais informarem que um pedido anteriormente) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 155.62 Tm (entregue foi cancelado, a importa\347\343o aceita a mudan\347a se houver motivo de cancelamento e a) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 140.71 Tm (data original do pedido permanecer igual. O hist\363rico \351 preservado. Reaberturas de pedidos) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 125.80 Tm (finalizados e diverg\352ncias de identidade continuam bloqueadas. Se a grava\347\343o n\343o for confirmada,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 110.89 Tm (consulte o hist\363rico, valide e reenvie os mesmos arquivos.) Tj ET
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1 1 1 rg /F2 8.00 Tf 1 0 0 1 310.00 815.89 Tm (MANUAL OPERACIONAL | 7.4.0) Tj ET
@@ -751,19 +746,30 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 32 0 R >>
 endobj
 34 0 obj
-<< /Length 1924 >>
+<< /Length 3274 >>
 stream
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 758.00 Tm (5.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 758.00 Tm (Revise os avisos sobre linhas rejeitadas, pedidos sem informa\347\365es v\341lidas, quantidade de) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 743.09 Tm (registros inclu\355dos e atualizados.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 723.18 Tm (6.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 723.18 Tm (Se a consulta apresentar informa\347\343o desatualizada, use Atualizar dados ap\363s a importa\347\343o.) Tj ET
-BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 703.27 Tm (7.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 703.27 Tm (Em caso de falha parcial, n\343o repita sem conferir primeiro o resultado registrado.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 683.36 Tm (Importar novamente n\343o deve duplicar pedidos reconhecidos nem alterar a composi\347\343o de uma) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 668.45 Tm (designa\347\343o j\341 conclu\355da. Pedidos EM AN\301LISE, com pagamento pendente, cancelados ou) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 653.54 Tm (entregues n\343o devem ser considerados automaticamente eleg\355veis para separa\347\343o. A importa\347\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 638.63 Tm (de pedidos comerciais n\343o significa que todos aparecer\343o na lista di\341ria de Produ\347\343o.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 758.00 Tm (A importa\347\343o \351 uma atualiza\347\343o da base compartilhada de pedidos, utilizada por diferentes \341reas) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 743.09 Tm (do portal, e n\343o apenas um procedimento para cadastrar uma DEV/TRC.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 721.18 Tm (1.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 721.18 Tm (Acesse Produ\347\343o > Importa\347\343o ou a op\347\343o correspondente de atualiza\347\343o da base em) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 706.27 Tm (Solicita\347\365es.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 686.36 Tm (2.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 686.36 Tm (Utilize os relat\363rios Completo e Rotas da mesma extra\347\343o, nas vers\365es aceitas pela tela.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 666.45 Tm (3.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 666.45 Tm (Confira se os arquivos correspondem \340s lojas autorizadas e se est\343o \355ntegros antes de enviar.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 646.54 Tm (4.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 646.54 Tm (Execute a importa\347\343o e aguarde a mensagem de conclus\343o.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 626.63 Tm (5.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 626.63 Tm (Revise os avisos sobre linhas rejeitadas, pedidos sem informa\347\365es v\341lidas, quantidade de) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 611.72 Tm (registros inclu\355dos e atualizados.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 591.81 Tm (6.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 591.81 Tm (Se a consulta apresentar informa\347\343o desatualizada, use Atualizar dados ap\363s a importa\347\343o.) Tj ET
+BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 571.90 Tm (7.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 571.90 Tm (Em caso de falha parcial, n\343o repita sem conferir primeiro o resultado registrado.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 551.99 Tm (Importar novamente n\343o deve duplicar pedidos reconhecidos nem alterar a composi\347\343o de uma) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 537.08 Tm (designa\347\343o j\341 conclu\355da. Pedidos EM AN\301LISE, com pagamento pendente, cancelados ou) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 522.17 Tm (entregues n\343o devem ser considerados automaticamente eleg\355veis para separa\347\343o. A importa\347\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 507.26 Tm (de pedidos comerciais n\343o significa que todos aparecer\343o na lista di\341ria de Produ\347\343o.) Tj ET
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1 1 1 rg /F2 8.00 Tf 1 0 0 1 310.00 815.89 Tm (MANUAL OPERACIONAL | 7.4.0) Tj ET
@@ -1772,51 +1778,51 @@ xref
 0000055241 00000 n 
 0000061779 00000 n 
 0000061923 00000 n 
-0000068251 00000 n 
-0000068395 00000 n 
-0000075826 00000 n 
-0000075970 00000 n 
-0000077946 00000 n 
-0000078090 00000 n 
-0000085139 00000 n 
-0000085283 00000 n 
-0000088600 00000 n 
-0000088744 00000 n 
-0000095188 00000 n 
-0000095332 00000 n 
-0000097024 00000 n 
-0000097168 00000 n 
-0000101725 00000 n 
-0000101869 00000 n 
-0000104295 00000 n 
-0000104439 00000 n 
-0000110395 00000 n 
-0000110539 00000 n 
-0000119306 00000 n 
-0000119450 00000 n 
-0000124759 00000 n 
-0000124903 00000 n 
-0000129641 00000 n 
-0000129785 00000 n 
-0000136273 00000 n 
-0000136417 00000 n 
-0000143889 00000 n 
-0000144033 00000 n 
-0000151479 00000 n 
-0000151623 00000 n 
-0000158929 00000 n 
-0000159073 00000 n 
-0000161614 00000 n 
-0000161758 00000 n 
-0000168325 00000 n 
-0000168469 00000 n 
-0000175138 00000 n 
-0000175282 00000 n 
-0000176043 00000 n 
-0000176187 00000 n 
-0000176237 00000 n 
+0000068028 00000 n 
+0000068172 00000 n 
+0000075508 00000 n 
+0000075652 00000 n 
+0000078978 00000 n 
+0000079122 00000 n 
+0000086171 00000 n 
+0000086315 00000 n 
+0000089632 00000 n 
+0000089776 00000 n 
+0000096220 00000 n 
+0000096364 00000 n 
+0000098056 00000 n 
+0000098200 00000 n 
+0000102757 00000 n 
+0000102901 00000 n 
+0000105327 00000 n 
+0000105471 00000 n 
+0000111427 00000 n 
+0000111571 00000 n 
+0000120338 00000 n 
+0000120482 00000 n 
+0000125791 00000 n 
+0000125935 00000 n 
+0000130673 00000 n 
+0000130817 00000 n 
+0000137305 00000 n 
+0000137449 00000 n 
+0000144921 00000 n 
+0000145065 00000 n 
+0000152511 00000 n 
+0000152655 00000 n 
+0000159961 00000 n 
+0000160105 00000 n 
+0000162646 00000 n 
+0000162790 00000 n 
+0000169357 00000 n 
+0000169501 00000 n 
+0000176170 00000 n 
+0000176314 00000 n 
+0000177075 00000 n 
+0000177219 00000 n 
+0000177269 00000 n 
 trailer
 << /Size 74 /Root 72 0 R /Info 73 0 R >>
 startxref
-176369
+177401
 %%EOF
