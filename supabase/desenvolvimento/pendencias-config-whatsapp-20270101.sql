@@ -153,7 +153,7 @@ BEGIN
   IF r->>'ok'<>'true' OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.bigmais_dev_pendencias_central_v1('contatos_setor','{}')) x WHERE x->>'id'=l AND x->>'telefone'='5533000000000') THEN RAISE EXCEPTION 'Contato não retornado';END IF;
   negado:=false;BEGIN PERFORM public.bigmais_dev_pendencias_central_v1('salvar_contato_setor',jsonb_build_object('loja',l,'telefone','123'));EXCEPTION WHEN OTHERS THEN negado:=true;END;
   IF NOT negado THEN RAISE EXCEPTION 'Telefone inválido aceito'; END IF;
-  UPDATE bigmais_exp.acessos_auth_exp SET perfil='atendimento',tipo_acesso='operacional',acoes=ARRAY['consultar_pedidos_producao','gerenciar_pendencias_producao']::text[] WHERE auth_id=u;
+  UPDATE bigmais_exp.acessos_auth_exp SET perfil='atendimento',acoes=ARRAY['consultar_pedidos_producao','gerenciar_pendencias_producao']::text[] WHERE auth_id=u;
   negado:=false;BEGIN PERFORM public.bigmais_dev_pendencias_central_v1('contatos_setor','{}');EXCEPTION WHEN insufficient_privilege THEN negado:=true;END;
   IF NOT negado THEN RAISE EXCEPTION 'Operacional acessou configuração'; END IF;
   negado:=false;BEGIN PERFORM public.bigmais_dev_pendencias_central_v1('salvar_contato_setor',jsonb_build_object('loja',l,'telefone','5533000000000'));EXCEPTION WHEN insufficient_privilege THEN negado:=true;END;
