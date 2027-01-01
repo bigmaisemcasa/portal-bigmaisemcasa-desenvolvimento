@@ -181,7 +181,7 @@ Utilize filtros por período, colaborador e loja. **Gerar relatório do filtro**
 5. A opção **Reabrir competência** depende de autorização e deve ser utilizada apenas com justificativa e procedimento interno.
 6. Na etapa de encaminhamento ao financeiro, confirme o relatório e o destinatário antes da ação de envio/registro.
 
-**Minhas entregas** é a consulta individual do colaborador autorizado. Ela não concede acesso aos lançamentos dos demais. No ambiente de desenvolvimento, entre com seu usuário e senha pelo portal. A consulta por nome e chapa foi desativada. Caso não possua acesso individual, solicite a habilitação ao responsável do setor. Não compartilhe suas credenciais.
+**Minhas entregas** é a consulta individual do colaborador autorizado. Ela não concede acesso aos lançamentos dos demais.
 
 ### Equipe, cargos e tarifas
 As opções **Funcionários e tarifas**, **Entregadores e tarifas** e cadastros relacionados permitem revisar vínculos e valores históricos. Antes de alterar uma tarifa, confirme a competência em que ela deverá produzir efeito. Não utilize alterações cadastrais para reescrever sem conferência valores de fechamento anterior.
