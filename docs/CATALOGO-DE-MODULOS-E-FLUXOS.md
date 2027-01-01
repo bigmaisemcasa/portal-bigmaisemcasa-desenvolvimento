@@ -116,7 +116,9 @@ A frequência da integração é definida pelos acionadores do Google Apps Scrip
 ### Pendências de substituição (exclusivo DEV)
 
 - `producao/painel-ui.mjs`: botão nos detalhes do pedido autorizado; carrega o módulo somente ao clicar.
-- `producao/pendencias/staff.mjs`: seleção de itens reais, consulta de SKU, valores confirmados, emissão e histórico.
+- `producao/pendencias/central.mjs`: fila paginada, filtros, busca direta, editor por pedido e atualização manual.
+- `producao/pendencias/central-regras.mjs`: correspondência exata de SKUs em texto, data de Brasília, sem rede.
+- `producao/pendencias/staff.mjs`: candidatos pré-selecionados, seleção de itens reais, busca de catálogo, OCR local quando disponível, valores confirmados, emissão e histórico.
 - `producao/pendencias/index.html`, `cliente.mjs`, `pendencias.css`: página de aceite de homologação e apresentação.
 - `producao/pendencias/valores.mjs`: totais em centavos, compartilhados entre atendimento e cliente; sem consultas adicionais.
 - `supabase/desenvolvimento/pendencias-teste-v1.sql`: armazenamento independente, autorização Admin/loja, expiração e aceite transacional; somente banco experimental. Complemento `pendencias-teste-v1-seguranca-20270101.sql`: validação de sessão, vínculo de pedido e resposta idempotente; testes transacionais.

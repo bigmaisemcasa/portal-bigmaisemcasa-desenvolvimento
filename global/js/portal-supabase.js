@@ -406,7 +406,8 @@ function contextoValido(d) {
     permissions &&
     (permissions.producao_catalogo !== validado.producao_catalogo ||
       permissions.colaboradores_catalogo !== validado.colaboradores_catalogo ||
-      permissions.dashboard_catalogo !== validado.dashboard_catalogo)
+      permissions.dashboard_catalogo !== validado.dashboard_catalogo ||
+      permissions.pendencias_catalogo !== validado.pendencias_catalogo)
   )
     throw Error('Catálogo de permissões atualizado. Entre novamente.');
   acGroups = grupos;
@@ -8025,11 +8026,15 @@ const producaoAbas615 = [
   ['acougue','producaoAcougueGestao'],
   ['pendencias','producaoPendenciasDev'],
 ];
+function podeGerenciarPendenciasDev() {
+  return !!token && !minMode && temAcao('consultar_pedidos_producao') &&
+    (permissions?.perfil === 'admin' || (permissions?.pendencias_catalogo === 'v1' && temAcao('gerenciar_pendencias_producao')));
+}
 function producaoAbasPermitidas() {
   if (!token || minMode) return [];
   const abas=portalAbasProducaoAutorizadas(permissions, acRoot54());
   if (abas.includes('designacoes')) abas.push('acougue');
-  if (abas.includes('painel') && permissions?.perfil === 'admin' && temAcao('consultar_pedidos_producao')) abas.push('pendencias');
+  if (abas.includes('painel') && podeGerenciarPendenciasDev()) abas.push('pendencias');
   return abas;
 }
 function producaoAba615(modo) {
@@ -8210,7 +8215,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
       if (!atual()) return;
       diaProducaoAbertaV1 = diaProducaoV1();
       const exigir = () => {
-        if (!atual() || permissions?.perfil !== 'admin' || !temAcao('consultar_pedidos_producao')) throw Error('Acesso não autorizado.');
+        if (!atual() || !podeGerenciarPendenciasDev()) throw Error('Acesso não autorizado.');
       };
       const rpc = async (p_acao,p_dados={}) => {
         exigir();
@@ -8290,8 +8295,8 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
       previaProducaoFecharV1 = m.abrirPainelProducao({
         ...opcoes,
         navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null,
-        consultarPendencias: permissions?.perfil === 'admin' && temAcao('consultar_pedidos_producao') ? async (p_acao,p_pedido,p_dados) => {
-          if (!atual() || !token || permissions?.perfil !== 'admin' || !temAcao('consultar_pedidos_producao')) throw Error('Acesso não autorizado.');
+        consultarPendencias: podeGerenciarPendenciasDev() ? async (p_acao,p_pedido,p_dados) => {
+          if (!atual() || !podeGerenciarPendenciasDev()) throw Error('Acesso não autorizado.');
           const {data} = await post('/rest/v1/rpc/bigmais_dev_pendencias_staff_v1',{p_acao,p_pedido,p_dados},true);
           if (!atual()) throw Error('Sessão indisponível.');
           return data;

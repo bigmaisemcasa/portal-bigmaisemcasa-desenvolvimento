@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Central de Pendências (DEV)
+- Nova aba de Produção, fila por data/loja/situação paginada, busca direta por número, candidatos do coletor convencional, seleção por texto e OCR nativo opcional, busca de sugestões e conferência de valores.
+- Permissão específica de gestão, dependente de consulta de pedidos, com escopo por loja; Admin mantém acesso, perfis operacionais só recebem mediante concessão explícita. Sem polling, alteração de pedidos ou envio a clientes reais.
+- Manual, ajuda, catálogo, testes e migrações com reversão atualizados.
+
 ## 01/01/2027 — Retomada de pendências de pedidos (DEV)
 - Sessão Admin verificada no banco, vínculo de pedido ativo obrigatório para o link, idempotência de resposta sem substituir escolhas anteriores. Testes transacionais com rollback de todos os registros de ensaio.
 - Conferência de valores em centavos na emissão, na página móvel e no histórico; aviso ao descartar seleção, proteção contra envio repetido, cache dos módulos atualizado. Manual, ajuda e arquitetura revisados. Não publicar em produção nem enviar links reais.
