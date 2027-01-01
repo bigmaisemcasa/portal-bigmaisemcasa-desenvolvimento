@@ -8235,7 +8235,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
       previaProducaoFecharV1=m.abrirConferencia({host:$('producaoConteudo615'),atual,rpc,lojas:permissions?.lojas||[],navegacaoInicial:navegacao||navegacaoProducaoV1.get(modo)||null});status.textContent='';return;
     }
     if (modo === 'pendencias') {
-      const m = await import('../../producao/pendencias/central.mjs?v=20270101-operacao-r2');
+      const m = await import('../../producao/pendencias/central.mjs?v=20270101-consulta-publica');
       if (!atual()) return;
       diaProducaoAbertaV1 = diaProducaoV1();
       const exigir = () => {
@@ -8314,7 +8314,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-operacao-20270101');
+      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-consulta-20270101');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({
         ...opcoes,
@@ -8443,7 +8443,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=dev-coletor-paridade-sync-20261229');
+    const m = await import('../../producao/coletor-ui.mjs?v=dev-preferencia-20270101');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,

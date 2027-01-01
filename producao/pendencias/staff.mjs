@@ -1,3 +1,4 @@
+import {preferenciaTrocaRotulo} from './preferencia.mjs?v=20270101';
 // O resumo compartilhado apresenta escolhas e _observacoes sem repetir o histórico.
 import {resumoSolicitacao} from './operacao-ui.mjs?v=20270101-operacao';
 import {numeroWhatsApp,linkWhatsApp,convitePendencias} from './operacao-regras.mjs?v=20270101-operacao';
@@ -107,7 +108,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
     temRascunho=()=>false;
     if(linkId&&!d.historico.some(h=>String(h.id)===linkId&&h.estado==='aguardando')){linkId=null;linkArea.replaceChildren();}
     content.replaceChildren();
-    content.append(el('h3','Pedido #'+d.pedido+' · Loja '+d.loja),el('p','Situação: '+(d.status||'—')+' · Preferência: '+(d.preferencia||'Não informada'),'pend-nota'));
+    content.append(el('h3','Pedido #'+d.pedido+' · Loja '+d.loja),el('p','Situação: '+(d.status||'—')+' · Preferência: '+preferenciaTrocaRotulo(d.preferencia),'pend-nota'));
     const history=el('section',null,'pend-historico-compacto');
     const refresh=button('Atualizar respostas',()=>{if(descartar())run(load);});
     const header=el('div',null,'pend-editor-topo');header.append(el('h3','Sugestões e respostas'),refresh);history.append(header);

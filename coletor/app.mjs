@@ -1,6 +1,6 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
 import { abrirAcougue } from '../producao/acougue-ui.mjs?v=dev-consumo-20270101';
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=dev-coletor-paridade-sync-20261229';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=dev-preferencia-20270101';
 import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=dev-consumo-20270101';
 const BASE = 'https://lnvasplogizmwksncqhs.supabase.co',
   KEY = 'sb_publishable_G0evilg_wK4-Plt52KQYtA_BJ-PbVgk',

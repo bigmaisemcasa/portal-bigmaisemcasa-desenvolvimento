@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Consulta independente de pendências e preferência (DEV)
+- Consulta pública de decisões de produto por pedido exato, sem login, com janela operacional, limite de requisições e projeção mínima; sem dados pessoais ou observações. Preferência ausente/desconhecida passa a Entre em contato inclusive no coletor e pedidos complementares. Sem alterações nos pedidos oficiais.
+
 ## 01/01/2027 — Operação compacta e conferência (DEV)
 - Importação em janela, fila com Ver, resumo por decisão paginado, editor paginado, envio WhatsApp com prazo, telefone da importação atual, contato do setor por loja, retorno após resposta e recuperação cifrada de links vigentes. Links antigos precisam de rotação explícita. Conferência somente leitura por sessão/loja e permissões existentes. Sem consultas periódicas ou alterações de pedido.
 

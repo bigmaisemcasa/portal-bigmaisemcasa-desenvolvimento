@@ -1,5 +1,5 @@
 import {lerCapturaBackoffice,lojaDaCaptura} from './importar-backoffice.mjs?v=20270101';
-import { abrirPendencias } from './staff.mjs?v=20270101-operacao';
+import { abrirPendencias } from './staff.mjs?v=20270101-preferencia';
 import { dataBrasilia } from './central-regras.mjs?v=20270101';
 
 const el=(tag,text,cls)=>{

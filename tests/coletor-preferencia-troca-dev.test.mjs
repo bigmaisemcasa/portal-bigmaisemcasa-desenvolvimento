@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {preferenciaTroca,sugestaoPermitida,sugestaoParaBaixa} from '../producao/coletor-ui.mjs';
 test('preferência do pedido é explícita e desconhecido não significa autorizado',()=>{
- assert.equal(preferenciaTroca({opcao_troca:'CANCELAR'}).rotulo,'Cancelar item');
- assert.equal(preferenciaTroca({opcao_troca:'TROCAR'}).rotulo,'Troca autorizada');
- assert.equal(preferenciaTroca({opcao_troca:'LIGAR'}).rotulo,'Entrar em contato');
- assert.equal(preferenciaTroca({}).codigo,'');
+ assert.equal(preferenciaTroca({opcao_troca:'CANCELAR'}).rotulo,'Cancelar o item');
+ assert.equal(preferenciaTroca({opcao_troca:'TROCAR'}).rotulo,'Autorizado');
+ assert.equal(preferenciaTroca({opcao_troca:'LIGAR'}).rotulo,'Entre em contato');
+ assert.equal(preferenciaTroca({}).codigo,'LIGAR');
  assert.equal(sugestaoPermitida({opcao_troca:'CANCELAR'}),false);
  assert.equal(sugestaoPermitida({opcao_troca:'LIGAR'}),true);
 });
