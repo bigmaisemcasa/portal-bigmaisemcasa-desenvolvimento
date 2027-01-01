@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { criarResumoHistoricoAcougue } from '../producao/acougue-ui.mjs';
+import { criarResumoHistoricoAcougue, intervaloConsultaAcougue, consultaAutomaticaAcougue } from '../producao/acougue-ui.mjs';
 
 const ler = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
 function fixture() {
@@ -22,14 +22,14 @@ function fixture() {
     encerrar: () => { ativo = false; } };
 }
 
-test('fila a cada 20s não repete histórico entre consultas de um minuto', async () => {
+test('fila a cada 20s consulta histórico informativo a cada três minutos', async () => {
   const f = fixture();
   for (let i = 0; i < 180; i++) {
     const r = await f.resumo.atualizar();
     assert.deepEqual(r.totais, { preparados: 1, faltas: 1, recusas: 0 });
     f.avancar(20000);
   }
-  assert.equal(f.chamadas.length, 60);
+  assert.equal(f.chamadas.length, 20);
 });
 test('atualização manual e mutação confirmada forçam histórico', async () => {
   const f = fixture();
@@ -47,7 +47,7 @@ test('falha não exibe totais como zero nem mantém totais desconfirmados', asyn
   await f.resumo.atualizar();
   assert.equal(f.chamadas.length, 2);
   f.falhar(false);
-  f.avancar(60000);
+  f.avancar(180000);
   assert.ok(await f.resumo.atualizar());
 });
 test('virada de dia em Brasília invalida os números anteriores', async () => {
@@ -84,7 +84,7 @@ test('resposta em trânsito não restaura dados após invalidação', async () =
 test('tablet preserva consulta da fila e revalidação, separa o histórico e não altera o coletor comum', () => {
   const ui = ler('producao/acougue-ui.mjs'), app = ler('coletor/app.mjs');
   const offline = ler('coletor/offline.mjs');
-  assert.match(ui, /setInterval\(reconectar,20000\)/);
+  assert.match(ui, /setInterval\(consultarPeriodicamente,30000\)/);
   const lerFila = ui.slice(ui.indexOf('async function ler(){'), ui.indexOf('async function carregar('));
   assert.match(lerFila, /request\('coletor_listar'/);
   assert.match(lerFila, /request\('acougue_avulsas'/);
@@ -96,16 +96,16 @@ test('tablet preserva consulta da fila e revalidação, separa o histórico e n�
   assert.match(offline, /somentePendencias = false/);
   assert.match(offline, /return vivo\(\) && \(!somentePendencias \|\| s.fila.length > 0\)/);
   assert.match(offline, /while \(deveSincronizar\(\)\)/);
-  assert.match(offline, /if \(deveSincronizar\(\)\) agendar\(s.fila.length \? 10000 : 30000\)/);
+  assert.match(offline, /if \(deveSincronizar\(\)\) agendar\(espera\)/);
   assert.match(offline, /reconciliar\(depois, e\) !== 'aplicado'/);
   assert.match(offline, /fila: s.fila.slice\(1\)/);
 });
 
 // Testa o ciclo real de criação e sincronização com adaptadores simulados.
 // Não substitui a validação de IndexedDB e da reconciliação física em aparelho.
-async function offlineSimulado({ somentePendencias, pendente = false, falhar = false, rede = true }) {
+async function offlineSimulado({ somentePendencias, pendente = false, falhar = false, rede = true, jaAplicado = false }) {
   const timers = new Map(), listeners = new Map(), chamadas = [], gravacoes = [];
-  let timerId = 0, aplicado = false, liberado = false;
+  let timerId = 0, aplicado = jaAplicado, liberado = false;
   const navegador = { locks: {}, onLine: rede };
   const entrada = { id: 'e1', op: 'coletor_baixar',
     dados: { designacao_id: 'd1', item_id: 'i1', quantidade: '1' } };
@@ -159,10 +159,10 @@ test('tablet sem pendências não consulta fila convencional nem agenda polling 
 test('coletor comum mantém consulta inicial e ciclo de atualização', async () => {
   const f = await offlineSimulado({ somentePendencias: false });
   assert.deepEqual(f.chamadas, ['coletor_listar']);
-  assert.equal(f.timers.values().next().value.ms, 30000);
+  assert.equal(f.timers.values().next().value.ms, 60000);
   await f.rodar();
   assert.equal(f.chamadas.length, 2);
-  assert.equal(f.timers.values().next().value.ms, 30000);
+  assert.equal(f.timers.values().next().value.ms, 60000);
   await f.fechar();
 });
 test('tablet com pendência concilia, confirma, persiste e interrompe polling vazio', async () => {
@@ -195,4 +195,53 @@ test('sem internet mantém pendência sem consultar servidor e tenta novamente a
   assert.equal(f.offline.pendentes(), 0);
   assert.equal(f.timers.size, 0);
   await f.fechar();
+});
+
+test('coletor comum reutiliza confirmação final sem nova consulta da fila vazia', async () => {
+  const f = await offlineSimulado({ somentePendencias: false, pendente: true });
+  await f.rodar();
+  assert.deepEqual(f.chamadas, ['coletor_listar', 'coletor_baixar', 'coletor_listar']);
+  assert.equal(f.offline.pendentes(), 0);
+  assert.equal(f.timers.values().next().value.ms, 60000);
+  await f.fechar();
+});
+test('registro já aplicado é conciliado com uma leitura e sem nova mutação', async () => {
+  const f = await offlineSimulado({ somentePendencias: true, pendente: true, jaAplicado: true });
+  await f.rodar();
+  assert.deepEqual(f.chamadas, ['coletor_listar']);
+  assert.equal(f.offline.pendentes(), 0);
+  await f.fechar();
+});
+test('falhas consecutivas preservam fila e limitam espera a um minuto; reconexão é imediata', async () => {
+  const f = await offlineSimulado({ somentePendencias: true, pendente: true, falhar: true });
+  for (const ms of [10000, 20000, 40000, 60000, 60000]) {
+    await f.rodar();
+    assert.equal(f.offline.pendentes(), 1);
+    assert.equal(f.timers.values().next().value.ms, ms);
+  }
+  f.listeners.get('online')();
+  assert.equal(f.timers.values().next().value.ms, 0);
+  await f.rodar();
+  assert.equal(f.timers.values().next().value.ms, 10000);
+  await f.fechar();
+});
+
+test('fila vazia confirmada usa 60s e fila ativa, falhas ou bloqueios usam 30s', () => {
+  const vazio = { valido: true, rows: [], avulsas: [], bloqueadas: [] };
+  assert.equal(intervaloConsultaAcougue(vazio), 60000);
+  assert.equal(intervaloConsultaAcougue({...vazio, rows: [{finalizado_em: '2027-01-01'}]}), 60000);
+  for (const dados of [
+    {...vazio, valido: false},
+    {...vazio, rows: [{finalizado_em: null}]},
+    {...vazio, avulsas: [{situacao: 'PENDENTE'}]},
+    {...vazio, bloqueadas: ['1']},
+  ]) assert.equal(intervaloConsultaAcougue(dados), 30000);
+});
+test('consulta periódica não duplica leitura recente nem consulta em segundo plano', () => {
+  const estado = { agora: 60000, ultimaTentativa: 0, intervalo: 60000, visivel: true, online: true, ocupado: false };
+  assert.equal(consultaAutomaticaAcougue(estado), true);
+  assert.equal(consultaAutomaticaAcougue({...estado, ultimaTentativa: 1}), false);
+  assert.equal(consultaAutomaticaAcougue({...estado, intervalo: 30000, ultimaTentativa: 30000}), true);
+  for (const op of [{visivel:false}, {online:false}, {ocupado:true}])
+    assert.equal(consultaAutomaticaAcougue({...estado,...op}), false);
 });
