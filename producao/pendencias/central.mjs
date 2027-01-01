@@ -1,4 +1,5 @@
-import { abrirPendencias } from './staff.mjs?v=20270101-central';
+import {lerCapturaBackoffice,lojaDaCaptura} from './importar-backoffice.mjs?v=20270101';
+import { abrirPendencias } from './staff.mjs?v=20270101-backoffice';
 import { dataBrasilia } from './central-regras.mjs?v=20270101';
 
 const el=(tag,text,cls)=>{
@@ -37,7 +38,23 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
   const consultar=bot('Atualizar fila',()=>{pagina=0;void carregar();},'pend-primario');
   const hoje=bot('Hoje',()=>{dia.value=dataBrasilia();pagina=0;void carregar();});
   const grid=el('div',null,'pend-grid');grid.append(campo('Entrega / retirada',dia),campo('Loja',loja),campo('Situação',estado),consultar,hoje);
-  filtros.append(buscarForm,grid);
+  const importar=el('details',null,'pend-card');importar.open=true;
+  importar.append(el('summary','Importar JSON do Backoffice · v0.3'),el('p','Cole o JSON ou selecione o arquivo. Nada será gravado antes de gerar o link.','pend-nota'));
+  const texto=el('textarea');texto.rows=3;texto.maxLength=500000;texto.placeholder='Cole o JSON aqui';
+  const arquivo=el('input');arquivo.type='file';arquivo.accept='.json,application/json';
+  arquivo.onchange=async()=>{const f=arquivo.files?.[0];if(!f)return;try{if(f.size>500000)throw Error('Arquivo muito grande.');texto.value=await f.text();}catch(e){msg(e.message,true);}};
+  const preparar=bot('Importar e conferir',async()=>{
+    let alvo=null,captura=null;
+    await executar(async()=>{
+      captura=lerCapturaBackoffice(texto.value);
+      const pedidos=await rpc('buscar',{pedido:captura.pedido});
+      const encontrados=pedidos.filter(p=>lojaDaCaptura(p,captura.loja));
+      if(encontrados.length!==1)throw Error('Pedido/loja não localizado no DEV. Importe o pedido pela rotina oficial.');
+      alvo=encontrados[0];
+    });
+    if(alvo&&vivo()&&!ocupado)abrir(alvo,captura);
+  },'pend-primario');
+  importar.append(texto,arquivo,preparar);filtros.append(importar,buscarForm,grid);
   const buscaResultados=el('section',null,'pend-resultados');buscaResultados.hidden=true;
   const indicadores=el('div',null,'pend-indicadores'),registros=el('div'),paginacao=el('div',null,'pend-acoes');
   lista.append(el('h2','Central de Pendências'),el('p','TESTE DEV · Confira as faltas apontadas pelo coletor ou localize qualquer pedido importado. Não envie links a clientes reais.','pend-nota'),filtros,buscaResultados,indicadores,registros,paginacao);
@@ -50,10 +67,10 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
     try{await fn();}catch(e){msg(e?.message||'Consulta indisponível. Tente novamente.',true);}
     finally{ocupado=false;if(vivo()){filtros.disabled=false;root.removeAttribute('aria-busy');}}
   }
-  function abrir(p){
+  function abrir(p,captura=null){
     if(!vivo()||ocupado||editor)return;
     lista.hidden=true;detalhe.hidden=false;msg('Pedido #'+p.pedido+' · '+p.loja);
-    editor=abrirPendencias({host:detalhe,pedidoPk:p.pedido_pk,rpc:staffRpc,centralRpc:rpc,atual:vivo,
+    editor=abrirPendencias({host:detalhe,pedidoPk:p.pedido_pk,rpc:staffRpc,centralRpc:rpc,atual:vivo,captura,
       onClose:()=>{if(!vivo())return;editor=null;detalhe.hidden=true;lista.hidden=false;detalhe.replaceChildren();void carregar();}});
     detalhe.scrollIntoView({block:'start'});
   }

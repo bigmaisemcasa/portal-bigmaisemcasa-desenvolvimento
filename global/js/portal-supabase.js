@@ -8211,7 +8211,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
     // A central tem RPC própria, com verificação de sessão/loja no banco.
     // Não abre contexto, memória ou consultas dos outros módulos.
     if (modo === 'pendencias') {
-      const m = await import('../../producao/pendencias/central.mjs?v=20270101-central-r2');
+      const m = await import('../../producao/pendencias/central.mjs?v=20270101-backoffice');
       if (!atual()) return;
       diaProducaoAbertaV1 = diaProducaoV1();
       const exigir = () => {

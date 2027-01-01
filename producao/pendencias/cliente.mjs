@@ -1,4 +1,4 @@
-import { totalCentavos, totaisPendencias } from './valores.mjs?v=20270101';
+import { totalCentavos, totaisPendencias, alternativasDe } from './valores.mjs?v=20270101-backoffice';
 const API = 'https://lnvasplogizmwksncqhs.supabase.co/rest/v1/rpc/bigmais_dev_pendencias_cliente_v1';
 const KEY = 'sb_publishable_G0evilg_wK4-Plt52KQYtA_BJ-PbVgk';
 const aviso = document.getElementById('aviso');
@@ -50,27 +50,21 @@ function render(d) {
     enviar.disabled = !completos;
     const t = totaisPendencias(d.itens, choices);
     const original=t.original/100, substituicoes=t.substituicoes/100;
-    resumo.textContent = choices.size + ' de ' + d.itens.length + ' respondidos.' + (completos ? ' Itens originais: '+dinheiro(original)+' · Substituições escolhidas: '+dinheiro(substituicoes)+' · Diferença estimada: '+dinheiro(t.diferenca/100)+'. Valores apenas das pendências.' : '');
+    resumo.textContent = choices.size + ' de ' + d.itens.length + ' respondidos.' + (completos ? ' Itens originais: '+dinheiro(original)+' · Substituições escolhidas: '+dinheiro(substituicoes)+(t.outros?' · Outra alternativa solicitada; valor a confirmar':' · Diferença estimada: '+dinheiro(t.diferenca/100))+'. Valores apenas das pendências.' : '');
   };
   for (const i of d.itens) {
     const card=el('section',null,'pend-card');
     card.append(el('p','Produto indisponível','pend-tag'),el('h2',i.descricao),
       el('p','Quantidade pendente: '+quantidade(i.qtd)+' '+(i.unidade||'')+' · '+dinheiro(i.preco)+' por '+(i.unidade||'unidade')),
       el('p','Valor dos itens pendentes: '+dinheiro(total(i))));
-    if (i.sugestao) {
-      const s=i.sugestao, box=el('div',null,'pend-sug');
-      box.append(el('h3','Sugestão de substituição'),el('p',s.descricao),
-        el('p',quantidade(s.qtd)+' '+(s.unidade||'')+' · '+dinheiro(s.preco)+' por '+(s.unidade||'unidade')),
-        el('p','Total sugerido: '+dinheiro(total(s))));
-      card.append(box);
-    } else card.append(el('p','Sem sugestão disponível.','pend-nota'));
-    const opcoes = i.sugestao ? [['aceitar','Aceitar substituição'],['retirar','Recusar e retirar quantidade pendente']] : [['retirar','Confirmar retirada da quantidade pendente']];
-    for (const [value,rotulo] of opcoes) {
-      const label=el('label',null,'pend-opcao'), input=el('input');
-      input.type='radio';input.name='item-'+i.id;input.value=value;input.required=true;
-      input.addEventListener('change',()=>{choices.set(String(i.id),value);sync();});
-      label.append(input,document.createTextNode(rotulo));card.append(label);
-    }
+    const alternativas=alternativasDe(i),opcoes=[];
+    for(const s of alternativas){const box=el('div',null,'pend-sug');box.append(el('h3','Alternativa · '+s.descricao),el('p',quantidade(s.qtd)+' '+(s.unidade||'')+' · '+dinheiro(s.preco)+' por '+(s.unidade||'unidade')),el('p','Total sugerido: '+dinheiro(total(s))));card.append(box);opcoes.push([Array.isArray(i.sugestoes)?'alternativa:'+s.sku:'aceitar','Aceitar '+s.descricao]);}
+    if(!alternativas.length)card.append(el('p','Sem sugestão disponível.','pend-nota'));
+    opcoes.push(['retirar','Recusar e retirar quantidade pendente'],['outro','Solicitar outro produto']);
+    const outro=el('textarea');outro.rows=2;outro.maxLength=240;outro.placeholder='Qual produto, marca ou tamanho prefere?';outro.hidden=true;outro.setAttribute('aria-label','Outra alternativa solicitada');
+    const id=String(i.id),atualizarOutro=()=>{const t=outro.value.trim();if(t.length>=3)choices.set(id,'outro:'+t);else choices.delete(id);sync();};
+    outro.addEventListener('input',atualizarOutro);
+    for(const [value,rotulo] of opcoes){const label=el('label',null,'pend-opcao'),input=el('input');input.type='radio';input.name='item-'+id;input.value=value;input.required=true;input.addEventListener('change',()=>{outro.hidden=value!=='outro';if(value==='outro')atualizarOutro();else{choices.set(id,value);sync();}});label.append(input,document.createTextNode(rotulo));card.append(label);}card.append(outro);
     campos.append(card);
   }
   form.append(campos,resumo,enviar,el('p','A escolha é definitiva neste link. Fretes, descontos e peso final podem alterar o total do pedido.','pend-nota'));
