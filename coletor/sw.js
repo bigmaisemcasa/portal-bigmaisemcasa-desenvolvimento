@@ -1,11 +1,12 @@
 // Cache exclusivo dos arquivos estáticos do coletor; nunca cacheia chamadas de autenticação/API.
-const CACHE = 'bigmais-coletor-dev-static-7.4.0-rc1-preferencia-20270101';
+const CACHE = 'bigmais-coletor-dev-static-7.4.0-rc1-isolamento-20270101';
 const ASSETS = [
   './index.html',
   './manifest.json',
+  '../global/js/pwa-entrada.js?v=20270101-isolamento',
   './acougue.html',
   './manifest-acougue.json',
-  './app.mjs?v=dev-preferencia-20270101',
+  './app.mjs?v=dev-isolamento-20270101',
   './orientacao.mjs?v=v7.2.5',
   './estilo.css?v=dev-coletor-paridade-sync-20261229',
   '../global/css/foco-formularios.css?v=v7.0.0',
@@ -53,6 +54,9 @@ self.addEventListener('fetch', (e) => {
   ) {
     const url = new URL(e.request.url);
     const destinoAcougue = new URL('./acougue.html',self.registration.scope);
+    const base = new URL('./',self.registration.scope).pathname;
+    const destinoColetor = new URL('./index.html',self.registration.scope).pathname;
+    if (![base,destinoColetor,destinoAcougue.pathname].includes(url.pathname)) return;
     if(url.pathname!==destinoAcougue.pathname&&url.searchParams.get('modo')==='acougue'){
       destinoAcougue.searchParams.set('modo','acougue');
       e.respondWith(Promise.resolve(Response.redirect(destinoAcougue.href,302)));return;

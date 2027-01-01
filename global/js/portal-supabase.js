@@ -7785,7 +7785,7 @@ $('ativar51Form').addEventListener('submit', async (e) => {
   }
 });
 $('minAtalho51').addEventListener('click', () => {
-  if (!busy) location.href = './entregas/motorista/index.html';
+  if (!busy) window.open('./entregas/motorista/index.html', '_blank', 'noopener,noreferrer');
 });
 function minPeriodo51() {
   return portalPeriodoAtualEntregaIndividual();

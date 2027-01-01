@@ -606,11 +606,17 @@ if ('serviceWorker' in navigator) {
     reg.addEventListener('updatefound', () => observar(reg.installing));
     mostrarAtualizacao();
     navigator.serviceWorker.addEventListener('controllerchange', mostrarAtualizacao);
-    window.addEventListener('online', () => { reg.update().catch(() => {}); mostrarAtualizacao(); });
+    let ultimaBuscaAtualizacao = 0;
+    function verificarAtualizacao() {
+      if (reg.waiting || Date.now() - ultimaBuscaAtualizacao < 60000) return;
+      ultimaBuscaAtualizacao = Date.now();
+      reg.update().catch(() => {});
+    }
+    window.addEventListener('online', () => { verificarAtualizacao(); mostrarAtualizacao(); });
     window.addEventListener('offline', mostrarAtualizacao);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        reg.update().catch(() => {});
+        verificarAtualizacao();
         mostrarAtualizacao();
       }
     });
