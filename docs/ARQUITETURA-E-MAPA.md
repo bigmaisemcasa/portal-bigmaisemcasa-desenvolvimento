@@ -84,3 +84,7 @@ Registrar dependências de importação, eventos globais, cache do service worke
 **Fluxos:** Produtos abre da tela inicial; consulta usa bigmais_exp_consultar_catalogo, cadastro usa bigmais_exp_produtos_cadastrar_v1; composição usa bigmais_exp_cestas_listar_v1, bigmais_exp_cestas_consultar_v1, bigmais_exp_cestas_gravar_v1; impressão só gera documento no navegador. Agenda detalha por bigmais_exp_agenda_participantes_v1, preservando as rotinas preexistentes de edição/cancelamento da agenda.
 
 **Validação para liberar:** autenticação, escopo por loja, permissão Admin/atendimento, cadastro real sem colidir com SKU/EAN existentes, versões de cesta concorrentes, layout responsivo, impressão física Argox (modelo ainda não recebido), regressão de PWA/coletor/produção, CI. Nenhum dado fictício deve ser criado.
+
+## Isolamento de aplicativos instaláveis
+
+Escopos do Portal e Coletor limitados à entrada index.html; Açougue à entrada acougue.html. As consultas e Minhas Entregas usam seus diretórios. IDs existentes preservados; manifesto legado de Entregas mantém o ID implícito anterior. Launch handler navigate-new quando suportado. A canonicalização mantém query/hash. Coletor e Açougue compartilham propositalmente o cache estático e a fila offline; nenhum armazenamento operacional é apagado. Extensão ZIP estática versionada em producao/pendencias/extensao, validada por SHA-256 durante a publicação.

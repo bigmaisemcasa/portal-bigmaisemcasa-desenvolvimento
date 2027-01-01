@@ -166,3 +166,6 @@
 .pendencias-cliente .pend-whats {display:block;padding:13px;margin:16px 0 8px;background:#197344;color:#fff;border-radius:9px;text-decoration:none;font-weight:700;}
 .pendencias-cliente .pend-revisao-lista summary {font-weight:700;color:#197344;margin:8px 0;}
 @media(max-width:560px){.pendencias-dev .pend-dialog{padding:12px;width:calc(100% - 12px);max-height:94dvh;}.pendencias-dev .pend-resumo-linha{grid-template-columns:1fr;gap:5px;}.pendencias-dev .pend-resumo-decisao{padding-left:9px;border-left:2px solid #dce8df;}.pendencias-dev .pend-editor-topo{flex-wrap:wrap;}.pend-central .pend-fila-item button{width:auto;}}
+
+.pendencias-dev .pend-download{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #cbd5d1;border-radius:7px;color:#17663c;font-size:.84rem;font-weight:600;text-decoration:none;background:#fff;}
+.pendencias-dev .pend-download:hover{text-decoration:underline;}

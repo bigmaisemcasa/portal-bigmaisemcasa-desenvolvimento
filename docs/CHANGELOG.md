@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Isolamento dos Apps e download da extensão (DEV)
+- Escopos e abertura independentes, links em outra janela, atualização menos repetitiva e cache estático coerente. Preserva dados offline. Download direto do ZIP 0.5 validado por hash.
+
 ## 01/01/2027 — Correção da consulta publicada e contato do setor (DEV)
 - Inclui consulta-pendencias no pacote Pages com validação explícita dos arquivos. Configurar WhatsApp na Central permite ao Admin salvar o contato por loja sem pedido ou link, usando a tabela de retorno existente. Sem consultas periódicas.
 

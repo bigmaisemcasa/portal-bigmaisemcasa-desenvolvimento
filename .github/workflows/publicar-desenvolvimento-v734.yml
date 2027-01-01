@@ -77,6 +77,8 @@ jobs:
           test -s _site/consulta-pendencias/index.html
           test -s _site/consulta-pendencias/consulta.js
           test -s _site/consulta-pendencias/estilo.css
+          test -s _site/producao/pendencias/extensao/bigmais-extensao-captura-teste-v0.5.zip
+          echo '881b7c19f4367f1bdcf6cdd8b2244b0c8677547486bdb2384833cbb4cf4987d3  _site/producao/pendencias/extensao/bigmais-extensao-captura-teste-v0.5.zip' | sha256sum -c -
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
