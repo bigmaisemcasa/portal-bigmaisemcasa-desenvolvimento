@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Pendências compactas e busca do cliente (DEV)
+- Quantidade proporcional editável quando ausente, inclusive peso, sem afirmar conversão física; quantidades capturadas preservadas. Editor compacto e seções secundárias recolhíveis.
+- Página móvel com logo institucional, um produto por etapa, opções compactas e busca explícita de descrição/SKU no departamento do item, limitada a oito resultados por link vigente. Nova opção é solicitação a conferir, sem preço ou estoque expostos.
+
 ## 01/01/2027 — Captura Backoffice e alternativas (DEV)
 - Importador JSON v0.3, validação de pedido/loja/SKU/unidade/quantidade, catálogo em lote, múltiplas alternativas por item e solicitação textual do cliente. Nenhuma alteração no pedido oficial.
 

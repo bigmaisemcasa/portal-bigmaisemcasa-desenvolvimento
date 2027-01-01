@@ -13,3 +13,16 @@ export function totaisPendencias(itens, escolhas = null) {
   }
   return {original, substituicoes, diferenca:substituicoes-original,...(outros?{outros}:{})};
 }
+
+// Referência comercial proporcional, não conversão física entre unidade e peso.
+// Quantidade explícita permanece intacta; o atendimento pode ajustar a estimativa.
+export function quantidadeProporcional(falta,unidade,informada=null){
+  if(informada!==null&&informada!==undefined&&informada!=='')return informada;
+  const q=Number(falta);
+  if(!Number.isFinite(q)||q<=0||q>10000)return '';
+  return ['UN','UNIDADE','UNIDADES'].includes(String(unidade).trim().toUpperCase())?Math.ceil(q):Math.round(q*1000)/1000;
+}
+export function unidadeExibicao(u){
+  const s=String(u||'').trim().toUpperCase();
+  return ['PESO','KG','QUILO','QUILOGRAMA'].includes(s)?'kg':['UN','UNIDADE','UNIDADES'].includes(s)?'un.':s||'un. de venda';
+}

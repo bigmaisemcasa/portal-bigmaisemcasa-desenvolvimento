@@ -48,3 +48,54 @@
 .pendencias-dev .pend-estado-expirado,.pendencias-dev .pend-estado-cancelado { background:#fce8ec; color:#9f1744; }
 .pendencias-dev .pend-resultados { border:1px solid #dce0e5; border-radius:12px; padding:12px; margin-top:12px; }
 @media(max-width:520px){.pendencias-dev .pend-busca {grid-template-columns:1fr;} .pendencias-dev .pend-fila-item button {width:100%;}}
+
+/* Revisão compacta: identidade institucional, fluxo móvel e edição por exceção. */
+.pendencias-cliente {background:#f5f6f5;font:15px/1.45 system-ui,sans-serif;}
+.pendencias-cliente main {max-width:500px;padding:12px;}
+.pendencias-cliente .pend-cab {display:flex;align-items:center;gap:14px;background:#fff;color:#20242b;border-radius:12px;padding:12px 14px;border-bottom:4px solid var(--pend-vermelho);margin-bottom:12px;box-shadow:0 2px 8px #192a1c0c;}
+.pendencias-cliente .pend-logo {width:104px;max-height:62px;object-fit:contain;}
+.pendencias-cliente .pend-cab h1 {font-size:1.25rem;margin:0 0 3px;}
+.pendencias-cliente .pend-cab span {color:#4a5562;font-size:.78rem;}
+.pendencias-cliente #aviso {font-size:.8rem;color:#4a5562;margin:0 0 10px;}
+.pendencias-cliente .pend-progresso {font-size:.8rem;font-weight:700;margin:0 0 5px;}
+.pendencias-cliente progress {display:block;width:100%;height:7px;accent-color:var(--pend-verde);margin-bottom:12px;}
+.pendencias-cliente .pend-cliente-item {padding:14px;margin:0 0 10px;}
+.pendencias-cliente .pend-cliente-item h2 {font-size:1.12rem;line-height:1.3;margin:0 0 5px;}
+.pendencias-cliente .pend-tag {margin:0 0 4px;}
+.pendencias-cliente .pend-original {font-size:.86rem;color:#525b61;margin-bottom:12px;}
+.pendencias-cliente .pend-subtitulo {font-size:.85rem;color:#197344;margin:0 0 5px;}
+.pendencias-cliente .pend-opcao {display:flex;align-items:center;gap:9px;padding:10px;margin:6px 0;min-height:44px;background:white;border-color:#d2d9d3;}
+.pendencias-cliente .pend-opcao-aceitar {border-left:3px solid var(--pend-verde);}
+.pendencias-cliente .pend-opcao:has(:checked) {background:#eaf6ef;border-color:var(--pend-verde);}
+.pendencias-cliente .pend-opcao input {flex:none;margin:0;min-width:18px;min-height:18px;}
+.pendencias-cliente .pend-opcao-texto {display:grid;gap:3px;overflow-wrap:anywhere;}
+.pendencias-cliente .pend-opcao-texto strong {font-size:.9rem;}
+.pendencias-cliente .pend-opcao-texto small {font-size:.77rem;color:#4a5562;}
+.pendencias-cliente .pend-opcao-curta strong {font-weight:600;}
+.pendencias-cliente .pend-outro {padding:8px 0 0;}
+.pendencias-cliente .pend-busca-cliente {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:0 0 6px;}
+.pendencias-cliente input:not([type=radio]),.pendencias-cliente textarea {font-size:16px;}
+.pendencias-cliente .pend-busca-cliente-resultados {display:grid;gap:4px;margin-bottom:6px;}
+.pendencias-cliente .pend-produto-encontrado {text-align:left;padding:8px;font-size:.83rem;}
+.pendencias-cliente .pend-cliente-nav {display:flex;gap:8px;}
+.pendencias-cliente .pend-cliente-nav button {min-height:46px;}
+.pendencias-cliente .pend-cliente-nav .pend-primario {flex:1;}
+.pendencias-cliente .pend-cliente-rodape {padding:8px 0 0;}
+.pendencias-cliente .pend-cliente-rodape .pend-nota {font-size:.75rem;margin:8px 0;}
+.pendencias-cliente .pend-total {font-size:.86rem;}
+.pend-editor {max-width:1000px;margin:auto;}
+.pend-editor .pend-editor-topo {display:flex;gap:12px;align-items:center;justify-content:space-between;}
+.pend-editor .pend-card {padding:12px;margin:8px 0;}
+.pend-editor .pend-item-titulo {font-weight:700;margin:0 0 4px;}
+.pend-editor .pend-item-editor .pend-sug {background:#f5faf6;border-color:#c8dfcf;color:#20242b;padding:10px;margin:8px 0;}
+.pend-editor .pend-ajuste,.pend-editor .pend-ferramentas {margin:7px 0;font-size:.86rem;}
+.pend-editor .pend-ajuste summary,.pend-editor .pend-ferramentas summary {color:#4a5562;font-weight:600;margin:0 0 6px;}
+.pend-editor .pend-alternativa-nome {font-weight:700;color:#197344;margin:0 0 6px;}
+.pend-editor .pend-origem {font-size:.85rem;color:#197344;font-weight:600;}
+.pend-editor .pend-grid label {font-size:.82rem;}
+.pend-editor .pend-grid input {margin-top:3px;}
+.pend-editor .pend-editor-rodape {background:#fff;border:1px solid #dce0e5;border-radius:10px;padding:12px;margin-top:12px;}
+.pend-editor .pend-editor-rodape .pend-total {font-size:.9rem;}
+.pend-editor .pend-editor-rodape .pend-primario {width:100%;}
+.pend-editor .pend-secundario {background:#f7f8f8;}
+@media(max-width:360px){.pendencias-cliente main{padding:8px}.pendencias-cliente .pend-logo{width:85px}.pendencias-cliente .pend-cab{gap:8px;padding:10px}.pendencias-cliente .pend-cliente-item{padding:10px}}

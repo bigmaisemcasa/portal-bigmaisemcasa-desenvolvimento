@@ -1,5 +1,5 @@
 import {lerCapturaBackoffice,lojaDaCaptura} from './importar-backoffice.mjs?v=20270101';
-import { abrirPendencias } from './staff.mjs?v=20270101-backoffice';
+import { abrirPendencias } from './staff.mjs?v=20270101-compacto';
 import { dataBrasilia } from './central-regras.mjs?v=20270101';
 
 const el=(tag,text,cls)=>{
@@ -16,7 +16,7 @@ const rotulos={todos:'Todas',a_tratar:'A tratar',aguardando:'Aguardando cliente'
 const data=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):String(s||'—');
 
 export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegacaoInicial=null}){
-  const css=new URL('./pendencias.css?v=20270101-central',import.meta.url).href;
+  const css=new URL('./pendencias.css?v=20270101-compacto',import.meta.url).href;
   if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(x=>x.href===css)){
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
   }
@@ -39,7 +39,7 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
   const hoje=bot('Hoje',()=>{dia.value=dataBrasilia();pagina=0;void carregar();});
   const grid=el('div',null,'pend-grid');grid.append(campo('Entrega / retirada',dia),campo('Loja',loja),campo('Situação',estado),consultar,hoje);
   const importar=el('details',null,'pend-card');importar.open=true;
-  importar.append(el('summary','Importar JSON do Backoffice · v0.3'),el('p','Cole o JSON ou selecione o arquivo. Nada será gravado antes de gerar o link.','pend-nota'));
+  importar.append(el('summary','Importar pendências do Backoffice'),el('p','Cole o JSON da extensão ou selecione o arquivo.','pend-nota'));
   const texto=el('textarea');texto.rows=3;texto.maxLength=500000;texto.placeholder='Cole o JSON aqui';
   const arquivo=el('input');arquivo.type='file';arquivo.accept='.json,application/json';
   arquivo.onchange=async()=>{const f=arquivo.files?.[0];if(!f)return;try{if(f.size>500000)throw Error('Arquivo muito grande.');texto.value=await f.text();}catch(e){msg(e.message,true);}};

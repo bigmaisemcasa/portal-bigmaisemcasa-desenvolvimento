@@ -1,4 +1,4 @@
-import { totalCentavos, totaisPendencias, alternativasDe } from './valores.mjs?v=20270101-backoffice';
+import { totalCentavos, totaisPendencias, alternativasDe, unidadeExibicao } from './valores.mjs?v=20270101-compacto';
 const API = 'https://lnvasplogizmwksncqhs.supabase.co/rest/v1/rpc/bigmais_dev_pendencias_cliente_v1';
 const KEY = 'sb_publishable_G0evilg_wK4-Plt52KQYtA_BJ-PbVgk';
 const aviso = document.getElementById('aviso');
@@ -36,43 +36,90 @@ function render(d) {
     aviso.textContent = 'Link indisponível, vencido ou cancelado. Entre em contato com a equipe.';
     return;
   }
-  aviso.textContent = 'Pedido #' + d.pedido + ' · Responda até ' + new Date(d.expira_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) + ' (Brasília).';
-  const form = el('form');
-  const campos = el('fieldset');
-  const choices = new Map();
-  let enviando=false;
-  const resumo = el('p',null,'pend-total');
-  resumo.setAttribute('aria-live','polite');
-  const enviar = el('button','Confirmar minhas escolhas','pend-primario');
-  enviar.type='submit';
-  const sync = () => {
-    const completos = choices.size === d.itens.length;
-    enviar.disabled = !completos;
-    const t = totaisPendencias(d.itens, choices);
-    const original=t.original/100, substituicoes=t.substituicoes/100;
-    resumo.textContent = choices.size + ' de ' + d.itens.length + ' respondidos.' + (completos ? ' Itens originais: '+dinheiro(original)+' · Substituições escolhidas: '+dinheiro(substituicoes)+(t.outros?' · Outra alternativa solicitada; valor a confirmar':' · Diferença estimada: '+dinheiro(t.diferenca/100))+'. Valores apenas das pendências.' : '');
-  };
-  for (const i of d.itens) {
-    const card=el('section',null,'pend-card');
-    card.append(el('p','Produto indisponível','pend-tag'),el('h2',i.descricao),
-      el('p','Quantidade pendente: '+quantidade(i.qtd)+' '+(i.unidade||'')+' · '+dinheiro(i.preco)+' por '+(i.unidade||'unidade')),
-      el('p','Valor dos itens pendentes: '+dinheiro(total(i))));
-    const alternativas=alternativasDe(i),opcoes=[];
-    for(const s of alternativas){const box=el('div',null,'pend-sug');box.append(el('h3','Alternativa · '+s.descricao),el('p',quantidade(s.qtd)+' '+(s.unidade||'')+' · '+dinheiro(s.preco)+' por '+(s.unidade||'unidade')),el('p','Total sugerido: '+dinheiro(total(s))));card.append(box);opcoes.push([Array.isArray(i.sugestoes)?'alternativa:'+s.sku:'aceitar','Aceitar '+s.descricao]);}
-    if(!alternativas.length)card.append(el('p','Sem sugestão disponível.','pend-nota'));
-    opcoes.push(['retirar','Recusar e retirar quantidade pendente'],['outro','Solicitar outro produto']);
-    const outro=el('textarea');outro.rows=2;outro.maxLength=240;outro.placeholder='Qual produto, marca ou tamanho prefere?';outro.hidden=true;outro.setAttribute('aria-label','Outra alternativa solicitada');
-    const id=String(i.id),atualizarOutro=()=>{const t=outro.value.trim();if(t.length>=3)choices.set(id,'outro:'+t);else choices.delete(id);sync();};
-    outro.addEventListener('input',atualizarOutro);
-    for(const [value,rotulo] of opcoes){const label=el('label',null,'pend-opcao'),input=el('input');input.type='radio';input.name='item-'+id;input.value=value;input.required=true;input.addEventListener('change',()=>{outro.hidden=value!=='outro';if(value==='outro')atualizarOutro();else{choices.set(id,value);sync();}});label.append(input,document.createTextNode(rotulo));card.append(label);}card.append(outro);
-    campos.append(card);
+  aviso.textContent='Pedido #'+d.pedido+' · Até '+new Date(d.expira_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
+  const form=el('form'),campos=el('fieldset'),choices=new Map(),cards=[];
+  let enviando=false,indice=0,buscando=0;
+  const progresso=el('p','','pend-progresso');progresso.setAttribute('aria-live','polite');
+  const barra=el('progress');barra.max=d.itens.length;barra.value=0;barra.setAttribute('aria-label','Produtos respondidos');
+  const resumo=el('p','','pend-total');
+  const anterior=el('button','Voltar'),proximo=el('button','Próximo','pend-primario'),enviar=el('button','Confirmar escolhas','pend-primario');
+  anterior.type=proximo.type='button';enviar.type='submit';
+  const nav=el('div',null,'pend-cliente-nav');nav.append(anterior,proximo,enviar);
+  function sync(){
+    const completos=choices.size===d.itens.length;
+    progresso.textContent='Produto '+(indice+1)+' de '+d.itens.length+' · '+choices.size+' respondidos';
+    barra.value=choices.size;
+    anterior.disabled=indice===0||enviando;
+    proximo.hidden=indice===d.itens.length-1;
+    proximo.disabled=!choices.has(String(d.itens[indice].id))||enviando||buscando>0;
+    enviar.hidden=indice!==d.itens.length-1;
+    enviar.disabled=!completos||enviando||buscando>0;
+    const t=totaisPendencias(d.itens,choices);
+    resumo.hidden=!completos;
+    resumo.textContent=completos?'Substituições escolhidas: aprox. '+dinheiro(t.substituicoes/100)+(t.outros?' · Outra opção a confirmar pela equipe.':' · Diferença estimada: '+dinheiro(t.diferenca/100)):'';
   }
-  form.append(campos,resumo,enviar,el('p','A escolha é definitiva neste link. Fretes, descontos e peso final podem alterar o total do pedido.','pend-nota'));
-  host.replaceChildren(form);sync();
+  function mostrar(n,scroll=true){
+    indice=n;cards.forEach((c,j)=>{c.hidden=j!==n;});sync();
+    if(scroll){form.scrollIntoView({block:'start'});cards[n].querySelector('h2')?.focus({preventScroll:true});}
+  }
+  anterior.onclick=()=>{if(indice>0)mostrar(indice-1);};
+  proximo.onclick=()=>{if(choices.has(String(d.itens[indice].id))&&indice<d.itens.length-1)mostrar(indice+1);};
+  for(const i of d.itens){
+    const card=el('section',null,'pend-card pend-cliente-item'),nome=el('h2',i.descricao);nome.tabIndex=-1;
+    card.append(el('p','Indisponível','pend-tag'),nome,el('p',quantidade(i.qtd)+' '+unidadeExibicao(i.unidade)+' em falta · '+dinheiro(total(i)),'pend-original'));
+    const id=String(i.id),outroBox=el('div',null,'pend-outro');outroBox.hidden=true;
+    const outro=el('textarea');outro.rows=2;outro.maxLength=240;outro.placeholder='Ex.: outra marca ou produto';outro.setAttribute('aria-label','Produto que você prefere');
+    const busca=el('input');busca.type='search';busca.maxLength=80;busca.placeholder='Buscar pelo nome ou SKU';busca.setAttribute('aria-label','Buscar produto');
+    const buscar=el('button','Buscar');buscar.type='button';
+    const resultados=el('div',null,'pend-busca-cliente-resultados'),statusBusca=el('p','','pend-nota');statusBusca.setAttribute('role','status');
+    const buscaLinha=el('div',null,'pend-busca-cliente');buscaLinha.append(busca,buscar);
+    let geracao=0;const cache=new Map();
+    const atualizarOutro=()=>{const t=outro.value.trim();if(t.length>=3)choices.set(id,'outro:'+t);else choices.delete(id);sync();};
+    outro.addEventListener('input',atualizarOutro);
+    busca.addEventListener('input',()=>{geracao++;resultados.replaceChildren();statusBusca.textContent='';});
+    async function consultar(){
+      const termo=busca.value.trim();if(termo.length<3){statusBusca.textContent='Digite pelo menos 3 caracteres.';return;}
+      if(buscar.disabled||enviando)return;
+      const g=++geracao;buscar.disabled=true;buscando++;sync();statusBusca.textContent='Buscando…';resultados.replaceChildren();
+      try{
+        const k=termo.toLowerCase();let r=cache.get(k);
+        if(!r){r=await rpc('buscar_produtos',{item_id:id,termo});if(r.estado==='ok'&&cache.size<12)cache.set(k,r);}
+        if(g!==geracao||outroBox.hidden||enviando)return;
+        if(r.estado!=='ok'||!Array.isArray(r.produtos)){statusBusca.textContent='Busca indisponível. Você pode descrever o produto.';return;}
+        statusBusca.textContent=r.produtos.length?'Selecione uma opção para solicitar.':'Nenhum produto encontrado. Descreva o que prefere.';
+        for(const p of r.produtos){
+          const bot=el('button',p.descricao,'pend-produto-encontrado');bot.type='button';
+          bot.onclick=()=>{outro.value=('SKU '+p.sku+' — '+p.descricao).slice(0,240);atualizarOutro();resultados.replaceChildren();statusBusca.textContent='Produto selecionado. A equipe confirmará disponibilidade e preço.';};
+          resultados.append(bot);
+        }
+      }catch{if(g===geracao)statusBusca.textContent='Não foi possível buscar. Descreva o produto abaixo.';}
+      finally{buscar.disabled=false;buscando--;sync();}
+    }
+    buscar.onclick=consultar;busca.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void consultar();}});
+    outroBox.append(buscaLinha,statusBusca,resultados,outro,el('p','Preço e disponibilidade serão confirmados pela equipe.','pend-nota'));
+    const alternativas=alternativasDe(i);
+    if(alternativas.length)card.append(el('h3','Escolha a substituição','pend-subtitulo'));
+    else card.append(el('p','Sem sugestão disponível','pend-nota'));
+    function opcao(value,t,sub=null,cls=''){
+      const label=el('label',null,'pend-opcao '+cls),input=el('input');input.type='radio';input.name='item-'+id;input.value=value;
+      const texto=el('span',null,'pend-opcao-texto');texto.append(el('strong',t));if(sub)texto.append(el('small',sub));
+      input.addEventListener('change',()=>{outroBox.hidden=value!=='outro';if(value==='outro')atualizarOutro();else{geracao++;choices.set(id,value);sync();}});
+      label.append(input,texto);card.append(label);
+    }
+    for(const s of alternativas){
+      const peso=unidadeExibicao(s.unidade)==='kg';
+      opcao(Array.isArray(i.sugestoes)?'alternativa:'+s.sku:'aceitar',s.descricao,dinheiro(s.preco)+' / '+unidadeExibicao(s.unidade)+' · '+(peso?'Peso e total estimados':'Total de referência')+': '+dinheiro(total(s)),'pend-opcao-aceitar');
+    }
+    opcao('retirar','Retirar do pedido',null,'pend-opcao-curta');
+    opcao('outro','Escolher outro produto',null,'pend-opcao-curta');
+    card.append(outroBox);campos.append(card);cards.push(card);
+  }
+  const rodape=el('div',null,'pend-cliente-rodape');rodape.append(resumo,nav,el('p','Valores aproximados. Peso, disponibilidade e valor final serão conferidos pela equipe.','pend-nota'));
+  form.append(progresso,barra,campos,rodape);host.replaceChildren(form);mostrar(0,false);
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if (enviando || choices.size!==d.itens.length || !confirm('Confirmar todas as escolhas?')) return;
-    enviando=true;campos.disabled=true;enviar.disabled=true;
+    if (enviando || choices.size!==d.itens.length || buscando>0 || !confirm('Confirmar todas as escolhas?')) return;
+    enviando=true;campos.disabled=true;sync();
     try {
       const result=await rpc('responder',Object.fromEntries(choices));
       if(result.estado==='respondido') concluir();
