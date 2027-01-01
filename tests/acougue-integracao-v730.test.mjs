@@ -71,7 +71,12 @@ test('campo de sugestão solicita teclado numérico e preserva códigos textuais
  configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
  const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
- assert.ok(app.includes('acougue-ui.mjs?v=dev-consumo-20270101'));assert.ok(html.includes('app.mjs?v=dev-preferencia-20270101'));assert.ok(sw.includes('acougue-ui.mjs?v=dev-consumo-20270101'));assert.ok(sw.includes('app.mjs?v=dev-preferencia-20270101'));
+ const moduloAcougue=app.match(/acougue-ui\.mjs\?v=[\w.-]+/)?.[0];
+ const moduloApp=html.match(/app\.mjs\?v=[\w.-]+/)?.[0];
+ assert.ok(moduloAcougue,'Módulo versionado do açougue');
+ assert.ok(moduloApp,'Módulo versionado do coletor');
+ assert.ok(sw.includes(moduloAcougue),'Cache inclui a versão importada do açougue');
+ assert.ok(sw.includes("'./"+moduloApp+"'"),'Cache inclui a versão carregada pelo coletor');
 });
 
 test('mapa consolidado mantém unidades explícitas e peso sem contagem da Maçã Gala',async()=>{
@@ -118,7 +123,10 @@ test('instalação independente e cache servem a entrada correta de cada aplicat
  assert.equal(a.orientation,undefined);assert.equal(c.orientation,'portrait-primary');
  const html=ler('coletor/acougue.html'),index=ler('coletor/index.html'),app=ler('coletor/app.mjs'),gestao=ler('producao/acougue-gestao.mjs');
  assert.ok(html.includes('href="./manifest-acougue.json"'));assert.ok(index.includes('href="./manifest.json"'));
- assert.ok(html.includes('app.mjs?v=dev-preferencia-20270101'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
+ const moduloApp=index.match(/app\.mjs\?v=[\w.-]+/)?.[0];
+ assert.ok(moduloApp,'Entrada do coletor referencia módulo versionado');
+ assert.equal(html.match(/app\.mjs\?v=[\w.-]+/)?.[0],moduloApp,'Tablet e coletor usam o mesmo módulo');
+ assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
  assert.ok(gestao.includes('./coletor/acougue.html?modo=acougue'));
  const handlers={},sw=ler('coletor/sw.js');
  assert.ok(sw.includes("'./acougue.html'"));assert.ok(sw.includes("'./manifest-acougue.json'"));
@@ -127,6 +135,9 @@ test('instalação independente e cache servem a entrada correta de cada aplicat
  assert.equal(await navegar('acougue.html?modo=acougue'),base+'acougue.html');
  assert.equal(await navegar('index.html'),base+'index.html');
  const legado=await navegar('index.html?modo=acougue');assert.equal(legado.status,302);assert.equal(legado.headers.get('location'),base+'acougue.html?modo=acougue');
+ let interceptado=false;
+ handlers.fetch({request:{url:base+'rota-inexistente.html',mode:'navigate',method:'GET'},respondWith:()=>{interceptado=true;}});
+ assert.equal(interceptado,false,'Não entregar HTML do coletor em rotas desconhecidas');
 });
 
 test('aguardar cliente nunca bloqueia itens do mesmo pedido nem novas designações',async()=>{
