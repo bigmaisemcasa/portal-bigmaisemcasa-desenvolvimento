@@ -13,7 +13,8 @@ test('totais em centavos preservam quantidades fracionadas e arredondamento por 
 });
 test('emissão e resposta usam totais comuns e protegem estado de envio',()=>{
   const staff=ler('producao/pendencias/staff.mjs'),cliente=ler('producao/pendencias/cliente.mjs');
-  for(const s of [staff,cliente])assert.match(s,/totaisPendencias.*valores\.mjs/);
+  assert.match(staff,/totaisPendencias.*valores\.mjs/);
+  assert.match(cliente,/alternativasDe.*valores\.mjs/); // Cliente não exibe totais de sugestão.
   assert.match(staff,/temRascunho/);assert.match(staff,/linkId.*estado==='aguardando'/);
   assert.match(cliente,/enviando \|\| choices/);assert.match(cliente,/ja_respondido/);
   assert.match(cliente,/hashchange/);

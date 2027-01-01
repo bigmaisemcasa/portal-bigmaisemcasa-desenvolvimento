@@ -26,7 +26,7 @@ function validNumber(input) {
   return input.value!==''&&Number.isFinite(n)&&n>=min&&n<=max&&Math.abs((n-min)/step-Math.round((n-min)/step))<1e-6;
 }
 export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose=null,captura=null}) {
-  const css = new URL('./pendencias.css?v=20270101-compacto',import.meta.url).href;
+  const css = new URL('./pendencias.css?v=20270101-profissional',import.meta.url).href;
   if (![...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href===css)) {
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
   }
@@ -89,6 +89,7 @@ export function abrirPendencias({host,pedidoPk,rpc,atual,centralRpc=null,onClose
         const descr=aceita?'ACEITO: '+aceita.descricao+' ('+aceita.sku+') · '+qty(aceita.qtd)+' '+(aceita.unidade||'')+' · '+money(aceita.preco)+' / unidade de venda':choice==='retirar'?'RETIRAR':String(choice||'').startsWith('outro:')?'SOLICITA OUTRO: '+choice.slice(6):'Sem resposta';
         if(!choice&&alternativasDe(i).length)box.append(el('p','Alternativas: '+alternativasDe(i).map(a=>a.sku+' · '+a.descricao).join(' / '),'pend-nota'));
         box.append(el('p',i.sku+' · '+i.descricao+' · '+qty(i.qtd)+' '+(i.unidade||'')+' → '+descr));
+        const obs=h.escolhas?._observacoes?.[String(i.id)];if(typeof obs==='string'&&obs.trim())box.append(el('p','Observação do cliente: '+obs,'pend-nota'));
       }
       if(h.estado==='aguardando'||h.estado==='respondido'){
         const op=h.estado==='aguardando'?'cancelar':'processar';

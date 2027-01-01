@@ -8211,7 +8211,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
     // A central tem RPC própria, com verificação de sessão/loja no banco.
     // Não abre contexto, memória ou consultas dos outros módulos.
     if (modo === 'pendencias') {
-      const m = await import('../../producao/pendencias/central.mjs?v=20270101-compacto');
+      const m = await import('../../producao/pendencias/central.mjs?v=20270101-profissional');
       if (!atual()) return;
       diaProducaoAbertaV1 = diaProducaoV1();
       const exigir = () => {
@@ -8290,7 +8290,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = fal
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-compacto-20270101');
+      const m = await import('../../producao/painel-ui.mjs?v=dev-pendencias-profissional-20270101');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({
         ...opcoes,

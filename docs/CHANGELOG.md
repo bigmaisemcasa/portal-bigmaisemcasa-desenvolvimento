@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Página profissional de resposta (DEV)
+- Identidade institucional, contagem regressiva local baseada no servidor, revisão final, preço por unidade/kg sem quantidade ou total da sugestão, busca orientada a semelhantes e aviso de disponibilidade. Observações opcionais por item persistidas no contrato existente e exibidas no histórico. Sem polling e sem modificação de pedidos oficiais.
+
 ## 01/01/2027 — Pendências compactas e busca do cliente (DEV)
 - Quantidade proporcional editável quando ausente, inclusive peso, sem afirmar conversão física; quantidades capturadas preservadas. Editor compacto e seções secundárias recolhíveis.
 - Página móvel com logo institucional, um produto por etapa, opções compactas e busca explícita de descrição/SKU no departamento do item, limitada a oito resultados por link vigente. Nova opção é solicitação a conferir, sem preço ou estoque expostos.

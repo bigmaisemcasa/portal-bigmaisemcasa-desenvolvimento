@@ -15,7 +15,7 @@ test('cliente: um item por etapa, logo local, busca por ação e alternativa nã
   const s=ler('producao/pendencias/cliente.mjs'),h=ler('producao/pendencias/index.html'),sql=ler('supabase/desenvolvimento/pendencias-busca-cliente-20270101.sql');
   assert.match(s,/cards\.forEach\(\(c,j\)=>\{c\.hidden=j!==n/);
   assert.match(s,/rpc\('buscar_produtos',\{item_id:id,termo\}\)/);
-  assert.match(s,/outro\.value=\('SKU '/);
+  assert.match(s,/produto\.sku\+' — '\+produto\.descricao/);
   assert.match(h,/\.\.\/\.\.\/global\/assets\/logo-bigmais\.png/);
   assert.match(sql,/c\.departamento=v_dep/);
   assert.match(sql,/LIMIT 8/);

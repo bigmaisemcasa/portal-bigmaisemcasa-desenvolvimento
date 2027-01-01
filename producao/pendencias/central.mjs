@@ -1,5 +1,5 @@
 import {lerCapturaBackoffice,lojaDaCaptura} from './importar-backoffice.mjs?v=20270101';
-import { abrirPendencias } from './staff.mjs?v=20270101-compacto';
+import { abrirPendencias } from './staff.mjs?v=20270101-profissional';
 import { dataBrasilia } from './central-regras.mjs?v=20270101';
 
 const el=(tag,text,cls)=>{
@@ -16,7 +16,7 @@ const rotulos={todos:'Todas',a_tratar:'A tratar',aguardando:'Aguardando cliente'
 const data=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):String(s||'—');
 
 export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegacaoInicial=null}){
-  const css=new URL('./pendencias.css?v=20270101-compacto',import.meta.url).href;
+  const css=new URL('./pendencias.css?v=20270101-profissional',import.meta.url).href;
   if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(x=>x.href===css)){
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
   }
