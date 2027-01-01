@@ -229,3 +229,5 @@ END $function$
 $central$;
 END $patch$;
 REVOKE ALL ON FUNCTION bigmais_exp.pendencias_dev_exigir_gestao_v1() FROM PUBLIC,anon,authenticated;
+
+REVOKE ALL ON FUNCTION bigmais_exp.pendencias_dev_loja_autorizada_v1(text) FROM PUBLIC,anon,authenticated;

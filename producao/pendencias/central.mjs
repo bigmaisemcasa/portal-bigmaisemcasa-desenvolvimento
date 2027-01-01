@@ -30,7 +30,7 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
   buscarForm.append(campo('Abrir pedido diretamente',busca),buscar);
   const dia=el('input');dia.type='date';dia.value=navegacaoInicial?.inicio||dataBrasilia();dia.required=true;
   const loja=el('select');loja.append(new Option('Todas as lojas autorizadas',''));
-  for(const l of lojas){const rotulo=l.rotulo||l.nome;if(rotulo)loja.append(new Option(rotulo,rotulo));}
+  for(const l of lojas){const rotulo=l.rotulo||l.nome;if(rotulo&&l.id)loja.append(new Option(rotulo,l.id));}
   if([...loja.options].some(o=>o.value===navegacaoInicial?.loja))loja.value=navegacaoInicial.loja;
   const estado=el('select');for(const [v,t] of Object.entries(rotulos))estado.append(new Option(t,v));
   if(Object.hasOwn(rotulos,navegacaoInicial?.status))estado.value=navegacaoInicial.status;

@@ -13,6 +13,20 @@ BEGIN
   ) THEN RAISE EXCEPTION 'Gestão de pendências não autorizada' USING ERRCODE='42501'; END IF;
 END $fn$;
 REVOKE ALL ON FUNCTION bigmais_exp.pendencias_dev_exigir_gestao_v1() FROM PUBLIC,anon,authenticated;
+-- Pedidos armazenam IDs internos, não o rótulo exigido pela política legada.
+CREATE FUNCTION bigmais_exp.pendencias_dev_loja_autorizada_v1(p_loja_id text)
+RETURNS boolean LANGUAGE sql STABLE SET search_path='' AS $fn$
+  SELECT EXISTS (
+    SELECT 1 FROM bigmais_exp.lojas l
+    JOIN bigmais_exp.acessos_auth_exp a ON a.auth_id=auth.uid() AND a.ativo
+    WHERE l.id=p_loja_id AND 'consultar_pedidos_producao'=ANY(a.acoes)
+      AND ((a.perfil='admin' AND a.tipo_acesso='admin')
+        OR (a.perfil IN ('atendimento','financeiro') AND a.tipo_acesso='operacional'
+          AND 'gerenciar_pendencias_producao'=ANY(a.acoes)
+          AND (l.id=a.loja_id OR l.id=ANY(a.lojas_adicionais))))
+  );
+$fn$;
+REVOKE ALL ON FUNCTION bigmais_exp.pendencias_dev_loja_autorizada_v1(text) FROM PUBLIC,anon,authenticated;
 DO $patch$
 BEGIN
  IF md5(pg_get_functiondef('bigmais_exp.acoes_perfil_base_exp(text)'::regprocedure)) <> 'a1e00106bca089b7c1b6a24a654457e8' THEN RAISE EXCEPTION 'Definição divergiu: acoes_perfil_base_exp'; END IF;
@@ -60,11 +74,11 @@ DECLARE p bigmais_exp.pedidos%ROWTYPE; i bigmais_exp.pedidos_itens%ROWTYPE; c bi
 BEGIN
   PERFORM bigmais_exp.pendencias_dev_exigir_gestao_v1();
   SELECT * INTO p FROM bigmais_exp.pedidos WHERE id=p_pedido AND arquivado_em IS NULL AND arquivo_id IS NULL;
-  IF NOT FOUND OR NOT bigmais_exp.pode_exp('consultar_pedidos_producao',p.loja_id) THEN
+  IF NOT FOUND OR NOT bigmais_exp.pendencias_dev_loja_autorizada_v1(p.loja_id) THEN
     RAISE EXCEPTION 'Pedido não autorizado' USING ERRCODE='42501';
   END IF;
   IF p_acao='consulta' THEN
-    RETURN jsonb_build_object('pedido',p.pedido_id,'loja',p.loja_id,'status',p.status_origem,'data',p.data_prevista,'preferencia',p.opcao_troca,
+    RETURN jsonb_build_object('pedido',p.pedido_id,'loja',coalesce((SELECT 'Loja '||l.numero||' - '||l.nome FROM bigmais_exp.lojas l WHERE l.id=p.loja_id),p.loja_id),'status',p.status_origem,'data',p.data_prevista,'preferencia',p.opcao_troca,
       'itens',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',a.id::text,'sku',a.sku,'descricao',a.descricao,'unidade',a.unidade,'qtd',a.qtd_original,'preco',a.preco_venda) ORDER BY a.descricao,a.id) FROM bigmais_exp.pedidos_itens a WHERE a.pedido_pk=p.id AND a.qtd_original>0),'[]'::jsonb),
       'historico',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.id,'estado',CASE WHEN t.estado='aguardando' AND t.expira_em<=now() THEN 'expirado' ELSE t.estado END,'criado_em',t.criado_em,'expira_em',t.expira_em,'itens',t.itens,'escolhas',t.escolhas,'respondido_em',t.respondido_em) ORDER BY t.criado_em DESC) FROM (SELECT * FROM bigmais_exp.pendencias_teste_v1 WHERE pedido_pk=p.id ORDER BY criado_em DESC LIMIT 20) t),'[]'::jsonb));
   ELSIF p_acao='sku' THEN
@@ -138,13 +152,14 @@ BEGIN
     IF v_pagina NOT BETWEEN 0 AND 1000 OR v_estado NOT IN ('todos','a_tratar','aguardando','respondido','processado','expirado','cancelado') OR length(coalesce(v_loja,''))>150
       THEN RAISE EXCEPTION 'Filtros inválidos'; END IF;
     WITH base AS MATERIALIZED (
-      SELECT p.id,p.pedido_id,p.loja_id,p.data_prevista,p.status_origem
+      SELECT p.id,p.pedido_id,p.loja_id,p.data_prevista,p.status_origem,
+        coalesce((SELECT 'Loja '||l.numero||' - '||l.nome FROM bigmais_exp.lojas l WHERE l.id=p.loja_id),p.loja_id) loja_rotulo
       FROM bigmais_exp.pedidos p
       WHERE p.data_prevista=v_dia AND p.arquivo_id IS NULL AND p.arquivado_em IS NULL
         AND (v_loja IS NULL OR p.loja_id=v_loja)
-        AND bigmais_exp.pode_exp('consultar_pedidos_producao',p.loja_id)
+        AND bigmais_exp.pendencias_dev_loja_autorizada_v1(p.loja_id)
     ), situacoes AS MATERIALIZED (
-      SELECT b.id::text pedido_pk,b.pedido_id pedido,b.loja_id loja,b.data_prevista dia,b.status_origem status,
+      SELECT b.id::text pedido_pk,b.pedido_id pedido,b.loja_id,b.loja_rotulo loja,b.data_prevista dia,b.status_origem status,
         CASE
           WHEN h.estado IN ('aguardando','respondido') THEN h.estado
           WHEN c.n>0 THEN 'a_tratar'
@@ -180,9 +195,9 @@ BEGIN
     IF length(v_busca) NOT BETWEEN 1 AND 40 OR v_busca !~ '^[0-9A-Za-z._-]+$' THEN RAISE EXCEPTION 'Informe o número exato do pedido'; END IF;
     SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.dia DESC,x.loja),'[]'::jsonb) INTO v_result
     FROM (
-      SELECT p.id::text pedido_pk,p.pedido_id pedido,p.loja_id loja,p.data_prevista dia,p.status_origem status
+      SELECT p.id::text pedido_pk,p.pedido_id pedido,p.loja_id,coalesce((SELECT 'Loja '||l.numero||' - '||l.nome FROM bigmais_exp.lojas l WHERE l.id=p.loja_id),p.loja_id) loja,p.data_prevista dia,p.status_origem status
       FROM bigmais_exp.pedidos p WHERE p.pedido_id=v_busca AND p.arquivo_id IS NULL AND p.arquivado_em IS NULL
-        AND bigmais_exp.pode_exp('consultar_pedidos_producao',p.loja_id)
+        AND bigmais_exp.pendencias_dev_loja_autorizada_v1(p.loja_id)
       ORDER BY p.data_prevista DESC,p.loja_id LIMIT 30
     ) x;
     RETURN v_result;
@@ -190,7 +205,7 @@ BEGIN
     IF coalesce(p_dados->>'pedido_pk','') !~ '^[1-9][0-9]{0,17}$' THEN RAISE EXCEPTION 'Pedido inválido'; END IF;
     v_pedido:=(p_dados->>'pedido_pk')::bigint;
     IF NOT EXISTS (SELECT 1 FROM bigmais_exp.pedidos p WHERE p.id=v_pedido AND p.arquivo_id IS NULL AND p.arquivado_em IS NULL
-      AND bigmais_exp.pode_exp('consultar_pedidos_producao',p.loja_id))
+      AND bigmais_exp.pendencias_dev_loja_autorizada_v1(p.loja_id))
       THEN RAISE EXCEPTION 'Pedido não autorizado' USING ERRCODE='42501'; END IF;
     IF p_acao='preparar' THEN
       v_result:=public.bigmais_dev_pendencias_staff_v1('consulta',v_pedido,'{}');
@@ -243,14 +258,14 @@ WHERE perfil='admin' AND tipo_acesso='admin' AND NOT ('gerenciar_pendencias_prod
 
 -- Homologação: concessão temporária, escopo, revogação e rollback.
 DO $teste$
-DECLARE u uuid;s uuid; dentro bigint; fora bigint; numero text; loja_id text; r jsonb; negado boolean; antes text[]; atual text[];
+DECLARE u uuid;s uuid; dentro bigint; fora bigint; numero text; v_loja_id text; v_dia date; v_loja_pedido text; r jsonb; negado boolean; antes text[]; atual text[];
 BEGIN
-  SELECT a.auth_id,t.id,a.loja_id,a.acoes INTO STRICT u,s,loja_id,antes
+  SELECT a.auth_id,t.id,a.loja_id,a.acoes INTO STRICT u,s,v_loja_id,antes
   FROM bigmais_exp.acessos_auth_exp a JOIN auth.sessions t ON t.user_id=a.auth_id
   WHERE a.ativo AND a.tipo_acesso='operacional' AND a.perfil IN ('atendimento','financeiro')
     AND NOT ('gerenciar_pendencias_producao'=ANY(a.acoes)) AND (t.not_after IS NULL OR t.not_after>now())
-    AND EXISTS (SELECT 1 FROM bigmais_exp.pedidos p WHERE p.arquivo_id IS NULL AND p.arquivado_em IS NULL AND bigmais_exp.loja_no_escopo_exp(a.perfil,a.loja_id,a.lojas_adicionais,p.loja_id))
-    AND EXISTS (SELECT 1 FROM bigmais_exp.pedidos p WHERE p.arquivo_id IS NULL AND p.arquivado_em IS NULL AND NOT bigmais_exp.loja_no_escopo_exp(a.perfil,a.loja_id,a.lojas_adicionais,p.loja_id))
+    AND EXISTS (SELECT 1 FROM bigmais_exp.pedidos p WHERE p.arquivo_id IS NULL AND p.arquivado_em IS NULL AND (p.loja_id=a.loja_id OR p.loja_id=ANY(a.lojas_adicionais)))
+    AND EXISTS (SELECT 1 FROM bigmais_exp.pedidos p WHERE p.arquivo_id IS NULL AND p.arquivado_em IS NULL AND NOT (p.loja_id=a.loja_id OR p.loja_id=ANY(a.lojas_adicionais)))
   ORDER BY t.created_at DESC LIMIT 1;
   BEGIN
     PERFORM set_config('request.jwt.claim.sub',u::text,true);
@@ -259,15 +274,17 @@ BEGIN
     IF NOT negado THEN RAISE EXCEPTION 'Operacional sem permissão teve acesso'; END IF;
     UPDATE bigmais_exp.acessos_auth_exp SET acoes=ARRAY(SELECT DISTINCT x FROM unnest(acoes||ARRAY['consultar_pedidos_producao','gerenciar_pendencias_producao']) x ORDER BY x) WHERE auth_id=u;
     SELECT a.acoes INTO atual FROM bigmais_exp.acessos_auth_exp a WHERE auth_id=u;
-    PERFORM bigmais_exp.validar_acoes_admin_exp((SELECT perfil FROM bigmais_exp.acessos_auth_exp WHERE auth_id=u),loja_id,atual);
-    SELECT p.id,p.pedido_id INTO STRICT dentro,numero FROM bigmais_exp.pedidos p
-    WHERE p.arquivo_id IS NULL AND p.arquivado_em IS NULL AND bigmais_exp.pode_exp('consultar_pedidos_producao',p.loja_id) ORDER BY p.id DESC LIMIT 1;
+    PERFORM bigmais_exp.validar_acoes_admin_exp((SELECT perfil FROM bigmais_exp.acessos_auth_exp WHERE auth_id=u),v_loja_id,atual);
+    SELECT p.id,p.pedido_id,p.data_prevista,p.loja_id INTO STRICT dentro,numero,v_dia,v_loja_pedido FROM bigmais_exp.pedidos p
+    WHERE p.arquivo_id IS NULL AND p.arquivado_em IS NULL AND bigmais_exp.pendencias_dev_loja_autorizada_v1(p.loja_id) ORDER BY p.id DESC LIMIT 1;
     SELECT p.id INTO STRICT fora FROM bigmais_exp.pedidos p WHERE p.arquivo_id IS NULL AND p.arquivado_em IS NULL
-    AND NOT bigmais_exp.pode_exp('consultar_pedidos_producao',p.loja_id) ORDER BY p.id DESC LIMIT 1;
+    AND NOT bigmais_exp.pendencias_dev_loja_autorizada_v1(p.loja_id) ORDER BY p.id DESC LIMIT 1;
     r:=public.bigmais_dev_pendencias_central_v1('buscar',jsonb_build_object('pedido',numero));
     IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(r) x WHERE x->>'pedido_pk'=dentro::text) THEN RAISE EXCEPTION 'Busca autorizada falhou'; END IF;
     r:=public.bigmais_dev_pendencias_central_v1('preparar',jsonb_build_object('pedido_pk',dentro::text));
     IF NOT r ? 'itens' THEN RAISE EXCEPTION 'Consulta autorizada falhou'; END IF;
+    r:=public.bigmais_dev_pendencias_central_v1('fila',jsonb_build_object('dia',v_dia,'loja',v_loja_pedido));
+    IF EXISTS(SELECT 1 FROM jsonb_array_elements(r->'registros') x WHERE x->>'loja_id'<>v_loja_pedido) THEN RAISE EXCEPTION 'Filtro de loja inválido'; END IF;
     negado:=false; BEGIN PERFORM public.bigmais_dev_pendencias_central_v1('preparar',jsonb_build_object('pedido_pk',fora::text)); EXCEPTION WHEN insufficient_privilege THEN negado:=true; END;
     IF NOT negado THEN RAISE EXCEPTION 'Central permitiu pedido fora da loja'; END IF;
     negado:=false; BEGIN PERFORM public.bigmais_dev_pendencias_staff_v1('consulta',fora,'{}'); EXCEPTION WHEN insufficient_privilege THEN negado:=true; END;

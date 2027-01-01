@@ -29,4 +29,7 @@ test('permissão no SQL não é concedida automaticamente a operacionais',()=>{
   assert.match(s,/WHERE perfil='admin' AND tipo_acesso='admin'/);
   assert.match(s,/SQLSTATE 'PZ002'/);assert.match(s,/Central permitiu pedido fora da loja/);
   assert.match(s,/Revogação não respeitada/);
+  assert.match(s,/pendencias_dev_loja_autorizada_v1/);
+  assert.match(s,/l\.id=a\.loja_id/);
+  assert.match(ler('producao/pendencias/central.mjs'),/new Option\(rotulo,l\.id\)/);
 });
