@@ -9,7 +9,8 @@ const sql=source('supabase/desenvolvimento/catalogo-cestas-v1-20261220.sql');
 const manual=source('docs/MANUAL-DO-USUARIO.md');
 
 test('Cadastro de Produtos é exposto na página inicial com CSS e JS próprios',()=>{
-  assert.match(html,/global\/js\/produtos\/gestao-catalogo\.js/);
+  assert.match(source('global/js/modulos-sob-demanda.js'),/global\/js\/produtos\/gestao-catalogo\.js/);
+  assert.doesNotMatch(html,/<script src="global\/js\/produtos\/gestao-catalogo\.js/);
   assert.match(html,/global\/css\/gestao-produtos\.css/);
   assert.match(source('global/js/portal-supabase.js'),/textContent='Produtos'/);
 });

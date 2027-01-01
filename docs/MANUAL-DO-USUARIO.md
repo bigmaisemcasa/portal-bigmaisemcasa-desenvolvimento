@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 30/12/2026 · **Aplicação:** Portal Bigmais em Casa e aplicativos auxiliares · **Público:** colaboradores, separadores, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 01/01/2027 · **Aplicação:** Portal Bigmais em Casa e aplicativos auxiliares · **Público:** colaboradores, separadores, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -314,7 +314,7 @@ A guia **Produção > Açougue** organiza a preparação de carnes e alternativa
 ### Tablet
 No tablet, a equipe vê o produto que deve ser preparado. Use **Preparado** somente quando ele foi efetivamente executado; use **Indisponível** quando não houver o produto ou não for possível prepará-lo. Antes de confirmar alternativas, verifique a quantidade e a identificação. A ordem de envio das designações e as prioridades de preparo devem ser respeitadas.
 
-A fila e as sugestões são atualizadas automaticamente enquanto a tela está visível e conectada. Os indicadores **Preparados hoje** e **Indisponíveis / parciais hoje** são informativos e recebem atualização em intervalo de aproximadamente um minuto, após registros confirmados ou ao tocar em **Atualizar**. Confira o horário exibido. Para consultar os registros completos, abra **Histórico**. Se os totais estiverem indisponíveis, isso não significa zero.
+A fila e as sugestões são atualizadas automaticamente enquanto a tela está visível e conectada: a cada 30 segundos com trabalho ou pendências e a cada 60 segundos quando vazia e confirmada. O botão **Atualizar** permite consulta imediata. Um encerramento recusado continua visível e pode ser repetido automaticamente após dois minutos, ou imediatamente após alteração relevante da fila ou atualização manual. Os indicadores **Preparados hoje** e **Indisponíveis / parciais hoje** são informativos e recebem atualização em intervalo de aproximadamente três minutos, após registros confirmados ou ao tocar em **Atualizar**. Confira o horário exibido. Para consultar os registros completos, abra **Histórico**. Se os totais estiverem indisponíveis, isso não significa zero.
 
 O tablet preserva e tenta sincronizar registros locais pendentes do coletor convencional; não consulta a fila convencional periodicamente quando não há pendências. O preparo do açougue continua exigindo internet e confirmação do servidor. Nunca apague o armazenamento do equipamento para tentar corrigir uma pendência.
 

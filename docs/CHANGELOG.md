@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Paridade das otimizações de produção
+- Banco experimental: snapshots, elegibilidade por designação, produtos pendentes e consulta operacional V3, com scripts próprios e reversão. Não alterados contratos exclusivos de DEV.
+- Coletor: reaproveitamento de resposta confirmada, retentativa progressiva e menor frequência ociosa; açougue: 30/60 s, histórico de três minutos e espera de encerramento recusado. Produtos e Dashboard sob demanda. Manual e mapa atualizados.
+
 ## 30/12/2026 — Protótipo de pendências de pedidos (DEV)
 - Consulta de itens reais importados; seleção manual, imagem de referência local, sugestão por SKU real com preço e quantidade confirmados, geração de link individual e aceite/recusa em página móvel.
 - Histórico de respostas, cancelamento e conferência; armazenamento independente no banco experimental. Restrição inicial a Admin com escopo por loja. Não modifica pedidos, separações nem banco oficial.
