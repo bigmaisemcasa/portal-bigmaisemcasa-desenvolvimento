@@ -31,9 +31,9 @@ BEGIN
     IF jsonb_typeof(p_dados->'skus') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Lista inválida'; END IF;
     IF jsonb_array_length(p_dados->'skus') NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Limite de 100 SKUs'; END IF;
     RETURN coalesce((SELECT jsonb_agg(jsonb_build_object('sku',t.sku,'descricao',t.descricao,'unidade',t.unidade))
-      FROM (SELECT c.sku,min(c.descricao) descricao,min(c.unidade) unidade FROM bigmais_exp.produtos c
-        WHERE c.sku IN (SELECT value FROM jsonb_array_elements_text(p_dados->'skus'))
-        GROUP BY c.sku HAVING count(*)=1) t),'[]'::jsonb);
+      FROM (SELECT cat.sku,min(cat.descricao) descricao,min(cat.unidade) unidade FROM bigmais_exp.produtos cat
+        WHERE cat.sku IN (SELECT value FROM jsonb_array_elements_text(p_dados->'skus'))
+        GROUP BY cat.sku HAVING count(*)=1) t),'[]'::jsonb);
   ELSIF p_acao='criar' THEN
     IF upper(coalesce(p.status_origem,''))='CANCELADO' THEN RAISE EXCEPTION 'Pedido cancelado'; END IF;
     IF jsonb_typeof(p_dados->'itens') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Selecione itens'; END IF;
@@ -131,7 +131,7 @@ $cliente$;
 END $patch$;
 -- Homologação com dados já existentes, sem persistir emissão nem resposta.
 DO $teste$
-DECLARE u uuid; sess uuid; p bigint; i bigint; sku text; sku2 text; sku3 text; r jsonb; code text; q jsonb; negado boolean; antes bigint;
+DECLARE u uuid; sess uuid; p bigint; i bigint; sku_original text; sku2 text; sku3 text; r jsonb; code text; q jsonb; negado boolean; antes bigint;
 BEGIN
  SELECT count(*) INTO antes FROM bigmais_exp.pendencias_teste_v1;
  BEGIN
@@ -139,8 +139,8 @@ BEGIN
  WHERE a.ativo AND a.perfil='admin' AND a.tipo_acesso='admin' AND 'consultar_pedidos_producao'=ANY(a.acoes) AND (t.not_after IS NULL OR t.not_after>now()) ORDER BY t.created_at DESC LIMIT 1;
  PERFORM set_config('request.jwt.claim.sub',u::text,true);
  PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',u,'session_id',sess,'role','authenticated')::text,true);
- SELECT a.id,b.id,b.sku INTO STRICT p,i,sku FROM bigmais_exp.pedidos a JOIN bigmais_exp.pedidos_itens b ON b.pedido_pk=a.id WHERE a.arquivo_id IS NULL AND a.arquivado_em IS NULL AND a.status_origem<>'CANCELADO' AND b.qtd_original>=1 AND NOT EXISTS(SELECT 1 FROM bigmais_exp.pendencias_teste_v1 h WHERE h.pedido_pk=a.id AND h.estado IN ('aguardando','respondido')) LIMIT 1;
- SELECT min(x.sku),max(x.sku) INTO sku2,sku3 FROM (SELECT c.sku FROM bigmais_exp.produtos c WHERE c.sku<>sku GROUP BY c.sku HAVING count(*)=1 ORDER BY c.sku LIMIT 2) x;
+ SELECT a.id,b.id,b.sku INTO STRICT p,i,sku_original FROM bigmais_exp.pedidos a JOIN bigmais_exp.pedidos_itens b ON b.pedido_pk=a.id WHERE a.arquivo_id IS NULL AND a.arquivado_em IS NULL AND a.status_origem<>'CANCELADO' AND b.qtd_original>=1 AND NOT EXISTS(SELECT 1 FROM bigmais_exp.pendencias_teste_v1 h WHERE h.pedido_pk=a.id AND h.estado IN ('aguardando','respondido')) LIMIT 1;
+ SELECT min(x.sku),max(x.sku) INTO sku2,sku3 FROM (SELECT c.sku FROM bigmais_exp.produtos c WHERE c.sku<>sku_original GROUP BY c.sku HAVING count(*)=1 ORDER BY c.sku LIMIT 2) x;
  IF sku2=sku3 OR sku2 IS NULL THEN RAISE EXCEPTION 'Catálogo insuficiente'; END IF;
  r:=public.bigmais_dev_pendencias_staff_v1('skus',p,jsonb_build_object('skus',jsonb_build_array(sku2,sku3)));
  IF jsonb_array_length(r)<>2 THEN RAISE EXCEPTION 'Lote não retornou dois produtos'; END IF;
