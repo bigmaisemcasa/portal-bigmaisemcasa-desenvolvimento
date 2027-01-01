@@ -30,3 +30,21 @@
 .pendencias-dev .pend-link { overflow-wrap:anywhere; }
 .pendencias-dev .pend-total { font-weight:700; font-size:1.05rem; }
 .pendencias-dev button:focus-visible,.pendencias-dev input:focus-visible,.pendencias-dev select:focus-visible { outline:3px solid #0067ba; outline-offset:2px; }
+
+/* Central de pendências: módulos carregados somente na abertura autorizada. */
+.pendencias-dev summary { cursor:pointer; font-weight:700; margin-bottom:10px; }
+.pendencias-dev .pend-filtros { background:var(--surface,#fff); border:1px solid #dce0e5; border-radius:12px; padding:14px; }
+.pendencias-dev .pend-busca { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; margin-bottom:14px; }
+.pendencias-dev .pend-indicadores { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:14px 0; }
+.pendencias-dev .pend-indicador { text-align:left; display:grid; gap:4px; padding:12px; border-color:#dce0e5; }
+.pendencias-dev .pend-indicador strong { font-size:1.5rem; }
+.pendencias-dev .pend-indicador[aria-pressed="true"] { border:2px solid var(--pend-verde); background:#eaf6ef; }
+.pendencias-dev .pend-fila-item,.pendencias-dev .pend-sug-linha { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.pendencias-dev .pend-sug-linha { border-bottom:1px solid #e9ce7b; padding:7px 0; }
+.pendencias-dev .pend-sug-linha span { flex:1; min-width:140px; }
+.pendencias-dev .pend-estado,.pendencias-dev .pend-auto { display:inline-block; background:#fff1d7; color:#78440a; padding:4px 9px; border-radius:6px; font-size:.85rem; font-weight:600; }
+.pendencias-dev .pend-estado-aguardando { background:#e9effc; color:#1a4b99; }
+.pendencias-dev .pend-estado-respondido,.pendencias-dev .pend-estado-processado { background:#eaf6ef; color:#197344; }
+.pendencias-dev .pend-estado-expirado,.pendencias-dev .pend-estado-cancelado { background:#fce8ec; color:#9f1744; }
+.pendencias-dev .pend-resultados { border:1px solid #dce0e5; border-radius:12px; padding:12px; margin-top:12px; }
+@media(max-width:520px){.pendencias-dev .pend-busca {grid-template-columns:1fr;} .pendencias-dev .pend-fila-item button {width:100%;}}
