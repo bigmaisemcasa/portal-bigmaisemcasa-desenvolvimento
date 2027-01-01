@@ -41,7 +41,7 @@ jobs:
           install -D -m 644 docs/MANUAL-DO-USUARIO.pdf _site/docs/MANUAL-DO-USUARIO.pdf
           install -D -m 644 docs/MANUAL-DASHBOARD.html _site/docs/MANUAL-DASHBOARD.html
           install -D -m 644 docs/MANUAL-DASHBOARD.pdf _site/docs/MANUAL-DASHBOARD.pdf
-          for diretorio in global producao coletor consulta-separacao solicitacoes entregas acompanhar horas home login admin; do
+          for diretorio in global producao coletor consulta-separacao consulta-pendencias solicitacoes entregas acompanhar horas home login admin; do
             if test -d "$diretorio"; then
               mkdir -p "_site/$diretorio"
               rsync -a --exclude='*.test.mjs' --exclude='__tests__' "$diretorio/" "_site/$diretorio/"
@@ -74,6 +74,9 @@ jobs:
           test "$(find _site/docs -type f | wc -l)" -eq 3
           test -s _site/consulta-separacao/acesso-qr.svg
           test -s _site/coletor/acesso-qr.svg
+          test -s _site/consulta-pendencias/index.html
+          test -s _site/consulta-pendencias/consulta.js
+          test -s _site/consulta-pendencias/estilo.css
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

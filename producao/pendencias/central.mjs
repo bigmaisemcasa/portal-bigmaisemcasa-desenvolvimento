@@ -1,3 +1,4 @@
+import {numeroWhatsApp} from './operacao-regras.mjs?v=20270101-operacao';
 import {lerCapturaBackoffice,lojaDaCaptura} from './importar-backoffice.mjs?v=20270101';
 import { abrirPendencias } from './staff.mjs?v=20270101-preferencia';
 import { dataBrasilia } from './central-regras.mjs?v=20270101';
@@ -15,7 +16,7 @@ function campo(text,input){const l=el('label',text);l.append(input);return l;}
 const rotulos={todos:'Todas',a_tratar:'A tratar',aguardando:'Aguardando cliente',respondido:'Respondidas',processado:'Finalizadas',expirado:'Expiradas',cancelado:'Canceladas'};
 const data=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):String(s||'—');
 
-export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegacaoInicial=null}){
+export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegacaoInicial=null,podeConfigurar=false}){
   const css=new URL('./pendencias.css?v=20270101-operacao',import.meta.url).href;
   if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(x=>x.href===css)){
     const l=el('link');l.rel='stylesheet';l.href=css;document.head.append(l);
@@ -60,9 +61,49 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
   filtros.append(buscarForm,grid);
   const buscaResultados=el('section',null,'pend-resultados');buscaResultados.hidden=true;
   const indicadores=el('div',null,'pend-indicadores'),registros=el('div'),paginacao=el('div',null,'pend-acoes');
-  const topo=el('div',null,'pend-editor-topo');topo.append(el('h2','Central de Pendências'),novo);
+  const config=el('dialog',null,'pend-dialog pend-dialog-importar');config.setAttribute('aria-label','Configurar WhatsApp de retorno');
+  const cfgLoja=el('select'),cfgTel=el('input'),cfgStatus=el('p','','pend-nota'),cfgCampos=el('fieldset'),cfgAcoes=el('div',null,'pend-acoes');
+  cfgTel.type='tel';cfgTel.maxLength=25;cfgTel.placeholder='(33) 99999-9999';cfgStatus.setAttribute('role','status');
+  let contatos=[],cfgBusy=false;
+  function mostrarContato(){
+    const c=contatos.find(x=>x.id===cfgLoja.value);
+    cfgTel.value=c?.telefone||'';cfgStatus.textContent=c?.telefone?'Número de retorno configurado.':'Esta loja ainda não possui número de retorno.';
+    salvar.disabled=!c||cfgBusy;
+  }
+  const salvar=bot('Salvar número',async()=>{
+    if(cfgBusy||!config.open||!vivo())return;
+    const telefone=numeroWhatsApp(cfgTel.value),id=cfgLoja.value,c=contatos.find(x=>x.id===id);
+    if(!telefone||!c){cfgStatus.textContent='Informe a loja e um telefone válido com DDD.';return;}
+    cfgBusy=true;cfgCampos.disabled=true;cfgStatus.textContent='Salvando…';
+    try{
+      const r=await rpc('salvar_contato_setor',{loja:id,telefone});
+      if(r?.ok!==true)throw Error('Não foi possível salvar.');
+      if(vivo()){c.telefone=telefone;cfgTel.value=telefone;cfgStatus.textContent='Número salvo para '+c.rotulo+'.';}
+    }catch(e){if(vivo())cfgStatus.textContent=e?.message||'Não foi possível salvar.';}
+    finally{cfgBusy=false;if(vivo())cfgCampos.disabled=false;}
+  },'pend-primario');
+  cfgLoja.onchange=mostrarContato;
+  const fecharConfig=bot('Fechar',()=>{if(!cfgBusy)config.close();});cfgAcoes.append(salvar,fecharConfig);
+  cfgCampos.append(campo('Loja',cfgLoja),campo('WhatsApp da empresa / setor',cfgTel),cfgAcoes);
+  config.append(el('h2','Configurar WhatsApp de retorno'),el('p','Número utilizado pelo cliente após responder às pendências. A configuração vale para todos os pedidos desta loja.','pend-nota'),cfgCampos,cfgStatus);
+  config.addEventListener('cancel',e=>{if(cfgBusy)e.preventDefault();});
+  const configurar=bot('Configurar WhatsApp',async()=>{
+    if(ocupado||editor||cfgBusy||!vivo())return;
+    config.showModal();cfgCampos.disabled=true;cfgStatus.textContent='Consultando lojas…';cfgBusy=true;
+    try{
+      const r=await rpc('contatos_setor');
+      if(!Array.isArray(r))throw Error('Configuração indisponível.');
+      if(!vivo())return;contatos=r;cfgLoja.replaceChildren();
+      for(const c of contatos)cfgLoja.append(new Option(c.rotulo,c.id));
+      if(contatos.some(c=>c.id===loja.value))cfgLoja.value=loja.value;
+      mostrarContato();if(!contatos.length)cfgStatus.textContent='Nenhuma loja disponível.';
+    }catch(e){if(vivo()){contatos=[];cfgLoja.replaceChildren();cfgTel.value='';cfgStatus.textContent=e?.message||'Não foi possível consultar.';}}
+    finally{cfgBusy=false;if(vivo()){cfgCampos.disabled=false;salvar.disabled=!contatos.length;}}
+  });
+  const topo=el('div',null,'pend-editor-topo'),acoesTopo=el('div',null,'pend-acoes');
+  if(podeConfigurar)acoesTopo.append(configurar);acoesTopo.append(novo);topo.append(el('h2','Central de Pendências'),acoesTopo);
   lista.append(topo,el('p','TESTE DEV · Acompanhe respostas e importe novas pendências.','pend-nota'),filtros,indicadores,buscaResultados,registros,paginacao);
-  root.append(aviso,lista,importar,detalhe);host.replaceChildren(root);
+  root.append(aviso,lista,importar,detalhe,config);host.replaceChildren(root);
   detalhe.addEventListener('cancel',e=>{e.preventDefault();if(editor?.podeNavegar()){detalhe.close();editor=null;detalhe.replaceChildren();void carregar();}});
   importar.addEventListener('cancel',e=>{if(ocupado)e.preventDefault();});
   const vivo=()=>!fechado&&root.isConnected&&atual();
@@ -133,8 +174,8 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
     });
   };
   for(const f of [dia,loja,estado])f.addEventListener('change',()=>{pagina=0;void carregar();});
-  const fechar=()=>{fechado=true;if(detalhe.open)detalhe.close();if(importar.open)importar.close();root.remove();editor=null;};
-  fechar.podeNavegar=()=>!ocupado&&!importar.open&&(!editor||editor.podeNavegar());
+  const fechar=()=>{fechado=true;if(detalhe.open)detalhe.close();if(importar.open)importar.close();if(config.open)config.close();root.remove();editor=null;};
+  fechar.podeNavegar=()=>!ocupado&&!importar.open&&!config.open&&(!editor||editor.podeNavegar());
   fechar.podeReaproveitarAba=m=>m==='pendencias';
   fechar.atualizarDados=()=>editor?editor.atualizarDados():carregar();
   fechar.estadoNavegacao=()=>({aba:'pendencias',inicio:dia.value,loja:loja.value,status:estado.value});

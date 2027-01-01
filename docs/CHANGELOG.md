@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Correção da consulta publicada e contato do setor (DEV)
+- Inclui consulta-pendencias no pacote Pages com validação explícita dos arquivos. Configurar WhatsApp na Central permite ao Admin salvar o contato por loja sem pedido ou link, usando a tabela de retorno existente. Sem consultas periódicas.
+
 ## 01/01/2027 — Consulta independente de pendências e preferência (DEV)
 - Consulta pública de decisões de produto por pedido exato, sem login, com janela operacional, limite de requisições e projeção mínima; sem dados pessoais ou observações. Preferência ausente/desconhecida passa a Entre em contato inclusive no coletor e pedidos complementares. Sem alterações nos pedidos oficiais.
 
